@@ -37,7 +37,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Regenerate Acme's items and Keycloak realm after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/` and `infra/keycloak/realms/`
 - Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
 - Lint and format: `uv run ruff check . && uv run ruff format .`
-- Types: `uv run mypy src`
+- Types: `uv run mypy` (checks `src` and `tests`, as CI does)
 - All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
 - Install the git hooks once per clone: `uv run --project backend pre-commit install --install-hooks`
 - Claude Code hook tests: `uv run --project backend pytest .claude/hooks`

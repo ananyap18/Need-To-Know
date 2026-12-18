@@ -126,6 +126,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - **Look up user ids before `app_role(...)`:** the app role can't read the identity tables, so `principals_of` inside it fails with "permission denied for table principal".
 - **Tests in `conftest.py` never run:** pytest collects fixtures there, not tests. Put checks in a `test_*.py` module.
 - **The permission rules block reading any `.env` file, even a throwaway copy:** test scripts that write `.env` (like `make-env.sh`) by their messages and exit codes only.
+- **Run `uv run mypy` with no arguments, as CI does:** it checks `src` and `tests`. `mypy src` alone let test type errors reach CI twice.
 
 ## References
 - GitHub repo (private): https://github.com/ananyap18/Need-To-Know
