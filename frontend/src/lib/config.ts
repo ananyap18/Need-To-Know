@@ -8,6 +8,8 @@ export type Config = {
   sessionSecret: string;
   apiUrl: string;
   appUrl: string;
+  /** Acme demo only: usernames a signed-in visitor may ask as. Empty turns "view as" off. */
+  viewAs: string[];
 };
 
 /** A setting is missing or malformed. The message names settings, never their values. */
@@ -43,6 +45,10 @@ export function readConfig(env: Env = process.env): Config {
     sessionSecret,
     apiUrl: trimSlash(env.NTK_API_URL || "http://localhost:8000"),
     appUrl: trimSlash(env.APP_URL || "http://localhost:3000"),
+    viewAs: (env.NTK_DEMO_VIEW_AS ?? "")
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean),
   };
 }
 

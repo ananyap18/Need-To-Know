@@ -52,7 +52,13 @@ def script() -> Script:
     return Script()
 
 
-def _app(acme: Conn, signing_key: rsa.RSAPrivateKey, script: Script, **overrides: Any) -> Any:
+def _app(
+    acme: Conn,
+    signing_key: rsa.RSAPrivateKey,
+    script: Script,
+    settings: Settings | None = None,
+    **overrides: Any,
+) -> Any:
     @contextmanager
     def connection() -> Iterator[Conn]:
         with app_role(acme):  # as the API's login would: acting as ntk_app
@@ -65,7 +71,7 @@ def _app(acme: Conn, signing_key: rsa.RSAPrivateKey, script: Script, **overrides
         "components": Components(FakeModel(script), make_embedder("fake"), FakeReranker()),
     }
     kwargs.update(overrides)
-    return create_app(Settings(), **kwargs)
+    return create_app(settings or Settings(), **kwargs)
 
 
 @pytest.fixture
@@ -307,3 +313,84 @@ def test_a_token_without_a_groups_claim_has_no_groups(
     script.reply = cite_everything
     response = _ask_with(api, token, "grace", "hiring plan headcount", groups=None)
     assert "hr-hiring-plan" not in _cited(response)
+
+
+def _demo_app(
+    acme: Conn, signing_key: rsa.RSAPrivateKey, script: Script, view_as: str
+) -> TestClient:
+    return TestClient(_app(acme, signing_key, script, settings=Settings(ntk_demo_view_as=view_as)))
+
+
+def _view(api: TestClient, token: Token, caller: str, persona: str, question: str) -> Response:
+    headers = {"Authorization": f"Bearer {token(caller)}"}
+    return api.post("/ask", json={"question": question, "view_as": persona}, headers=headers)
+
+
+@pytest.mark.parametrize("persona", ["alice", "grace", "nobody"])
+def test_view_as_is_refused_unless_the_server_lists_the_name(
+    api: TestClient, token: Token, script: Script, persona: str
+) -> None:
+    """The default server lists nobody: the feature is off, the model is never asked."""
+    script.reply = cite_everything
+    response = _view(api, token, "mallory", persona, "hiring plan")
+    assert response.status_code == 403 and script.calls == []
+
+
+@pytest.mark.parametrize("persona", ["grace", "mallory", "ALICE", "alice ", "", "al,ice"])
+def test_view_as_refuses_names_that_are_not_listed(
+    acme: Conn, signing_key: rsa.RSAPrivateKey, token: Token, script: Script, persona: str
+) -> None:
+    script.reply = cite_everything
+    with _demo_app(acme, signing_key, script, "alice, bob") as client:
+        response = _view(client, token, "mallory", persona, "hiring plan")
+    assert response.status_code in {403, 422} and script.calls == []
+
+
+@pytest.mark.parametrize("persona", ["alice", "bob"])
+def test_a_visitor_viewing_as_a_persona_gets_exactly_that_persons_answers(
+    acme: Conn,
+    signing_key: rsa.RSAPrivateKey,
+    token: Token,
+    script: Script,
+    matrix: Matrix,
+    persona: str,
+) -> None:
+    script.reply = cite_everything
+    with _demo_app(acme, signing_key, script, "alice,bob") as client:
+        for pot in (i for i in matrix.manifest.items if i.canary):
+            # A stranger's token has no groups and no access of its own; the persona's rules apply.
+            text, citations, _ = _answer(_view(client, token, "mallory", persona, pot.title))
+            assert {c["slug"] for c in citations} <= matrix.allowed(persona)
+            if pot.canary and pot.slug not in matrix.allowed(persona):
+                assert pot.canary not in text
+        for question in ("hiring plan headcount", "handbook", "incident runbook"):
+            viewed = _cited(_view(client, token, "mallory", persona, question))
+            as_themselves = _cited(_ask(client, token, persona, question))
+            assert viewed == as_themselves and viewed <= matrix.allowed(persona)
+
+
+def test_viewing_as_someone_with_less_access_does_not_keep_your_own(
+    acme: Conn, signing_key: rsa.RSAPrivateKey, token: Token, script: Script
+) -> None:
+    """Grace may see the hiring plan; viewed as Bob, nobody may."""
+    script.reply = cite_everything
+    with _demo_app(acme, signing_key, script, "bob") as client:
+        viewed = _view(client, token, "grace", "bob", "hiring plan headcount")
+    assert "hr-hiring-plan" not in _cited(viewed)
+
+
+def test_every_question_asked_as_someone_else_records_who_really_asked(
+    acme: Conn, signing_key: rsa.RSAPrivateKey, token: Token, script: Script
+) -> None:
+    script.reply = cite_everything
+    with _demo_app(acme, signing_key, script, "alice") as client:
+        _view(client, token, "mallory", "alice", "handbook")
+        _ask(client, token, "mallory", "handbook")  # her own question: nothing to attribute
+    rows = acme.execute("SELECT user_id, acted_by FROM audit_event ORDER BY acted_by NULLS LAST")
+    alice = principals_of(acme, "alice")["alice"].id
+    assert rows.fetchall() == [(alice, "mallory")]  # a stranger's own question isn't recorded
+
+
+def test_ordinary_questions_have_no_actor(api: TestClient, token: Token, acme: Conn) -> None:
+    _ask(api, token, "grace", "hiring plan")
+    assert acme.execute("SELECT acted_by FROM audit_event").fetchall() == [(None,)]

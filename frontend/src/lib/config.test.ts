@@ -35,3 +35,13 @@ describe("readConfig", () => {
     }
   });
 });
+
+describe("view-as personas", () => {
+  it("is off by default", () => {
+    expect(readConfig(env).viewAs).toEqual([]);
+  });
+
+  it("reads a comma separated list, ignoring spaces and blanks", () => {
+    expect(readConfig({ ...env, NTK_DEMO_VIEW_AS: " alice, bob ,," }).viewAs).toEqual(["alice", "bob"]);
+  });
+});

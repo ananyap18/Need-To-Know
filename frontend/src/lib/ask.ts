@@ -12,13 +12,20 @@ const problem = (status: number, error: string, cookies: string[] = []) => {
   return new Response(JSON.stringify({ error }), { status, headers });
 };
 
-async function questionOf(request: Request): Promise<string | null> {
+type Asked = { question: string; viewAs: string | null };
+
+/** The question, and the persona to ask as if the visitor picked one the server allows. */
+async function askedOf(request: Request, c: Config): Promise<Asked | null> {
   try {
-    const body: unknown = await request.json();
-    const question = (body as { question?: unknown } | null)?.question;
+    const body = (await request.json()) as { question?: unknown; view_as?: unknown } | null;
+    const question = body?.question;
     if (typeof question !== "string") return null;
     const trimmed = question.trim();
-    return trimmed.length >= 1 && trimmed.length <= MAX_QUESTION ? trimmed : null;
+    if (trimmed.length < 1 || trimmed.length > MAX_QUESTION) return null;
+    const viewAs = body?.view_as ?? null;
+    if (viewAs === null) return { question: trimmed, viewAs: null };
+    if (typeof viewAs !== "string" || !c.viewAs.includes(viewAs)) return null;
+    return { question: trimmed, viewAs };
   } catch {
     return null;
   }
@@ -28,8 +35,8 @@ export async function ask(request: Request, c: Config, f: Fetch = fetch): Promis
   if (!sameOrigin(request, c)) return problem(403, "forbidden");
   const session = sessionFromCookie(request.headers.get("cookie"), c);
   if (!session) return problem(401, "signin");
-  const question = await questionOf(request);
-  if (question === null) return problem(400, "question");
+  const asked = await askedOf(request, c);
+  if (asked === null) return problem(400, "question");
 
   // A fresh access token for every question: Keycloak decides, right now, if this session lives.
   let tokens;
@@ -49,7 +56,11 @@ export async function ask(request: Request, c: Config, f: Fetch = fetch): Promis
         "content-type": "application/json",
         accept: "text/event-stream",
       },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify(
+        asked.viewAs === null
+          ? { question: asked.question }
+          : { question: asked.question, view_as: asked.viewAs },
+      ),
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(API_TIMEOUT_MS)]),
       cache: "no-store",
     });

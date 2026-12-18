@@ -116,10 +116,13 @@ def answer(
     reranker: Reranker | None = None,
     sources: int = SOURCES,
     groups: Sequence[str] | None = None,
+    acted_by: str | None = None,
 ) -> Answer:
     """Answer `question` for `user_id`. `conn` must act as the app role (search checks).
 
-    `groups` narrows the user's groups to those their token lists (see `as_user`).
+    `groups` narrows the user's groups to those their token lists (see `as_user`). `acted_by`
+    is the real signed-in username when the question runs as someone else (the demo's "view
+    as"); it is only written to the audit log.
     """
     with tracer.start_as_current_span("answer") as span:
         span.set_attribute("ntk.user_id", str(user_id))
@@ -159,5 +162,6 @@ def answer(
             cited=[c.chunk_id for c in result.citations],
             found=result.found,
             groups=groups,
+            acted_by=acted_by,
         )
         return result

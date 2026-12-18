@@ -13,10 +13,11 @@ type Turn = {
 
 const MAX_QUESTION = 2000;
 
-export function Chat({ user }: { user: string }) {
+export function Chat({ user, personas }: { user: string; personas: string[] }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
+  const [viewAs, setViewAs] = useState("");
   const busy = useRef(false);
 
   const update = (index: number, change: (turn: Turn) => Turn) =>
@@ -35,7 +36,7 @@ export function Chat({ user }: { user: string }) {
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: asked }),
+        body: JSON.stringify(viewAs ? { question: asked, view_as: viewAs } : { question: asked }),
       });
       if (response.status === 401) {
         window.location.reload();
@@ -82,6 +83,35 @@ export function Chat({ user }: { user: string }) {
           </button>
         </form>
       </header>
+
+      {personas.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm lg:col-span-2">
+          <label htmlFor="view-as" className="font-medium">
+            Demo: view as
+          </label>
+          <select
+            id="view-as"
+            value={viewAs}
+            onChange={(e) => {
+              setViewAs(e.target.value);
+              setSelected(null);
+            }}
+            className="rounded border border-stone-300 bg-white px-2 py-1"
+          >
+            <option value="">myself ({user})</option>
+            {personas.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <span className="text-stone-600">
+            {viewAs
+              ? `Questions are answered as ${viewAs} would see them, and recorded as asked by you.`
+              : "Pick an Acme employee to see how the same question is answered for them."}
+          </span>
+        </div>
+      )}
 
       <section aria-label="Conversation" className="flex flex-col gap-6 overflow-y-auto">
         {turns.length === 0 && (

@@ -49,6 +49,7 @@ class Components(NamedTuple):
 UNAUTHORIZED = HTTPException(
     status_code=401, detail="Invalid or missing token", headers={"WWW-Authenticate": "Bearer"}
 )
+FORBIDDEN = HTTPException(status_code=403, detail="Not allowed")
 UNAVAILABLE = HTTPException(status_code=503, detail="Answers are unavailable right now")
 bearer = HTTPBearer(auto_error=False)
 
@@ -63,6 +64,8 @@ class Health(BaseModel):
 class AskRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=MAX_QUESTION)
+    # Demo only: ask as this persona. Refused unless the server lists the name (NTK_DEMO_VIEW_AS).
+    view_as: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 def _event(name: str, data: object) -> str:
@@ -145,13 +148,17 @@ def create_app(
 
     @app.post("/ask", tags=["answers"])
     def ask(body: AskRequest, who: Annotated[Identity, Depends(caller)]) -> StreamingResponse:
+        if body.view_as is not None and body.view_as not in settings.demo_view_as:
+            raise FORBIDDEN  # same reply whether the feature is off or the name isn't listed
         try:
             chat, embed, rerank = load_components()
         except (ValueError, ModelError):  # e.g. LLM_MODEL not set
             raise UNAVAILABLE from None
         try:
             with open_connection() as conn:
-                row = conn.execute("SELECT ntk_user_id(%s)", [who.username]).fetchone()
+                row = conn.execute(
+                    "SELECT ntk_user_id(%s)", [body.view_as or who.username]
+                ).fetchone()
                 user_id = row[0] if row else None
                 if user_id is None:
                     # Signed in, but not an Acme user: they may see nothing. Same reply as
@@ -165,7 +172,10 @@ def create_app(
                         embedder=embed,
                         model=chat,
                         reranker=rerank,
-                        groups=who.groups,
+                        # Viewing as a persona uses that persona's own memberships; the
+                        # caller's token groups describe someone else.
+                        groups=None if body.view_as else who.groups,
+                        acted_by=who.username if body.view_as else None,
                     )
         except (DatabaseNotConfigured, ModelError, psycopg.OperationalError):
             raise UNAVAILABLE from None

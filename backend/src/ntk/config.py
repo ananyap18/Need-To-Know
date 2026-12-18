@@ -40,10 +40,17 @@ class Settings(BaseSettings):
     ntk_api_db_password: SecretStr = SecretStr("")
     # Tracing (ntk.tracing): "off" or "console".
     ntk_trace: str = "off"
+    # The Acme demo only: usernames any signed-in visitor may ask as ("view as"), comma
+    # separated. Empty (the default) turns the feature off. Never set it for a real company.
+    ntk_demo_view_as: str = ""
     # Sign-in: the API accepts Keycloak access tokens for this audience from this realm.
     keycloak_url: str = "http://localhost:8080"
     keycloak_realm: str = "acme"
     ntk_api_audience: str = "needtoknow-api"
+
+    @property
+    def demo_view_as(self) -> frozenset[str]:
+        return frozenset(n.strip() for n in self.ntk_demo_view_as.split(",") if n.strip())
 
     @property
     def keycloak_issuer(self) -> str:

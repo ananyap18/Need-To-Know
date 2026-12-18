@@ -8,16 +8,18 @@ export const dynamic = "force-dynamic";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   let user: string | null = null;
+  let personas: string[] = [];
   let setupProblem = false;
   try {
     const config = readConfig();
+    personas = config.viewAs;
     const sealed = (await cookies()).get(SESSION_COOKIE)?.value;
     user = sealed ? (sessionFromCookie(`${SESSION_COOKIE}=${sealed}`, config)?.user ?? null) : null;
   } catch (error) {
     setupProblem = error instanceof ConfigError;
     if (!setupProblem) throw error;
   }
-  if (user) return <Chat user={user} />;
+  if (user) return <Chat user={user} personas={personas} />;
 
   const { error } = await searchParams;
   return (

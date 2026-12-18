@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-19 — Chapter 4: demo "view as"
+- **Done:** a picker lets a signed-in visitor ask as a listed Acme persona (D-040, migration 0012). Off unless `NTK_DEMO_VIEW_AS` lists names; unlisted names get the same refusal as when it is off; the question is answered with exactly what that person would get (tested against their own token for each persona) and the audit log records who really asked.
+- **Checked:** mutation checks on the allow-list and on the groups handling both fail the tests; my first version of the test missed the second one, so I made it compare against the persona's own answers.
+- **You need to run:** `cd backend && uv run alembic upgrade head` (done locally), and add `NTK_DEMO_VIEW_AS=alice,bob` to `.env` if you want the picker locally (`infra/scripts/make-env.sh --add-missing` adds the empty name).
+
 ## 2026-12-19 — Chapter 4: freshness
 - **Done:** a group dropped in Keycloak now takes effect on the person's next question (D-039, migration 0011). The API passes the token's groups into the database per transaction, and a group counts only if the database and the fresh token both list it. Grace with no groups on her token drops from 122 visible items to the 6 shared with her personally.
 - **Tests:** a property test (random orgs, random listed groups) matches a plain reference and never widens; every persona and honeypot through the API with no groups, and with every group claimed; malformed claims and settings fail; mutation checks on the migration (let all groups through; ignore the list) both failed the tests.

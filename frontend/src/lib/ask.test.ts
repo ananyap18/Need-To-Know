@@ -147,3 +147,33 @@ describe("oidc helpers", () => {
     await expect(refreshTokens(c, "r", stub.fetch)).rejects.toThrow();
   });
 });
+
+describe("view as", () => {
+  const demo = testConfig({ viewAs: ["alice", "bob"] });
+
+  it("forwards a persona the server lists", async () => {
+    const stub = works();
+    const response = await ask(post({ question: "hi", view_as: "alice" }), demo, stub.fetch);
+    expect(response.status).toBe(200);
+    expect(stub.calls[1]?.init.body).toBe(JSON.stringify({ question: "hi", view_as: "alice" }));
+  });
+
+  it.each(["grace", "Alice", "alice,bob", "", 7, ["alice"], {}])("refuses %j", async (view_as) => {
+    const stub = works();
+    const response = await ask(post({ question: "hi", view_as }), demo, stub.fetch);
+    expect(response.status).toBe(400);
+    expect(stub.calls).toHaveLength(0);
+  });
+
+  it("refuses every persona when the demo lists none", async () => {
+    const stub = works();
+    expect((await ask(post({ question: "hi", view_as: "alice" }), c, stub.fetch)).status).toBe(400);
+    expect(stub.calls).toHaveLength(0);
+  });
+
+  it("asks as the visitor when no persona is picked", async () => {
+    const stub = works();
+    await ask(post({ question: "hi", view_as: null }), demo, stub.fetch);
+    expect(stub.calls[1]?.init.body).toBe(JSON.stringify({ question: "hi" }));
+  });
+});

@@ -12,6 +12,7 @@ export const testConfig = (over: Partial<Config> = {}): Config => ({
   sessionSecret: SECRET,
   apiUrl: "http://api.test",
   appUrl: "http://app.test",
+  viewAs: [],
   ...over,
 });
 
