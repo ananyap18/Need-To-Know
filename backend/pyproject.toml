@@ -11,6 +11,7 @@ dependencies = [
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "pyjwt[crypto]>=2.15.1",
     "uvicorn>=0.58.0",
 ]
 
@@ -20,6 +21,11 @@ ntk = "ntk.cli:main"
 [build-system]
 requires = ["uv_build>=0.11.7,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# Two packages: NeedToKnow itself, and the mock HR system (a separate service; ntk must never
+# import it).
+module-name = ["ntk", "mockhr"]
 
 # --- Ruff: lint + format ------------------------------------------------------
 [tool.ruff]
