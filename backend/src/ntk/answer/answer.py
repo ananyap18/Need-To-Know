@@ -6,6 +6,7 @@
    identity that each cited chunk is visible. Drop citation markers that didn't survive.
 4. If nothing usable is left, reply with `NO_ANSWER`: the same words whatever the reason, so a
    reply never hints that a hidden document exists.
+5. Record the question, the chunks shown and the chunks cited in the audit log.
 """
 
 import json
@@ -20,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from ntk.acl.identity import as_user
 from ntk.answer.prompt import SCHEMA, build_messages, source_id
+from ntk.audit.log import record_answer
 from ntk.ingest.embedding import Embedder
 from ntk.llm.models import ChatModel
 from ntk.search.engine import Hit, search
@@ -115,11 +117,19 @@ def answer(
     hits = tuple(
         search(conn, user_id, question, embedder=embedder, reranker=reranker, limit=sources)
     )
-    if not hits:
-        return Answer(NO_ANSWER, (), False, hits)
-    raw = model.complete(build_messages(question, hits), schema=SCHEMA)
-    checked = check_citations(conn, user_id, raw, hits)
-    if checked is None:
-        return Answer(NO_ANSWER, (), False, hits)
-    text, citations = checked
-    return Answer(text, citations, True, hits)
+    result = Answer(NO_ANSWER, (), False, hits)
+    if hits:
+        raw = model.complete(build_messages(question, hits), schema=SCHEMA)
+        checked = check_citations(conn, user_id, raw, hits)
+        if checked is not None:
+            result = Answer(checked[0], checked[1], True, hits)
+    record_answer(
+        conn,
+        user_id,
+        question,
+        model=model.name,
+        shown=[h.chunk_id for h in hits],
+        cited=[c.chunk_id for c in result.citations],
+        found=result.found,
+    )
+    return result

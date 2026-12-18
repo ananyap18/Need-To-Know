@@ -145,18 +145,24 @@ def test_every_table_but_identity_tables_forces_rls(db: Conn) -> None:
             assert forced, f"{name} does not force Row-Level Security"
 
 
-def test_the_app_role_only_reads(db: Conn) -> None:
-    row = db.execute(
-        "SELECT count(*) FROM information_schema.role_table_grants "
+def test_the_app_role_only_reads_except_appending_to_the_audit_log(db: Conn) -> None:
+    rows = db.execute(
+        "SELECT table_name, privilege_type FROM information_schema.role_table_grants "
         "WHERE grantee = 'ntk_app' AND privilege_type <> 'SELECT'"
+    ).fetchall()
+    assert rows == [("audit_event", "INSERT")]
+    readable = db.execute(
+        "SELECT has_table_privilege('ntk_app', 'audit_event', 'SELECT')"
     ).fetchone()
-    assert row == (0,)
+    assert readable == (False,)
 
 
 def test_every_policy_computes_the_principals_once_per_query(db: Conn) -> None:
     # Called bare, the recursive group walk can run once per row (115 ms for one search).
-    rows = db.execute("SELECT tablename, policyname, qual FROM pg_policies").fetchall()
-    assert len(rows) >= 3
+    rows = db.execute(
+        "SELECT tablename, policyname, coalesce(qual, with_check) FROM pg_policies"
+    ).fetchall()
+    assert len(rows) >= 4
     for table, policy, qual in rows:
         calls = qual.count("ntk_current_principals()")
         once = qual.count("( SELECT ntk_current_principals() AS ntk_current_principals)")
