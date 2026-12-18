@@ -72,6 +72,14 @@ def _acl_explain(args: argparse.Namespace) -> int:
 
 
 DEFAULT_LATENCY_USERS = ("alice", "bob", "grace", "chen")
+# Small cross-encoders with permissive licences (jina-reranker-v2 is non-commercial; the
+# bge rerankers are 0.6-2 GB, too big for a free host).
+CANDIDATE_RERANKERS = (
+    "Xenova/ms-marco-MiniLM-L-6-v2",
+    "Xenova/ms-marco-MiniLM-L-12-v2",
+    "jinaai/jina-reranker-v1-tiny-en",
+    "jinaai/jina-reranker-v1-turbo-en",
+)
 CANDIDATE_MODELS = (
     "BAAI/bge-small-en-v1.5",
     "sentence-transformers/all-MiniLM-L6-v2",
@@ -90,15 +98,18 @@ def _eval_retrieval(args: argparse.Namespace) -> int:
         save_report,
     )
     from ntk.ingest.embedding import Embedder, FakeEmbedder, FastEmbedder
+    from ntk.search.rerank import FastReranker, Reranker
     from ntk.seed.items import load_manifest
 
     corpus = passages(load_manifest())
     questions = load_questions()
+    names = [m for r in args.rerank or [] for m in (CANDIDATE_RERANKERS if r == "all" else [r])]
+    rerankers: list[Reranker] = [FastReranker(name) for name in names]
     scores = []
     for name in ["fake", *(args.model or CANDIDATE_MODELS)]:
         print(f"Evaluating {name} on {len(corpus)} passages...", flush=True)
         embedder: Embedder = FakeEmbedder() if name == "fake" else FastEmbedder(name)
-        scores.append(evaluate(embedder, questions, corpus))
+        scores += evaluate(embedder, questions, corpus, rerankers if name != "fake" else ())
     print(format_table(scores))
     for s in scores:
         if s.misses:
@@ -176,6 +187,13 @@ def build_parser() -> argparse.ArgumentParser:
     ev_commands = ev.add_subparsers(dest="eval_command", required=True)
     ret = ev_commands.add_parser("retrieval", help="compare embedding models on Acme questions")
     ret.add_argument("--model", action="append", help="a fastembed model (repeatable)")
+    ret.add_argument(
+        "--rerank",
+        action="append",
+        metavar="MODEL",
+        help="also score each model followed by this cross-encoder (repeatable; 'all' for "
+        "every candidate)",
+    )
     ret.set_defaults(run=_eval_retrieval)
     lat = ev_commands.add_parser("latency", help="time search with and without Row-Level Security")
     lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
