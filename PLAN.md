@@ -63,7 +63,7 @@
 - [x] Sensitive "honeypot" documents for the leak tests
 - [x] Permission resolver: user → all principals, with nested groups expanded
 - [x] `permission_matrix`: persona × item (document, ticket, code file or pay record) → allowed + reason
-- [ ] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance; "forgotten filter" tests run a raw `SELECT *` as the app role and must see only allowed rows; a request without an identity must see nothing
+- [x] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance; "forgotten filter" tests run a raw `SELECT *` as the app role and must see only allowed rows; a request without an identity must see nothing
 - [ ] CLI: `ntk acl explain --as bob --doc hr-hiring-plan`
 
 **Done when:** the matrix passes for every persona, a raw `SELECT *` as the app role returns only allowed rows, `acl explain` shows each decision with its reason, and each persona gets from the mock HR system only the pay records its rules allow.

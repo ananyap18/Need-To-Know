@@ -2,6 +2,10 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: property and bypass tests
+- **Done:** Hypothesis builds random small orgs (nesting and loops allowed) and checks that RLS, the resolver and a plain reference agree for every user, that no identity sees nothing, and that adding a membership never removes access. A deliberately broken reference was caught, so the test can fail. Bypass tests as the app role: `SELECT *` per persona equals the matrix; turning row security off is refused; column statistics reveal nothing; no creating functions or temp tables; no role memberships; a leaky function in WHERE sees only allowed rows. Migration `0003` revokes TEMP from PUBLIC (defence in depth). 187 tests green.
+- **Next:** `ntk acl explain --as <user> --doc <slug>`.
+
 ## 2026-12-18 — Chapter 1: permission matrix
 - **Done:** `ntk.acl.matrix`: 41 people × (443 items + 41 pay records) = 19,844 cells, each allowed or not with a reason, honeypot cells carrying their canary; `PERSONAS` names 13 people. Shared fixtures `matrix` and `acme` (a seeded second test database, loaded once per run).
 - **Tests:** the matrix is complete and states the policy (spot cells, CEO-only notes, leaver sees nothing); RLS returns exactly the matrix's items for all 41 people; canaries readable exactly as cleared; `explain` gives each persona the matrix's answer and reason word for word for every item; the HR service matches the matrix for all 1,681 pay lookups and every listing. Suite went from 29 s to 10 s after seeding once. 165 tests green.

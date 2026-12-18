@@ -95,6 +95,9 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - `ntk.acl.resolver` (`principals_of`, `explain`) reads identity tables, so it needs the admin connection, and `explain` reveals access lists of hidden documents: operator and test use only, never in a user-facing response. Tests check it agrees with `ntk_current_principals()` and RLS.
 - Tests that need the whole Acme seed use the `acme` fixture: a second database `ntk_test_acme`, seeded once per run, with each test in a rolled-back transaction. Reseeding per test made the suite 3× slower. Don't create users named like Acme people in `db` tests and `acme` tests interchangeably: they're separate databases.
 - RLS cost check: as the app role, `EXPLAIN ANALYZE SELECT slug FROM document` runs the policy as one hashed subplan (`ntk_current_principals()` evaluated once), about 1 ms for 443 items. Recheck when search lands.
+- Probed as the app role: `pg_stats` shows nothing for RLS tables; `SET row_security = off` makes queries fail rather than bypass; no CREATE on `public`; a non-leakproof function in WHERE only sees allowed rows (RLS quals run first). Migration 0003 also revokes TEMP from PUBLIC, so the app role can't create temp functions at all. All tested in `tests/db/test_rls_bypass.py`.
+- `SET ROLE` can't be tested in our harness (the test session is a superuser and may switch to anything); test role membership in the catalog instead. The deployed app's login role must be a member of `ntk_app` only.
+- Hypothesis + the function-scoped `db` fixture: build each example inside `db.transaction(force_rollback=True)` and suppress `HealthCheck.function_scoped_fixture`.
 - Group changes in Keycloak only reach tokens at the next token refresh. Check memberships server-side and keep access tokens short-lived, or revocations go stale.
 
 ## References
