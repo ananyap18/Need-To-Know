@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 2 merged; Chapter 3 brought up to date
+- **Merged:** the user merged PR #3 with a normal merge commit (`80cf486`); recorded as the convention (D-029).
+- **Done:** merged `main` into `chapter-3-cited-answers` (a rebase would have needed a force-push), keeping both sides of the docs; answers now pass the reranker to search.
+- **Next:** install Ollama (the user approved the Homebrew formula and small Qwen/Granite/Phi models) and choose the local answer model.
+
 ## 2026-12-18 — Chapter 3 started: model interface; cited answers
 - **Started:** the user asked to begin Chapter 3 while Chapter 2's reranker evaluation runs. The branch `chapter-3-cited-answers` is stacked on `chapter-2-secure-search` (rebase onto `main` after the Chapter 2 merge; see Gotchas).
 - **Done:** `ntk.llm.models` (D-026): Ollama over the standard library, and a fake model that records what it was shown. `ntk.answer` (D-027): prompt with untrusted, delimited sources; JSON replies; citation check with an RLS re-check; one fixed no-answer message.
