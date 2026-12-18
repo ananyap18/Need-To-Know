@@ -98,8 +98,8 @@
 > **30-second summary:** A Next.js + TypeScript chat where people sign in through Keycloak, a free enterprise identity provider that holds Acme's users and nested groups, with "Log in with GitHub" available inside it. In the Acme demo, a signed-in visitor can "view as" Alice or Bob to see the same question answered differently. Sources open beside the answer, and an admin page explains why someone can or can't see a document.
 
 - [x] Next.js + TypeScript + Tailwind app in `frontend/`: lint, type check, unit tests, pinned lockfile, `npm audit` in CI
-- [ ] Single sign-on with Keycloak (OIDC) and group claims; GitHub login brokered through Keycloak; generated user passwords never committed; sessions in HttpOnly cookies
-- [ ] Streaming chat calling `/ask` through the Next.js server with the signed-in user's token (the browser never holds it); sources panel beside the answer
+- [x] Single sign-on with Keycloak (OIDC) and group claims; GitHub login brokered through Keycloak; generated user passwords never committed; sessions in HttpOnly cookies
+- [x] Streaming chat calling `/ask` through the Next.js server with the signed-in user's token (the browser never holds it); sources panel beside the answer
 - [ ] Freshness: removing someone from a Keycloak group takes effect on their next request (memberships checked server-side, short-lived tokens)
 - [ ] "View as" persona switch for the Acme demo (every switch audited)
 - [ ] "Why can X see Y?" explainer page

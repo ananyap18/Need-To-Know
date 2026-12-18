@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-19 — Chapter 4: sign-in and the chat screen
+- **Done:** the Next.js server signs people in through Keycloak (code flow + PKCE, D-037) and proxies questions to `/ask` with a fresh token per question (D-038); the chat streams answers and shows cited sources beside them, with `[S1]` markers linking only to sources the API cited. 72 frontend tests (sealed cookies, forged state, cross-site requests, no tokens in responses, API failures, stream parsing); a mutation check on the origin and state checks failed the tests as it should.
+- **Checked for real:** the running app redirects to Keycloak, which accepts the request and shows its login form. A full sign-in needs a person: passwords are generated and never given to me.
+- **Next:** freshness (group changes take effect next request), "view as" persona switch, "why can X see Y?", Playwright, Vercel, hosted model tier, richer item text.
+
 ## 2026-12-19 — Chapter 4: the app skeleton
 - **Done:** `frontend/` holds a Next.js + TypeScript + Tailwind app with strict types, security headers, a stream reader for `/ask`'s events (`src/lib/sse.ts`, tested with chunked, CRLF and malformed input) and a `Frontend checks` CI job (D-036). Chapter 3 PR #4 was merged first.
 - **Gotcha:** npm downloads were very slow and failed once on the network; `--fetch-retries` with long timeouts got through.

@@ -43,3 +43,6 @@ evals/runs/
 
 # --- Claude Code personal settings (may hold local paths) ------------------
 .claude/settings.local.json
+
+# Written by `next dev`, not by us
+frontend/AGENTS.md

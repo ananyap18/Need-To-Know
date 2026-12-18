@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 import { resolve } from "node:path";
 
 // The one `.env` lives at the repo root; the app reads it from there (documented Next.js API).
-loadEnvConfig(resolve(process.cwd(), ".."), process.env.NODE_ENV !== "production");
+loadEnvConfig(resolve(process.cwd(), ".."), process.env.NODE_ENV !== "production", console, true);
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
