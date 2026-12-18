@@ -4,20 +4,13 @@ import pytest
 
 from ntk.acl.identity import as_user
 from ntk.acl.resolver import UnknownDocument, UnknownUser, explain, principals_of
-from ntk.seed.items import honeypots, load_manifest, write_items
-from ntk.seed.load import write_org
+from ntk.seed.items import load_manifest
 from ntk.seed.org import load_org
 from tests.builders import Conn, add_member, make_doc, make_group, make_user
-from tests.roles import app_role, seen_by
+from tests.roles import app_role
 
 ACME = load_org()
 MANIFEST = load_manifest()
-
-
-@pytest.fixture
-def acme(db: Conn) -> Conn:
-    write_items(db, MANIFEST, write_org(db, ACME))
-    return db
 
 
 def test_every_persons_principals_match_the_org_file_and_rls(acme: Conn) -> None:
@@ -39,16 +32,6 @@ def test_each_chain_is_a_shortest_path_of_real_memberships(acme: Conn) -> None:
     chen = principals_of(acme, "chen")
     assert chen["all-staff"].chain == "chen → platform → engineering → all-staff"
     assert chen["incident-responders"].via == ("chen", "incident-responders")
-
-
-def test_explain_agrees_with_rls_for_every_person_and_honeypot(acme: Conn) -> None:
-    for person in ACME.people:
-        user_id = principals_of(acme, person.name)[person.name].id
-        visible = seen_by(acme, user_id)
-        for pot in honeypots(MANIFEST):
-            decision = explain(acme, person.name, pot.slug)
-            assert decision.allowed == (pot.slug in visible), (person.name, pot.slug)
-            assert decision.access_list == tuple(sorted(pot.access))
 
 
 def test_explain_gives_the_reason(acme: Conn) -> None:

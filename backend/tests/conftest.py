@@ -14,12 +14,17 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from psycopg import sql
 
+from ntk.acl.matrix import Matrix, load_matrix
 from ntk.api.app import create_app
 from ntk.config import get_settings
+from ntk.seed.items import load_manifest, write_items
+from ntk.seed.load import write_org
+from ntk.seed.org import load_org
 from tests.builders import Conn
 
 BACKEND = Path(__file__).resolve().parents[1]
 TEST_DB = "ntk_test"
+ACME_DB = "ntk_test_acme"
 
 
 @pytest.fixture
@@ -69,6 +74,34 @@ def db(migrated_db: str) -> Iterator[Conn]:
     expected to fail, so the rest of the test can keep using the connection.
     """
     conninfo = get_settings().admin_conninfo(migrated_db)
+    with (
+        psycopg.connect(conninfo, autocommit=True) as conn,
+        conn.transaction(force_rollback=True),
+    ):
+        yield conn
+
+
+@pytest.fixture(scope="session")
+def matrix() -> Matrix:
+    """The permission matrix: who may see each item and pay record, and why."""
+    return load_matrix()
+
+
+@pytest.fixture(scope="session")
+def acme_db() -> Iterator[str]:
+    """A second test database holding the whole Acme seed, loaded once per test run."""
+    recreate_database(ACME_DB)
+    migrate(ACME_DB)
+    with psycopg.connect(get_settings().admin_conninfo(ACME_DB)) as conn:
+        write_items(conn, load_manifest(), write_org(conn, load_org()))
+    yield ACME_DB
+    drop_database(ACME_DB)
+
+
+@pytest.fixture
+def acme(acme_db: str) -> Iterator[Conn]:
+    """Like `db`, but on the seeded Acme database. Changes are rolled back after each test."""
+    conninfo = get_settings().admin_conninfo(acme_db)
     with (
         psycopg.connect(conninfo, autocommit=True) as conn,
         conn.transaction(force_rollback=True),
