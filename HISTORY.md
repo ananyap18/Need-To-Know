@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 2: embeddings chosen; hybrid search
+- **Evaluation:** five fastembed models on 30 Acme questions. Chose jina-embeddings-v2-small-en (D-025): best top-5 recall (0.87), fast, 124 MB, reads whole chunks; bge-base scored a little higher on MRR but is 12× slower and too big for a free host.
+- **Done:** migration 0007 adds `chunk.embedding vector(512)` with an HNSW index; `ntk seed` embeds chunks (title + text); `search` runs keyword and vector candidates under the user's identity (iterative HNSW scans) and fuses them with RRF. `NTK_EMBEDDING_MODEL` picks the model (`fake` in tests). `ntk eval latency` now also times vector queries.
+- **Measured (Acme, medians):** keyword 2.5 ms and vector 1.7 ms under RLS (vector uses the HNSW index); a whole search 14 ms, mostly embedding the query.
+- **Tests:** honeypot chunk texts as queries for every persona; candidate queries checked directly before fusion (a mutation showed result-level tests can't see candidate leaks); results fill up from visible chunks only; the Hypothesis subset property now runs 1,000 cases. Chapter 2's "done when" holds.
+- **Next:** reranking with a local cross-encoder, kept only if the retrieval test improves; then the Chapter 2 pull request.
+
 ## 2026-12-18 — Chapter 2: query plans under Row-Level Security; latency baseline
 - **Found:** with `EXPLAIN ANALYZE`, a keyword search as bob took 115 ms under RLS against 0.4 ms without it: the policies called the recursive `ntk_current_principals()` once per row. Also, the full-text GIN index is never used under RLS (`@@` isn't leakproof).
 - **Done:** migration 0006 makes every policy compute the principals once per query (worst case now ~3 ms); `ntk eval latency` times keyword search with and without RLS and whole searches for several users, and lists the scans each plan uses. Baseline on Acme: keyword 0.36 ms without RLS, 2.5 ms with it; whole search 4.6 ms (medians).

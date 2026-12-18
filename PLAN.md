@@ -72,12 +72,12 @@
 > **30-second summary:** Split documents into chunks, embed them with a free local model, and store text, vectors and allowed principals together in Postgres. One SQL query does keyword and vector search while Row-Level Security filters it by permission inside the database, so an unauthorised chunk can never come back. A local reranker sharpens the top results.
 
 - [x] Chunking with source positions (needed for citations)
-- [ ] Local embeddings; choose the model with a small retrieval test
-- [ ] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, running under Row-Level Security
-- [ ] Query plans checked with `EXPLAIN ANALYZE` with Row-Level Security on: indexes still used; latency measured with and without it
+- [x] Local embeddings; choose the model with a small retrieval test
+- [x] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, running under Row-Level Security
+- [x] Query plans checked with `EXPLAIN ANALYZE` with Row-Level Security on: indexes still used; latency measured with and without it
 - [ ] Reranking with a free local cross-encoder; keep it only if the retrieval test improves
 - [x] CLI: `ntk search --as bob "hiring plan"`
-- [ ] Tests: matrix reused at the search layer; Hypothesis property "results ⊆ allowed" for random users and queries; latency baseline
+- [x] Tests: matrix reused at the search layer; Hypothesis property "results ⊆ allowed" for random users and queries; latency baseline
 
 **Done when:** across the full matrix plus 1,000 random property cases, search never returns an unauthorised chunk.
 
