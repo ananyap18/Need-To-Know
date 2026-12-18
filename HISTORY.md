@@ -1,0 +1,11 @@
+# History
+
+The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
+
+## 2026-12-18 — Project chosen, plan written, Chapter 0 started
+- **Chose the project:** NeedToKnow, permission-aware AI search with a built-in leak tester, at zero cost.
+- **Market check:** Glean, Microsoft 365 Copilot, Google Gemini Enterprise, Atlassian Rovo, Amazon Q Business and open-source Onyx already exist. No independent test of how well they enforce permissions was found. Positioning: open source, independent leak testing, open permission sync, measured freshness.
+- **Stack decided with the user** (details in `MEMORY.md`): Python 3.12 + FastAPI; Postgres + pgvector with access lists on every chunk; Ollama locally plus a free hosted model for the demo; Next.js + TypeScript; Sign in with GitHub only; repo private until the demo works.
+- **Added to the plan after the user asked whether it covers current AI practice:** an agentic search chapter (permission-scoped tools, prompt-injection defence, memory re-checks), reranking, tracing, and calibration of the model-as-judge.
+- **Done:** repo skeleton (`PLAN.md`, `CLAUDE.md`, `HISTORY.md`, `MEMORY.md`, `README.md`, `.gitignore`, `.env.example`).
+- **Next:** Chapter 0 tooling: Python 3.12 + uv project, Ruff, mypy, pytest + Hypothesis, then pre-commit with gitleaks and a commit-message check.

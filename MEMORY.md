@@ -1,0 +1,37 @@
+# Project memory
+
+The handbook: decisions and why, rules that must never break, conventions, gotchas. Update it whenever something is decided or learned. (`HISTORY.md` is the diary of what happened when.)
+
+## Core invariants (never break)
+1. Permission filtering happens in the same SQL query as the search. The AI model only ever receives chunks the user may see.
+2. Answers, refusals, citations, caches and chat memory never reveal that a hidden document exists.
+3. Agent tools run with the asking user's permissions, never more.
+4. No secrets in the repo, ever.
+
+## Decisions
+| ID | Decision | Why | Date |
+|---|---|---|---|
+| D-001 | Zero cost: only free tools, models and hosting tiers | User requirement | 2026-12-18 |
+| D-002 | Backend in Python 3.12 + FastAPI, managed with uv | AI tooling is Python-first; typed requests and automatic API docs; system Python (3.9) is too old | 2026-12-18 |
+| D-003 | Postgres + pgvector + full-text search; access lists (principals) stored on every chunk | The permission check runs inside the search query; one system to secure and test | 2026-12-18 |
+| D-004 | AI model: local open model via Ollama for building and evals; free hosted tier only for the public demo; provider interface keeps Claude possible later | Zero cost, unlimited eval runs, data stays local | 2026-12-18 |
+| D-005 | Frontend: Next.js + TypeScript + Tailwind, hosted on Vercel's free tier | Most-requested frontend stack; free hosting | 2026-12-18 |
+| D-006 | Sign in with GitHub is the only login. The Acme demo uses an audited "view as" persona switch for signed-in visitors. Keycloak/LDAP dropped | User choice: one simple login method | 2026-12-18 |
+| D-007 | GitHub repo private until the demo works; full-history secret scan before going public. Free push protection only covers public repos, so gitleaks runs locally and in CI | User choice | 2026-12-18 |
+| D-008 | Embeddings and reranker: small open-source models run locally; exact models chosen by retrieval tests in Chapter 2 | Free, private; choice backed by evidence | 2026-12-18 |
+| D-009 | Plan includes agentic search (Ch 5), tracing (Ch 3) and judge calibration (Ch 6); no multi-agent swarms, fine-tuning or voice | They serve the product; the others would be buzzword-chasing | 2026-12-18 |
+
+## Conventions
+- Commits: Conventional Commits, `type(scope): imperative summary`, one logical change each, all checks passing. Claude's commits carry the `Co-Authored-By` trailer.
+- Tests: the permission matrix is the single source of truth for "who may see what"; every layer reuses it through an adapter. Shared fixtures and builders, no copy-pasted setup. The fake model is used in unit and integration tests.
+- Each chapter in `PLAN.md` starts with a 30-second summary.
+
+## Gotchas
+- This Mac's system Python is 3.9. Always use the uv-managed 3.12 (`uv run ...`).
+- Docker Desktop must be running for the local database.
+
+## Glossary
+- **Principal:** a user or group that can be granted access.
+- **Access list (ACL):** the principals allowed to see a document; copied onto each of its chunks.
+- **Persona:** a fake Acme employee used in demos and tests (e.g. Alice in HR, Bob in Engineering).
+- **Leak:** any response that reveals content, or the existence, of a document the user may not see.
