@@ -16,6 +16,10 @@ from alembic import command
 from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
+from opentelemetry import trace
+from opentelemetry.sdk.trace import ReadableSpan
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from psycopg import sql
 
 from ntk.acl.matrix import Matrix, load_matrix
@@ -27,6 +31,7 @@ from ntk.ingest.store import chunk_documents
 from ntk.seed.items import load_manifest, write_items
 from ntk.seed.load import write_org
 from ntk.seed.org import load_org
+from ntk.tracing import provider_with
 from tests.builders import Conn
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -174,3 +179,18 @@ def token(signing_key: rsa.RSAPrivateKey) -> Token:
         return jwt.encode(payload, key if key is not None else signing_key, algorithm=algorithm)
 
     return make
+
+
+@pytest.fixture(scope="session")
+def span_exporter() -> InMemorySpanExporter:
+    """Every span from this test run, in memory (the global provider can be set only once)."""
+    exporter = InMemorySpanExporter()
+    trace.set_tracer_provider(provider_with(SimpleSpanProcessor(exporter)))
+    return exporter
+
+
+@pytest.fixture
+def spans(span_exporter: InMemorySpanExporter) -> Callable[[], list[ReadableSpan]]:
+    """The spans finished during this test so far."""
+    span_exporter.clear()
+    return lambda: list(span_exporter.get_finished_spans())

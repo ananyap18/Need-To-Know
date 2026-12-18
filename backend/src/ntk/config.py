@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     # applies (migration 0009). Its password is set with `ntk db api-password`.
     ntk_api_db_user: str = "ntk_api"
     ntk_api_db_password: SecretStr = SecretStr("")
+    # Tracing (ntk.tracing): "off" or "console".
+    ntk_trace: str = "off"
     # Sign-in: the API accepts Keycloak access tokens for this audience from this realm.
     keycloak_url: str = "http://localhost:8080"
     keycloak_realm: str = "acme"

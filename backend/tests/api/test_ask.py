@@ -15,9 +15,11 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from httpx2 import Response
+from opentelemetry.sdk.trace import ReadableSpan
 from pydantic import SecretStr
 
 from ntk.acl.matrix import PERSONAS, Matrix
+from ntk.acl.resolver import principals_of
 from ntk.answer.answer import NO_ANSWER
 from ntk.api.app import Components, create_app
 from ntk.api.db import DatabaseNotConfigured
@@ -222,3 +224,12 @@ def test_a_failing_model_gives_503_not_a_partial_answer(
     with TestClient(_app(acme, signing_key, Script(reply=broken))) as client:
         response = _ask(client, token, "grace", "hiring plan")
     assert response.status_code == 503 and "memory" not in response.text
+
+
+def test_each_question_is_traced_for_the_signed_in_user(
+    api: TestClient, token: Token, acme: Conn, spans: Callable[[], list[ReadableSpan]]
+) -> None:
+    _ask(api, token, "grace", "hiring plan")
+    (root,) = [s for s in spans() if s.name == "answer"]
+    grace = principals_of(acme, "grace")["grace"].id
+    assert (root.attributes or {})["ntk.user_id"] == str(grace)

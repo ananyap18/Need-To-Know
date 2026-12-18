@@ -29,6 +29,7 @@ from ntk.config import Settings, get_settings
 from ntk.ingest.embedding import Embedder, make_embedder
 from ntk.llm.models import ChatModel, ModelError, make_model
 from ntk.search.rerank import Reranker, make_reranker
+from ntk.tracing import setup_tracing
 
 MAX_QUESTION = 2000  # characters
 PIECE_WORDS = 8  # words per streamed answer event
@@ -99,6 +100,7 @@ def create_app(
 ) -> FastAPI:
     """The app. Tests pass fakes; by default models load on the first question, not at startup."""
     settings = settings or get_settings()
+    setup_tracing(settings.ntk_trace)
     app = FastAPI(
         title="NeedToKnow",
         version=ntk.__version__,

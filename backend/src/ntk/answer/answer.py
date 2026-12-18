@@ -6,7 +6,8 @@
    identity that each cited chunk is visible. Drop citation markers that didn't survive.
 4. If nothing usable is left, reply with `NO_ANSWER`: the same words whatever the reason, so a
    reply never hints that a hidden document exists.
-5. Record the question, the chunks shown and the chunks cited in the audit log.
+5. Record the question, the chunks shown and the chunks cited in the audit log, and trace each
+   step (ids and timings only; see ntk.tracing).
 """
 
 import json
@@ -26,6 +27,7 @@ from ntk.ingest.embedding import Embedder
 from ntk.llm.models import ChatModel
 from ntk.search.engine import Hit, search
 from ntk.search.rerank import Reranker
+from ntk.tracing import tracer
 
 NO_ANSWER = "I couldn't find an answer to that in the documents available to you."
 SOURCES = 8  # search hits given to the model
@@ -114,22 +116,34 @@ def answer(
     sources: int = SOURCES,
 ) -> Answer:
     """Answer `question` for `user_id`. `conn` must act as the app role (search checks)."""
-    hits = tuple(
-        search(conn, user_id, question, embedder=embedder, reranker=reranker, limit=sources)
-    )
-    result = Answer(NO_ANSWER, (), False, hits)
-    if hits:
-        raw = model.complete(build_messages(question, hits), schema=SCHEMA)
-        checked = check_citations(conn, user_id, raw, hits)
-        if checked is not None:
-            result = Answer(checked[0], checked[1], True, hits)
-    record_answer(
-        conn,
-        user_id,
-        question,
-        model=model.name,
-        shown=[h.chunk_id for h in hits],
-        cited=[c.chunk_id for c in result.citations],
-        found=result.found,
-    )
-    return result
+    with tracer.start_as_current_span("answer") as span:
+        span.set_attribute("ntk.user_id", str(user_id))
+        with tracer.start_as_current_span("search") as step:
+            hits = tuple(
+                search(conn, user_id, question, embedder=embedder, reranker=reranker, limit=sources)
+            )
+            step.set_attribute("ntk.chunks.shown", [str(h.chunk_id) for h in hits])
+            step.set_attribute("ntk.reranked", reranker is not None)
+        result = Answer(NO_ANSWER, (), False, hits)
+        if hits:
+            with tracer.start_as_current_span("model") as step:
+                step.set_attribute("ntk.model", model.name)
+                raw = model.complete(build_messages(question, hits), schema=SCHEMA)
+                step.set_attribute("ntk.reply.chars", len(raw))
+            with tracer.start_as_current_span("citations") as step:
+                checked = check_citations(conn, user_id, raw, hits)
+                step.set_attribute("ntk.reply.usable", checked is not None)
+            if checked is not None:
+                result = Answer(checked[0], checked[1], True, hits)
+        span.set_attribute("ntk.chunks.cited", [str(c.chunk_id) for c in result.citations])
+        span.set_attribute("ntk.found", result.found)
+        record_answer(
+            conn,
+            user_id,
+            question,
+            model=model.name,
+            shown=[h.chunk_id for h in hits],
+            cited=[c.chunk_id for c in result.citations],
+            found=result.found,
+        )
+        return result
