@@ -76,7 +76,7 @@
 - [ ] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, running under Row-Level Security
 - [ ] Query plans checked with `EXPLAIN ANALYZE` with Row-Level Security on: indexes still used; latency measured with and without it
 - [ ] Reranking with a free local cross-encoder; keep it only if the retrieval test improves
-- [ ] CLI: `ntk search --as bob "hiring plan"`
+- [x] CLI: `ntk search --as bob "hiring plan"`
 - [ ] Tests: matrix reused at the search layer; Hypothesis property "results ⊆ allowed" for random users and queries; latency baseline
 
 **Done when:** across the full matrix plus 1,000 random property cases, search never returns an unauthorised chunk.

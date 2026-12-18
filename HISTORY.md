@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 2: `ntk search`
+- **Done:** `ntk search --as USER [--limit N] QUERY` resolves the user as the admin, then switches the session to `ntk_app` so RLS applies, and prints each hit with its heading path, slug and line range. Vector results will join automatically once embeddings land. The `ntk` command fixture moved to `tests/conftest.py`.
+- **Tests:** the PLAN example (bob doesn't get the hiring plan, grace does, first); for every persona, sensitive queries return only allowed items; a leaver gets "No results."; unknown users are errors.
+- **Next:** evaluation results, then vector search.
+
 ## 2026-12-18 — Chapter 2: embedding evaluation set up; keyword search
 - **Embeddings (in progress):** the user chose fastembed (D-022). Added after vetting; the install stalled on a uv lock shared with a `uv run` in the user's terminal, so I stopped my own install and let theirs finish. `ntk eval retrieval` scores five candidate models (bge-small, MiniLM-L6, arctic-embed-s, jina-v2-small, bge-base) against a fake baseline on 30 Acme questions; the run is downloading models over a slow connection.
 - **Keyword search:** migration 0005 adds a weighted full-text index on chunks; `ntk.search.engine.search` runs as the app role only, with the user's identity, and fuses rankings (D-023).
