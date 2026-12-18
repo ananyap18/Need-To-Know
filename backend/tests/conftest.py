@@ -4,13 +4,17 @@ Database tests need Postgres running: locally `docker compose up -d db` (setting
 repo's .env); in CI a service container. They use a throwaway database, never the real one.
 """
 
+import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
+import jwt
 import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from psycopg import sql
 
@@ -26,6 +30,7 @@ from ntk.seed.org import load_org
 from tests.builders import Conn
 
 BACKEND = Path(__file__).resolve().parents[1]
+KEYCLOAK_ISSUER = "http://localhost:8080/realms/acme"  # the local realm both services trust
 TEST_DB = "ntk_test"
 ACME_DB = "ntk_test_acme"
 
@@ -133,3 +138,39 @@ def ntk(
 
     yield run
     get_settings.cache_clear()
+
+
+Token = Callable[..., str]
+
+
+@pytest.fixture(scope="session")
+def signing_key() -> rsa.RSAPrivateKey:
+    """Stands in for Keycloak's signing key: services under test trust only its public half."""
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+@pytest.fixture(scope="session")
+def token(signing_key: rsa.RSAPrivateKey) -> Token:
+    """Build an access token as Keycloak would; keyword arguments override or drop claims.
+
+    `token("alice")` is valid for both NeedToKnow and the mock HR service (Keycloak's
+    `needtoknow` client adds both audiences); `token("alice", aud="other")` changes a claim;
+    `token("alice", exp=None)` leaves `exp` out; `key=` and `algorithm=` change the signing.
+    """
+
+    def make(username: str, *, key: Any = None, algorithm: str = "RS256", **claims: Any) -> str:
+        now = int(time.time())
+        payload: dict[str, Any] = {
+            "iss": KEYCLOAK_ISSUER,
+            "aud": ["needtoknow-api", "mock-hr", "account"],
+            "sub": f"id-{username}",
+            "typ": "Bearer",
+            "preferred_username": username,
+            "iat": now,
+            "exp": now + 300,
+        }
+        payload.update(claims)
+        payload = {k: v for k, v in payload.items() if v is not None}
+        return jwt.encode(payload, key if key is not None else signing_key, algorithm=algorithm)
+
+    return make

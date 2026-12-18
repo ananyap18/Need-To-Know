@@ -6,7 +6,8 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
-from tests.mockhr.conftest import Token
+from mockhr.app import REALM
+from tests.conftest import KEYCLOAK_ISSUER, Token
 
 OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
@@ -52,3 +53,7 @@ def test_requests_without_a_valid_token_are_refused(
 
 def test_health_needs_no_token(hr: TestClient) -> None:
     assert hr.get("/health").json() == {"status": "ok"}
+
+
+def test_the_shared_tokens_come_from_the_realm_the_hr_service_trusts() -> None:
+    assert KEYCLOAK_ISSUER == REALM

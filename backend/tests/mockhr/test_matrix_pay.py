@@ -5,7 +5,7 @@ from collections.abc import Callable
 from fastapi.testclient import TestClient
 
 from ntk.acl.matrix import PAY_PREFIX, Matrix, pay_item
-from tests.mockhr.conftest import Token
+from tests.conftest import Token
 
 
 def test_every_pay_lookup_matches_the_matrix(hr: TestClient, token: Token, matrix: Matrix) -> None:

@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from mockhr.app import Settings
 from mockhr.directory import load_directory
 from mockhr.pay import BANDS, pay_for
-from tests.mockhr.conftest import Token
+from tests.conftest import Token
 
 DIRECTORY = load_directory(Settings().org_file)
 ON_PAYROLL = {name for name, e in DIRECTORY.items() if pay_for(e) is not None}
