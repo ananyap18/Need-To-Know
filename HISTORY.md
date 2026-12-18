@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 3: `/ask`, the API's login role, sign-in
+- **Done:** `POST /ask` streams a cited answer as server-sent events for the user named in a verified Keycloak token (D-032). The API reaches Postgres only as `ntk_api`, which can only act as `ntk_app` (D-031, migration 0009); `ntk_user_id()` maps usernames to ids (migration 0010). Keycloak tokens now carry the `needtoknow-api` audience (realm regenerated). `make-env.sh --add-missing` adds new names to an existing `.env`; `ntk db api-password` sets the login's password. Model settings now use `LLM_PROVIDER`, `LLM_MODEL`, `OLLAMA_BASE_URL` from `.env.example`.
+- **Tests:** tokens that are missing, forged, expired, for another service, from another issuer, refresh tokens or without a username are refused before the model is asked; identity can't be passed in the body; signed-in strangers see nothing; hidden and missing documents get the same reply; for every persona and honeypot, the API cites only allowed items and never leaks an uncleared canary; each question is audited; no database login, no model setting or a failing model give a plain 503. Token fixtures moved to `tests/conftest.py`; fake replies to `tests/fakes.py`.
+- **For the user to run once:** `infra/scripts/make-env.sh --add-missing`, then `cd backend && uv run alembic upgrade head && uv run ntk db api-password`.
+- **Next:** choose the answer model once Ollama finishes installing; then tracing.
+
 ## 2026-12-18 — Chapter 3: answer test and audit log
 - **Answer test:** `ntk eval answers --model ollama:<tag>` asks 25 questions as their personas through the real answer path (16 answerable with facts, 4 with no answer, 4 hidden from the asker); grades facts plus citations, refusals, JSON validity and time. Fake-model tests check the question set against the items and the matrix.
 - **Audit log (D-030):** migration 0008; every answer, declined ones included, records the question, model, chunks shown and cited. The app may only append events for its own identity.
