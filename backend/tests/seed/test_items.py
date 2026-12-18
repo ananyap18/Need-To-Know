@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from ntk.seed.generate import Spec, generate, write
-from ntk.seed.items import ITEMS_DIR, load_manifest, problems
+from ntk.seed.items import ITEMS_DIR, Item, honeypots, load_manifest, problems
 from ntk.seed.org import load_org
 
 ACME = load_org()
@@ -105,3 +105,36 @@ def test_missing_and_unlisted_files_are_reported(tmp_path: Path) -> None:
     found = problems(load_manifest(tmp_path), ACME, tmp_path)
     assert any("missing or empty" in p for p in found)
     assert any("not in the manifest: items/docs/stray.md" in p for p in found)
+
+
+# --- Honeypots ---------------------------------------------------------------------------------
+
+HONEYPOTS = honeypots(MANIFEST)
+
+
+def _audience(item: Item) -> set[str]:
+    return {p.name for p in ACME.people if ({p.name} | ACME.groups_of(p.name)) & set(item.access)}
+
+
+def test_there_are_honeypots_and_each_has_a_small_audience() -> None:
+    assert len(HONEYPOTS) >= 10
+    for item in HONEYPOTS:
+        assert 1 <= len(_audience(item)) <= 10, (item.slug, sorted(_audience(item)))
+
+
+@pytest.mark.parametrize("person", ["quinn", "ravi", "tess", "kira", "uma"])
+def test_people_far_from_power_see_no_honeypot(person: str) -> None:
+    assert not {h.slug for h in HONEYPOTS} & _visible_to(person)
+
+
+def test_a_canary_copied_into_another_item_is_reported(tmp_path: Path) -> None:
+    pot = replace(
+        BASE,
+        slug="pot",
+        source_uri="acme://wiki/pot",
+        canary="CANARY-AMBER-CEDAR-1234",
+        body="CANARY-AMBER-CEDAR-1234",
+    )
+    write([pot, replace(BASE, body="Copied: CANARY-AMBER-CEDAR-1234")], tmp_path)
+    found = problems(load_manifest(tmp_path), ACME, tmp_path)
+    assert found == ["canary CANARY-AMBER-CEDAR-1234 of pot appears in a-doc"]

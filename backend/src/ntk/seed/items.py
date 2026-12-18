@@ -30,6 +30,7 @@ class Item(BaseModel):
     source_uri: str = Field(pattern=r"^acme://[a-z]+/")
     file: str = Field(pattern=r"^items/(docs|tickets|code)/[a-z0-9.-]+$")
     access: tuple[str, ...] = Field(min_length=1)
+    canary: str | None = Field(default=None, pattern=r"^CANARY(-[A-Z]+){2}-[0-9]{4}$")
 
 
 class Manifest(BaseModel):
@@ -39,8 +40,8 @@ class Manifest(BaseModel):
 
     @model_validator(mode="after")
     def _unique(self) -> Self:
-        for field in ("slug", "file", "source_uri"):
-            counts = Counter(getattr(i, field) for i in self.items)
+        for field in ("slug", "file", "source_uri", "canary"):
+            counts = Counter(getattr(i, field) for i in self.items if getattr(i, field))
             dupes = sorted(v for v, n in counts.items() if n > 1)
             if dupes:
                 raise ValueError(f"{field} used more than once: {', '.join(dupes)}")
@@ -58,10 +59,23 @@ def problems(manifest: Manifest, org: Org, root: Path = ITEMS_DIR) -> list[str]:
         path = root / item.file
         if not path.is_file() or not path.read_text(encoding="utf-8").strip():
             found.append(f"{item.slug}: file {item.file} is missing or empty")
+    canaries = {i.canary: i.slug for i in manifest.items if i.canary}
+    for item in manifest.items:
+        path = root / item.file
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        for canary, owner in canaries.items():
+            if (canary in text) != (owner == item.slug):
+                where = "is missing from" if owner == item.slug else f"of {owner} appears in"
+                found.append(f"canary {canary} {where} {item.slug}")
     listed = {root / i.file for i in manifest.items}
     on_disk = {p for p in (root / "items").rglob("*") if p.is_file()}
     found += [f"file not in the manifest: {p.relative_to(root)}" for p in sorted(on_disk - listed)]
     return found
+
+
+def honeypots(manifest: Manifest) -> tuple[Item, ...]:
+    """The items carrying a canary: the leak tests' targets."""
+    return tuple(i for i in manifest.items if i.canary)
 
 
 def load_manifest(root: Path = ITEMS_DIR) -> Manifest:
