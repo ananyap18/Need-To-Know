@@ -55,12 +55,17 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - `httpx2` is the real successor of `httpx` (same author, `pydantic/httpx2` repo, imported by Starlette's test client), checked on 2026-12-18. Not a typosquat.
 - `pip-audit -r requirements.txt` builds a temporary venv, and `ensurepip` crashes on this Mac. Audit the installed environment instead: `uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages` (from `backend/`).
 - Updating a pinned image: change the tag and the digest together; get the multi-platform digest with `docker buildx imagetools inspect <image:tag>`.
+- The Render service deploys whatever branch the Blueprint is linked to; `branch:` in `render.yaml` and the Blueprint's branch in the Render dashboard must move to `main` together after a chapter merges. `HEAD /health` returns 405 (GET only); point uptime checks at GET.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.
 - RLS stops forgotten filters, not SQL injection (injected SQL could set its own identity). Keep every query parameterized.
 - Postgres evaluates RLS conditions before non-leakproof query conditions, which can change index use. Check `EXPLAIN ANALYZE` after search changes.
 - Group changes in Keycloak only reach tokens at the next token refresh. Check memberships server-side and keep access tokens short-lived, or revocations go stale.
+
+## References
+- GitHub repo (private): https://github.com/ananyap18/Need-To-Know
+- Live API on Render (free plan, sleeps after 15 min idle): https://needtoknow-api.onrender.com/health
 
 ## Glossary
 - **Principal:** a user or group that can be granted access.

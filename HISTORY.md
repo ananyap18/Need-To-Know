@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — API deployed on Render; Chapter 0 complete
+- **Done:** the user created a free Render account (signed in with GitHub, access limited to this repo) and applied `render.yaml` as a Blueprint. https://needtoknow-api.onrender.com/health returns `{"status":"ok","version":"0.1.0"}`.
+- **Chapter 0 Done-when:** CI green ✓; `/health` on a public URL ✓; a fake secret is blocked locally (pre-commit gitleaks) and in CI (planted-token self-test) ✓.
+- **Next:** pull request `chapter-0-foundations` → `main` (the user approves the merge). After merging, point the Render Blueprint at `main` and update `branch:` in `render.yaml`. Then Chapter 1 on a new branch.
+
 ## 2026-12-18 — Deploy prepared; safe packages only
 - **Deploy prep:** `backend/Dockerfile` (uv 0.11.7 + Python 3.12.13 slim, locked install without dev packages, runs as an unprivileged user, honours `$PORT`) and `render.yaml` (free web service, deploys the chapter branch only after CI passes, health check `/health`). Image tested locally: `/health` answers. Hugging Face Spaces was ruled out: Docker Spaces now need a paid plan.
 - **The user asked for safe packages only (D-012):** checked `httpx2` is the genuine successor of `httpx`; pinned all four images by digest; CI now runs `pip-audit` (no known vulnerabilities); `CLAUDE.md` rule 4 and the reviewer now require vetting and pinning. The user also asked whether the repos involved were theirs: only `ananyap18/Need-To-Know`; the image registries are public downloads.

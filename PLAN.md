@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapter 0 in progress · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapter 0 done (pending merge) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -46,7 +46,7 @@
 - [x] Docker Compose: Postgres 16 + pgvector, and Keycloak with the Acme realm as code (credentials from `.env`; no passwords in git)
 - [x] FastAPI app with `/health` and its first test
 - [x] Private GitHub repo + CI: lint, type-check, tests, gitleaks over full history
-- [ ] Zero-cost hello-world deploy of the API (Render or Hugging Face Spaces; verify the free tier first)
+- [x] Zero-cost hello-world deploy of the API (Render or Hugging Face Spaces; verify the free tier first)
 
 **Done when:** CI is green, `/health` answers on a public URL, and a fake secret is blocked both locally and in CI.
 
