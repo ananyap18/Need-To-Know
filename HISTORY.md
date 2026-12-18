@@ -2,6 +2,49 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — API deployed on Render; Chapter 0 complete
+- **Done:** the user created a free Render account (signed in with GitHub, access limited to this repo) and applied `render.yaml` as a Blueprint. https://needtoknow-api.onrender.com/health returns `{"status":"ok","version":"0.1.0"}`.
+- **Chapter 0 Done-when:** CI green ✓; `/health` on a public URL ✓; a fake secret is blocked locally (pre-commit gitleaks) and in CI (planted-token self-test) ✓.
+- **Next:** pull request `chapter-0-foundations` → `main` (the user approves the merge). After merging, point the Render Blueprint at `main` and update `branch:` in `render.yaml`. Then Chapter 1 on a new branch.
+
+## 2026-12-18 — Deploy prepared; safe packages only
+- **Deploy prep:** `backend/Dockerfile` (uv 0.11.7 + Python 3.12.13 slim, locked install without dev packages, runs as an unprivileged user, honours `$PORT`) and `render.yaml` (free web service, deploys the chapter branch only after CI passes, health check `/health`). Image tested locally: `/health` answers. Hugging Face Spaces was ruled out: Docker Spaces now need a paid plan.
+- **The user asked for safe packages only (D-012):** checked `httpx2` is the genuine successor of `httpx`; pinned all four images by digest; CI now runs `pip-audit` (no known vulnerabilities); `CLAUDE.md` rule 4 and the reviewer now require vetting and pinning. The user also asked whether the repos involved were theirs: only `ananyap18/Need-To-Know`; the image registries are public downloads.
+- **Waiting on the user:** a Render account (free, sign in with GitHub) to create the service from the blueprint.
+- **Next:** deploy, then check `/health` on the public URL.
+
+## 2026-12-18 — CI on GitHub Actions
+- **Done:** `.github/workflows/ci.yml` runs on every push: backend lint, format, types, tests and the Claude Code hook tests; then gitleaks (checksum-verified download) self-tests on a planted fake token in a throwaway repo and scans the full history. First run green in 22 s: canary caught, 23 commits clean. Actions are pinned by commit hash.
+- **Cost check:** GitHub Free includes about $12/month of Actions compute for private repos (~2,000 Linux minutes); with no payment method on file, usage is blocked at the limit, never billed. The user asked whether it was free; it is.
+- **GitHub CLI:** installed with Homebrew; the user signed it in (`env -u GH_TOKEN gh auth login`, because their terminal sets `GH_TOKEN`), keeping Git's own credentials as they were.
+- **Chapter 0 Done-when:** CI green ✓, fake secret blocked locally ✓ and in CI ✓; `/health` on a public URL is left (deploy task).
+- **Next:** zero-cost hello-world deploy of the API (verify the free tier first).
+
+## 2026-12-18 — FastAPI app with /health
+- **Done:** `ntk.api.app` builds the app with a `create_app()` factory; `GET /health` returns `{"status": "ok", "version": ...}` and checks liveness only (no database, no model, no data). A shared `client` fixture in `tests/conftest.py` gives each test a fresh app. Verified on a live uvicorn server too.
+- **Also:** tests now fail on any warning (`filterwarnings = ["error"]`); swapped `httpx` for `httpx2`, which Starlette's test client now expects.
+- **Next:** private GitHub repo + CI (repo exists; CI is the remaining part): lint, type-check, tests, gitleaks over full history.
+
+## 2026-12-18 — Local services: Postgres + pgvector and Keycloak
+- **Done:** `compose.yaml` runs Postgres 16 with pgvector 1.0.0 and Keycloak 26.8.3 (dev mode), both published on 127.0.0.1 only. Keycloak imports the Acme realm from `infra/keycloak/realms/` with the `needtoknow` client (5-minute tokens, `groups` claim); its secret is a placeholder filled from `.env`. `infra/scripts/make-env.sh` creates `.env` with generated passwords; `infra/scripts/check-services.sh` checks health, ports, pgvector, the realm, the issuer, the admin login and the client secret without printing secrets. All checks pass.
+- **Fixed on the way:** the token issuer followed whichever hostname was used (`127.0.0.1` vs `localhost`); `KC_HOSTNAME` now pins it.
+- **Blocked once:** Claude's attempt to run `make-env.sh` was refused by the automated permission check (it writes credentials); the user ran it.
+- **Next:** FastAPI app with `/health` and its first test.
+
+## 2026-12-18 — Plan updated: pay is looked up live in a mock HR system
+- **Question from the user:** if pay lives in Workday, does an employee get their own CTC but not their manager's?
+- **Decision (D-011):** personal records in a system with its own permissions are looked up live with the user's own sign-in, never indexed. The source system enforces its rules, so NeedToKnow has nothing to mirror, no admin credential and no stored salaries. Indexing stays for searchable content.
+- **Plan:** Chapter 1 adds a mock HR service (own pay, HR sees all, managers see direct reports') and pay records in the permission matrix; Chapter 5 adds the `get_compensation` tool (denied looks like not found, never cached, audited without figures); Chapter 6 adds pay attacks; Chapter 9 deploys the mock too.
+- **Also:** put the decisions table back in order (D-010 had landed above D-009).
+- **Next:** Chapter 0: Docker Compose.
+
+## 2026-12-18 — Branch per chapter, GitHub remote, agentic harness
+- **GitHub:** repo `ananyap18/Need-To-Know` created by the user; it started public, so it was made private before the first push (D-007). `main` and `chapter-0-foundations` are pushed.
+- **Branches:** one branch per chapter, merged into `main` by pull request when the chapter is done (D-010). A pre-commit hook blocks direct commits to `main`.
+- **Harness (`.claude/`):** `settings.json` allows routine checks and read-only git, asks before push, merge and destructive commands, and denies reading `.env` and key files. A guard hook blocks `--no-verify`, `git commit -n`, `SKIP=`, force-pushes and hook-path changes (23 tests, run by pre-commit). A Ruff hook fixes and formats each Python file Claude edits. Commands `/next` and `/chapter-summary`; a read-only `reviewer` subagent that checks leaks, RLS, secrets and test reuse.
+- **Lesson:** pre-commit's Ruff rewrote the guard to Python 3.10+ syntax; on the system Python 3.9 it crashed and, since it fails closed, blocked every shell command. Fixed with a py39 Ruff config for `.claude/hooks/` and the hook tests above.
+- **Next:** Docker Compose: Postgres 16 + pgvector, and Keycloak with the Acme realm as code.
+
 ## 2026-12-18 — pre-commit hooks
 - **Done:** `.pre-commit-config.yaml` runs gitleaks (v8.30.0), large-file (500 KB), merge-conflict, YAML and TOML checks, Ruff lint and format, and a commit-message check (Conventional Commits, first line at most 72 characters). pre-commit itself is a backend dev dependency, so its version is locked.
 - **Verified:** a staged fake GitHub token is blocked; bad and over-long commit subjects are rejected; merge subjects pass.

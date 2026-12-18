@@ -1,0 +1,7 @@
+# Hook scripts run on the system python3 (3.9 on macOS), not the backend's 3.12.
+# A config here also stops Ruff from falling back to a personal config on this machine.
+target-version = "py39"
+line-length = 100
+
+[lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF"]

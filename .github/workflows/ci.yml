@@ -1,0 +1,82 @@
+name: CI
+
+# Every push to any branch. Private repo: Linux runners only, to stay inside the free allowance.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install (exactly as locked)
+        run: uv sync --locked
+      - name: Known vulnerabilities (pip-audit, from the Python Packaging Authority)
+        # Audits the installed, locked packages. `ntk` itself is skipped: it isn't on PyPI.
+        run: uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages --progress-spinner off
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Types
+        run: uv run mypy
+      - name: Tests
+        run: uv run pytest
+      - name: Claude Code hook tests
+        working-directory: .
+        run: uv run --locked --project backend pytest -q .claude/hooks
+
+  secrets:
+    name: Secret scan (full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.0
+      GITLEAKS_SHA256: 79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history, not just the last commit
+      - name: Install gitleaks (checksum verified)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/gitleaks" version
+      - name: Self-test, a planted fake token must be caught
+        run: |
+          canary="$(mktemp -d)"
+          cd "$canary"
+          git init -q
+          token="ghp_$(head -c 1000 /dev/urandom | tr -dc 'A-Za-z0-9' | head -c 36)"
+          echo "github_token = \"${token}\"" > config.py
+          git add config.py
+          git -c user.name=ci -c user.email=ci@example.invalid commit -qm "plant a fake token"
+          if gitleaks git --redact --no-banner .; then
+            echo "::error::gitleaks missed a planted fake token"
+            exit 1
+          fi
+          echo "Planted fake token was caught."
+      - name: Scan the repository's full history
+        run: gitleaks git --redact --no-banner --verbose .

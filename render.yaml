@@ -1,0 +1,18 @@
+# Render Blueprint: the NeedToKnow API on Render's free plan (0.1 CPU, 512 MB, sleeps
+# after 15 minutes idle; about a minute to wake). No payment method on the account, so
+# going over a free limit suspends the service instead of billing.
+services:
+  - type: web
+    name: needtoknow-api
+    runtime: docker
+    plan: free
+    # Deploys the chapter branch until Chapter 0 is merged; then switch to main (D-010).
+    branch: chapter-0-foundations
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # only after CI passes on that commit
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml

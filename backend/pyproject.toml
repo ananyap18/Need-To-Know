@@ -5,7 +5,10 @@ description = "NeedToKnow: permission-aware AI search with a built-in leak teste
 readme = "README.md"
 authors = [{ name = "ananyap18" }]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.168.3",
+    "uvicorn>=0.58.0",
+]
 
 [project.scripts]
 ntk = "ntk:main"
@@ -42,9 +45,11 @@ files = ["src", "tests"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
+filterwarnings = ["error"]  # deprecations fail fast, not pile up
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "hypothesis>=6.177.1",
     "mypy>=2.5.0",
     "pre-commit>=4.7.0",

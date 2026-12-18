@@ -5,15 +5,17 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 
 ## Start of every session
 1. Read `PLAN.md` (current chapter and its first unchecked task), the newest entry in `HISTORY.md`, and `MEMORY.md`.
-2. Work on one task at a time. If a task needs more than a few small commits, split it in `PLAN.md` first.
+2. Work on the current chapter's branch (`chapter-N-<topic>`), never directly on `main`. Create it from an up-to-date `main` when the chapter starts.
+3. Work on one task at a time. If a task needs more than a few small commits, split it in `PLAN.md` first.
 
 ## Non-negotiable rules
 1. **Core invariant.** Postgres Row-Level Security enforces permissions on every table holding document content. The app connects as a role that can't bypass it and sets the user's identity with `SET LOCAL` inside each transaction; without an identity it sees nothing. Every query stays parameterized, because RLS stops forgotten filters, not SQL injection. The model only receives chunks the user may see. Responses never reveal that a hidden document exists. Any change to search, answers, agent tools, caching or memory must come with a leak test.
 2. **No secrets in git.** Never write real values into tracked files. Real values live in `.env` (git-ignored); `.env.example` stays names-only. Never print secrets or tokens in logs or output. gitleaks must pass.
 3. **Zero cost.** Only free tools, models and hosting tiers. Ask before adding anything that needs a card or a new account.
-4. **Reuse tests.** Use the permission matrix, shared fixtures and test data builders. Don't copy-paste setup; add a parametrize case or a builder instead. Unit and integration tests use the fake model, never a real one.
-5. **Small commits** in Conventional Commits format: `type(scope): imperative summary` (72 chars max). Types: feat, fix, test, docs, refactor, chore, ci, build, perf. One logical change per commit; all checks pass on every commit. Commits made by Claude end with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-6. **Ask first** before pushing to a remote, changing repo visibility, deploying, or deleting anything.
+4. **Safe packages only.** Before adding a dependency, image, action or tool, check that it is widely used and actively maintained, that its source repo and publisher are the ones you expect (watch for look-alike names), and that it has a usable license. Prefer the standard library or what's already in the lockfile. Pin versions: lockfile for Python, digest for images, commit hash for actions. `pip-audit` in CI must pass.
+5. **Reuse tests.** Use the permission matrix, shared fixtures and test data builders. Don't copy-paste setup; add a parametrize case or a builder instead. Unit and integration tests use the fake model, never a real one.
+6. **Small commits** in Conventional Commits format: `type(scope): imperative summary` (72 chars max). Types: feat, fix, test, docs, refactor, chore, ci, build, perf. One logical change per commit; all checks pass on every commit. Commits made by Claude end with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+7. **Ask first** before pushing to `main`, merging a chapter branch into `main`, changing repo visibility, deploying, or deleting anything.
 
 ## End of every task
 - Tick the box in `PLAN.md`.
@@ -22,11 +24,14 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 
 ## Commands (available once the Chapter 0 tooling task lands)
 - Tests: `cd backend && uv run pytest`
+- Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
 - Lint and format: `uv run ruff check . && uv run ruff format .`
 - Types: `uv run mypy src`
 - All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
 - Install the git hooks once per clone: `uv run --project backend pre-commit install --install-hooks`
-- Local services: `docker compose up -d db keycloak`
+- Claude Code hook tests: `uv run --project backend pytest .claude/hooks`
+- Local services: `docker compose up -d db keycloak`, then `infra/scripts/check-services.sh`
+- First time only: `infra/scripts/make-env.sh` creates `.env` with generated local passwords (never printed)
 
 ## Layout (target)
 - `backend/`: Python package `ntk` (api, acl, ingest, search, llm, agent, audit, mcp, cli)

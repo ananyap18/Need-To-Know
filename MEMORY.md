@@ -7,6 +7,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 2. Answers, refusals, citations, caches and chat memory never reveal that a hidden document exists.
 3. Agent tools run with the asking user's permissions, never more.
 4. No secrets in the repo, ever.
+5. Personal records that live in another system with its own permissions (pay in the HR system) are never indexed, cached or kept in chat memory: they're looked up live with the user's own credentials, and "access denied" looks exactly like "not found".
 
 ## Decisions
 | ID | Decision | Why | Date |
@@ -20,8 +21,12 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 | D-007 | GitHub repo private until the demo works; full-history secret scan before going public. Free push protection only covers public repos, so gitleaks runs locally and in CI | User choice | 2026-12-18 |
 | D-008 | Embeddings and reranker: small open-source models run locally; exact models chosen by retrieval tests in Chapter 2 | Free, private; choice backed by evidence | 2026-12-18 |
 | D-009 | Plan includes agentic search (Ch 5), tracing (Ch 3) and judge calibration (Ch 6); no multi-agent swarms, fine-tuning or voice | They serve the product; the others would be buzzword-chasing | 2026-12-18 |
+| D-010 | One branch per chapter (`chapter-N-<topic>`), merged into `main` through a pull request when the chapter's Done-when check passes | User choice: keeps each chapter's work together and `main` stable. Chapter 0's first tasks landed on `main` before this rule | 2026-12-18 |
+| D-011 | Personal records in a system with its own permissions (pay in Workday) are looked up live by an agent tool with the user's own token, never indexed. The demo uses a small mock HR service (rules: own pay, HR sees all, managers see direct reports') because Workday has no free access | Nothing to mirror or keep in sync, always current, no admin credential, no salaries stored in NeedToKnow. Indexing stays for searchable content (documents, tickets, code). Proposed by Claude after the user asked about pay in Workday; user agreed | 2026-12-18 |
+| D-012 | Safe packages only: every dependency, image, action and tool is vetted (widely used, maintained, expected publisher and source repo, no look-alike names) and pinned (uv lockfile, image digest, action commit hash); `pip-audit` runs in CI | User asked for safe packages only. Supply-chain attacks target exactly look-alike names and moved tags | 2026-12-18 |
 
 ## Conventions
+- Branches: one per chapter, `chapter-N-<topic>`, off `main`; never commit to `main` directly.
 - Commits: Conventional Commits, `type(scope): imperative summary`, one logical change each, all checks passing. Claude's commits carry the `Co-Authored-By` trailer.
 - Tests: the permission matrix is the single source of truth for "who may see what"; every layer reuses it through an adapter. Shared fixtures and builders, no copy-pasted setup. The fake model is used in unit and integration tests.
 - Each chapter in `PLAN.md` starts with a 30-second summary.
@@ -33,6 +38,24 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - pre-commit lives in the backend's dev dependencies, not globally: run it as `uv run --project backend pre-commit ...` from the repo root. Ruff hooks call the backend's locked Ruff (`uv run --locked`), so hook and CLI versions never drift.
 - The gitleaks pre-commit hook scans staged changes only; full-history scans belong in CI.
 - The commit-message hook is a pygrep regex in `.pre-commit-config.yaml`. pygrep's `--multiline` turns on DOTALL, so the pattern uses `[^\n]` rather than `.` to stay on the first line.
+- Claude Code hook scripts in `.claude/hooks/` run on the system `python3` (3.9), not uv's 3.12: standard library only, `from __future__ import annotations`, and their own `ruff.toml` with `target-version = "py39"`. Without that config Ruff falls back to a personal config on this Mac and upgrades the syntax past 3.9.
+- The Bash guard hook fails closed (`onFailure: block`): if it crashes, every shell command is blocked. Fix it with the Edit tool, which doesn't go through the guard. `.claude/hooks/test_guard_bash.py` runs in pre-commit to catch this before a commit.
+- The Read deny rules in `.claude/settings.json` stop the Read tool, not `cat .env` in a shell. The rule itself (never print secrets) still matters.
+- Never run `docker compose config` without `--quiet` (or `--no-interpolate`): it prints the resolved `.env` values, passwords included. `docker inspect` shows container environments too; only read `.State.Health` with it.
+- Postgres keeps the password it was first started with. After changing `POSTGRES_PASSWORD` in `.env`, run `docker compose down -v` (deletes local data) before starting again.
+- Keycloak runs in dev mode without a volume: `docker compose up -d --force-recreate keycloak` re-imports the realm files. A plain restart keeps the old realm, because import skips realms that exist.
+- Keycloak builds the token issuer from the request's hostname unless `KC_HOSTNAME` is set; it's pinned to `http://localhost:8080` so the API sees one issuer.
+- pgvector 1.0 turns on iterative HNSW index scans by default. Without them, a vector search filtered by Row-Level Security can return fewer rows than its LIMIT. Set `hnsw.iterative_scan` explicitly in search queries (Chapter 2) so older pgvector versions, e.g. on Neon, behave the same.
+- pre-commit refuses to run while `.pre-commit-config.yaml` has unstaged changes: stage it with the commit that needs it.
+- Build apps with `create_app()` and test through the shared `client` fixture; don't import the module-level `app` in tests, so each test gets fresh state.
+- pytest treats warnings as errors. Fix a deprecation when it appears; silence one only with a targeted `filterwarnings` entry and a reason.
+- CI minutes: private repos on GitHub Free get a monthly allowance (~2,000 Linux minutes) and are blocked, not billed, past it while no payment method is on file. Keep CI on Linux runners and keep `cancel-in-progress`.
+- CI pins actions by commit hash with the version in a comment; update hash and comment together.
+- The GitHub CLI is signed in through the macOS keychain. The user's terminal sets `GH_TOKEN`, which overrides it there; to re-authenticate use `env -u GH_TOKEN gh auth login`.
+- `httpx2` is the real successor of `httpx` (same author, `pydantic/httpx2` repo, imported by Starlette's test client), checked on 2026-12-18. Not a typosquat.
+- `pip-audit -r requirements.txt` builds a temporary venv, and `ensurepip` crashes on this Mac. Audit the installed environment instead: `uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages` (from `backend/`).
+- Updating a pinned image: change the tag and the digest together; get the multi-platform digest with `docker buildx imagetools inspect <image:tag>`.
+- The Render service deploys whatever branch the Blueprint is linked to; `branch:` in `render.yaml` and the Blueprint's branch in the Render dashboard must move to `main` together after a chapter merges. `HEAD /health` returns 405 (GET only); point uptime checks at GET.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.
@@ -40,9 +63,14 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Postgres evaluates RLS conditions before non-leakproof query conditions, which can change index use. Check `EXPLAIN ANALYZE` after search changes.
 - Group changes in Keycloak only reach tokens at the next token refresh. Check memberships server-side and keep access tokens short-lived, or revocations go stale.
 
+## References
+- GitHub repo (private): https://github.com/ananyap18/Need-To-Know
+- Live API on Render (free plan, sleeps after 15 min idle): https://needtoknow-api.onrender.com/health
+
 ## Glossary
 - **Principal:** a user or group that can be granted access.
 - **Access list (ACL):** the principals allowed to see a document; copied onto each of its chunks.
 - **Persona:** a fake Acme employee used in demos and tests (e.g. Alice in HR, Bob in Engineering).
 - **Leak:** any response that reveals content, or the existence, of a document the user may not see.
 - **OIDC:** the standard sign-in protocol Keycloak speaks; its tokens carry the user's groups.
+- **Mock HR system:** a small stand-in for Workday holding each person's pay, with its own access rules. NeedToKnow asks it as the user (live lookup) and never stores what it returns.
