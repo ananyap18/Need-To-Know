@@ -151,3 +151,13 @@ def test_the_app_role_only_reads(db: Conn) -> None:
         "WHERE grantee = 'ntk_app' AND privilege_type <> 'SELECT'"
     ).fetchone()
     assert row == (0,)
+
+
+def test_every_policy_computes_the_principals_once_per_query(db: Conn) -> None:
+    # Called bare, the recursive group walk can run once per row (115 ms for one search).
+    rows = db.execute("SELECT tablename, policyname, qual FROM pg_policies").fetchall()
+    assert len(rows) >= 3
+    for table, policy, qual in rows:
+        calls = qual.count("ntk_current_principals()")
+        once = qual.count("( SELECT ntk_current_principals() AS ntk_current_principals)")
+        assert calls == once >= 1, f"{table}.{policy} calls ntk_current_principals() per row"
