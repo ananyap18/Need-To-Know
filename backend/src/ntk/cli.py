@@ -104,6 +104,29 @@ def _eval_retrieval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _search(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import UnknownUser, principals_of
+    from ntk.search.engine import search
+
+    with psycopg.connect(get_settings().admin_conninfo(), autocommit=True) as conn:
+        try:
+            user_id = principals_of(conn, args.user)[args.user].id
+        except UnknownUser:
+            print(f"No user named {args.user!r}.", file=sys.stderr)
+            return 2
+        # Local tool: act as the app role so Row-Level Security applies, exactly as for the app.
+        conn.execute("SET ROLE ntk_app")
+        hits = search(conn, user_id, args.query, limit=args.limit)
+    if not hits:
+        print("No results.")
+    for n, hit in enumerate(hits, start=1):
+        where = f"lines {hit.line_start}-{hit.line_end}"
+        label = hit.heading or hit.title  # the heading path already starts with the title
+        snippet = " ".join(hit.text.split())[:160]
+        print(f"{n}. {label}  [{hit.slug}, {where}]\n   {snippet}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ntk", description=__doc__)
     parser.add_argument("--version", action="version", version=f"ntk {__version__}")
@@ -117,6 +140,12 @@ def build_parser() -> argparse.ArgumentParser:
         "generate", help="regenerate Acme's items and Keycloak realm from data/acme/org.toml"
     )
     gen.set_defaults(run=_generate)
+    srch = commands.add_parser("search", help="search as a user (Row-Level Security applies)")
+    srch.add_argument("--as", dest="user", required=True, metavar="USER", help="a username")
+    srch.add_argument("--limit", type=int, default=10, help="how many results (default 10)")
+    srch.add_argument("query", help="what to search for")
+    srch.set_defaults(run=_search)
+
     ev = commands.add_parser("eval", help="run an evaluation")
     ev_commands = ev.add_subparsers(dest="eval_command", required=True)
     ret = ev_commands.add_parser("retrieval", help="compare embedding models on Acme questions")
