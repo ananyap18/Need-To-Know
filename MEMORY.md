@@ -46,6 +46,8 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Keycloak builds the token issuer from the request's hostname unless `KC_HOSTNAME` is set; it's pinned to `http://localhost:8080` so the API sees one issuer.
 - pgvector 1.0 turns on iterative HNSW index scans by default. Without them, a vector search filtered by Row-Level Security can return fewer rows than its LIMIT. Set `hnsw.iterative_scan` explicitly in search queries (Chapter 2) so older pgvector versions, e.g. on Neon, behave the same.
 - pre-commit refuses to run while `.pre-commit-config.yaml` has unstaged changes: stage it with the commit that needs it.
+- Build apps with `create_app()` and test through the shared `client` fixture; don't import the module-level `app` in tests, so each test gets fresh state.
+- pytest treats warnings as errors. Fix a deprecation when it appears; silence one only with a targeted `filterwarnings` entry and a reason.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.

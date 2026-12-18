@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — FastAPI app with /health
+- **Done:** `ntk.api.app` builds the app with a `create_app()` factory; `GET /health` returns `{"status": "ok", "version": ...}` and checks liveness only (no database, no model, no data). A shared `client` fixture in `tests/conftest.py` gives each test a fresh app. Verified on a live uvicorn server too.
+- **Also:** tests now fail on any warning (`filterwarnings = ["error"]`); swapped `httpx` for `httpx2`, which Starlette's test client now expects.
+- **Next:** private GitHub repo + CI (repo exists; CI is the remaining part): lint, type-check, tests, gitleaks over full history.
+
 ## 2026-12-18 — Local services: Postgres + pgvector and Keycloak
 - **Done:** `compose.yaml` runs Postgres 16 with pgvector 1.0.0 and Keycloak 26.8.3 (dev mode), both published on 127.0.0.1 only. Keycloak imports the Acme realm from `infra/keycloak/realms/` with the `needtoknow` client (5-minute tokens, `groups` claim); its secret is a placeholder filled from `.env`. `infra/scripts/make-env.sh` creates `.env` with generated passwords; `infra/scripts/check-services.sh` checks health, ports, pgvector, the realm, the issuer, the admin login and the client secret without printing secrets. All checks pass.
 - **Fixed on the way:** the token issuer followed whichever hostname was used (`127.0.0.1` vs `localhost`); `KC_HOSTNAME` now pins it.

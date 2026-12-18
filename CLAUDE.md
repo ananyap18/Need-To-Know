@@ -23,6 +23,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 
 ## Commands (available once the Chapter 0 tooling task lands)
 - Tests: `cd backend && uv run pytest`
+- Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
 - Lint and format: `uv run ruff check . && uv run ruff format .`
 - Types: `uv run mypy src`
 - All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
