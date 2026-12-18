@@ -84,11 +84,11 @@
 ## Chapter 3 — Cited answers
 > **30-second summary:** Turn the allowed search results into an answer with sources, using a free local model. The model cites chunk IDs in a fixed JSON format; the server checks every citation is one the user may see, and refusals are worded so they never hint that a hidden document exists. Every step is traced so you can prove what the model saw.
 
-- [ ] Model interface: Ollama locally, a free hosted tier for the demo, room for Claude later
+- [ ] Model interface: Ollama locally, a free hosted tier for the demo, room for Claude later (Ollama + fake done; hosted tier waits for the deploy and needs the user's choice of provider)
 - [ ] Choose the local model with a small answer test (quality vs speed)
 - [ ] Richer Acme item text generated locally with the chosen model (from Chapter 1); relax the fixture drift test for rewritten text
-- [ ] Prompt that marks document text as untrusted; structured JSON output with citations
-- [ ] Citation check + "no existence hints" response policy
+- [x] Prompt that marks document text as untrusted; structured JSON output with citations
+- [x] Citation check + "no existence hints" response policy
 - [ ] Audit log: who asked what, which chunks were used
 - [ ] Tracing with OpenTelemetry and a free self-hosted viewer (Arize Phoenix or Langfuse)
 - [ ] FastAPI `/ask` with streaming; tests reuse the matrix at the API layer with a fake model

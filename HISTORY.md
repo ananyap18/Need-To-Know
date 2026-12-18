@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 3 started: model interface; cited answers
+- **Started:** the user asked to begin Chapter 3 while Chapter 2's reranker evaluation runs. The branch `chapter-3-cited-answers` is stacked on `chapter-2-secure-search` (rebase onto `main` after the Chapter 2 merge; see Gotchas).
+- **Done:** `ntk.llm.models` (D-026): Ollama over the standard library, and a fake model that records what it was shown. `ntk.answer` (D-027): prompt with untrusted, delimited sources; JSON replies; citation check with an RLS re-check; one fixed no-answer message.
+- **Tests:** prompt delimiters can't be broken from source text or the question; invented, missing or hidden citations are dropped; unusable replies (bad JSON, `found: false`, no valid citation) all give the same message; for every persona and honeypot, the model is shown and cites only allowed items, and uncleared people's prompts never contain the canary; a hidden document and a missing one get identical replies. Mutation checks: removing the RLS re-check or the marker clean-up each fails a test.
+- **Next:** install Ollama (needs the user's go-ahead) to choose the local model; meanwhile the audit log and `/ask`.
+
 ## 2026-12-18 — Chapter 2: embeddings chosen; hybrid search
 - **Evaluation:** five fastembed models on 30 Acme questions. Chose jina-embeddings-v2-small-en (D-025): best top-5 recall (0.87), fast, 124 MB, reads whole chunks; bge-base scored a little higher on MRR but is 12× slower and too big for a free host.
 - **Done:** migration 0007 adds `chunk.embedding vector(512)` with an HNSW index; `ntk seed` embeds chunks (title + text); `search` runs keyword and vector candidates under the user's identity (iterative HNSW scans) and fuses them with RRF. `NTK_EMBEDDING_MODEL` picks the model (`fake` in tests). `ntk eval latency` now also times vector queries.
