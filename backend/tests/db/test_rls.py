@@ -1,0 +1,132 @@
+"""Row-Level Security: the app role sees only what the current user may see, and nothing else.
+
+The queries here deliberately have no permission filter ("forgotten filter" tests): the database
+alone must hide what the user may not see.
+"""
+
+from uuid import UUID, uuid4
+
+import psycopg
+import pytest
+
+from ntk.acl.identity import IDENTITY_SETTING, as_user
+from tests.builders import Conn, add_member, grant, make_doc, make_group, make_user
+from tests.roles import APP_ROLE, app_role, seen_by
+
+
+@pytest.fixture
+def org(db: Conn) -> dict[str, UUID]:
+    """A small org: alice in eng, eng inside staff; bob in nothing; one doc per audience."""
+    ids = {
+        "alice": make_user(db, "alice"),
+        "bob": make_user(db, "bob"),
+        "eng": make_group(db, "eng"),
+        "staff": make_group(db, "staff"),
+    }
+    add_member(db, ids["eng"], ids["alice"])
+    add_member(db, ids["staff"], ids["eng"])
+    grant(db, make_doc(db, "alice-notes"), ids["alice"])
+    grant(db, make_doc(db, "eng-design"), ids["eng"])
+    grant(db, make_doc(db, "staff-handbook"), ids["staff"])
+    grant(db, make_doc(db, "bob-review"), ids["bob"])
+    make_doc(db, "nobody-memo")
+    return ids
+
+
+def test_without_an_identity_the_app_sees_no_documents(db: Conn, org: dict[str, UUID]) -> None:
+    assert seen_by(db, None) == set()
+    assert seen_by(db, None, "SELECT document_id::text FROM document_access") == set()
+
+
+def test_a_user_sees_direct_group_and_nested_group_documents(
+    db: Conn, org: dict[str, UUID]
+) -> None:
+    assert seen_by(db, org["alice"]) == {"alice-notes", "eng-design", "staff-handbook"}
+    assert seen_by(db, org["bob"]) == {"bob-review"}
+
+
+def test_counting_without_a_filter_still_counts_only_visible_documents(
+    db: Conn, org: dict[str, UUID]
+) -> None:
+    assert seen_by(db, org["bob"], "SELECT count(*)::text FROM document") == {"1"}
+
+
+def test_access_entries_of_other_principals_stay_hidden(db: Conn, org: dict[str, UUID]) -> None:
+    query = "SELECT principal_id::text FROM document_access"
+    assert seen_by(db, org["bob"], query) == {str(org["bob"])}
+
+
+@pytest.mark.parametrize("who", ["eng", "unknown"])
+def test_only_an_existing_user_can_be_the_identity(
+    db: Conn, org: dict[str, UUID], who: str
+) -> None:
+    identity = org.get(who, uuid4())
+    assert seen_by(db, identity) == set()
+
+
+def test_a_malformed_identity_fails_instead_of_matching(db: Conn, org: dict[str, UUID]) -> None:
+    with app_role(db), db.transaction():
+        db.execute("SELECT set_config(%s, %s, true)", (IDENTITY_SETTING, "not-a-uuid"))
+        with pytest.raises(psycopg.errors.InvalidTextRepresentation), db.transaction():
+            db.execute("SELECT slug FROM document")
+
+
+def test_the_identity_ends_with_its_block(db: Conn, org: dict[str, UUID]) -> None:
+    with app_role(db):
+        with as_user(db, org["alice"]):
+            pass
+        assert db.execute("SELECT slug FROM document").fetchall() == []
+
+
+def test_a_group_cycle_does_not_hang_and_grants_both_groups(db: Conn) -> None:
+    carol, a, b = make_user(db, "carol"), make_group(db, "ring-a"), make_group(db, "ring-b")
+    add_member(db, a, carol)
+    add_member(db, b, a)
+    add_member(db, a, b)
+    grant(db, make_doc(db, "ring-b-doc"), b)
+    assert seen_by(db, carol) == {"ring-b-doc"}
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "SELECT * FROM principal",
+        "SELECT * FROM app_user",
+        "SELECT * FROM group_member",
+        "INSERT INTO document (slug, kind, title, body) VALUES ('x', 'doc', 'x', '')",
+        "UPDATE document SET title = 'x'",
+        "DELETE FROM document_access",
+    ],
+)
+def test_the_app_role_can_only_read_document_tables(
+    db: Conn, org: dict[str, UUID], statement: str
+) -> None:
+    with (
+        app_role(db),
+        as_user(db, org["alice"]),
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        db.transaction(),
+    ):
+        db.execute(statement)
+
+
+def test_the_app_role_cannot_bypass_rls_or_own_tables(db: Conn) -> None:
+    row = db.execute(
+        "SELECT rolsuper, rolbypassrls, rolcreaterole, rolcreatedb FROM pg_roles "
+        "WHERE rolname = %s",
+        (APP_ROLE,),
+    ).fetchone()
+    assert row == (False, False, False, False)
+    owned = db.execute(
+        "SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND tableowner = %s",
+        (APP_ROLE,),
+    ).fetchone()
+    assert owned == (0,)
+
+
+def test_every_document_content_table_forces_rls(db: Conn) -> None:
+    rows = db.execute(
+        "SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class "
+        "WHERE relname IN ('document', 'document_access') ORDER BY relname"
+    ).fetchall()
+    assert rows == [("document", True, True), ("document_access", True, True)]
