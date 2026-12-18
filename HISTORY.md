@@ -2,6 +2,10 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1 complete; pull request opened
+- **Decided with the user:** the Ollama item-text task moves to Chapter 3, where Ollama gets installed anyway; templated text is enough for Chapter 2.
+- **Next:** the user reviews and merges the Chapter 1 pull request; then Chapter 2 (secure hybrid search) on a new branch.
+
 ## 2026-12-18 — Chapter 1: `ntk acl explain`
 - **Done:** `ntk acl explain --as USER --doc SLUG` prints ALLOWED or DENIED, who the item is shared with, and the membership chains (or the reason it's denied); without `--doc` it lists the user's groups with chains. Unknown users and documents exit with code 2. Output ends with an admin-only notice, since it reveals access lists of hidden items. Formatting lives in `ntk.acl.report`.
 - **Tests:** run as a real command against the seeded Acme database: every persona × honeypot matches the matrix's verdict and reason; the PLAN example prints exactly as expected; group listings match the matrix's chains; unknown user, group-as-user and unknown document are errors. 217 tests green.
