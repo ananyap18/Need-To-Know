@@ -48,3 +48,13 @@ repos:
         # Fails unless the first line is `type(scope): summary` (<= 72 chars),
         # or a git-generated merge/revert subject.
         entry: '\A(?:(?=[^\n]{1,72}$)(?:feat|fix|test|docs|refactor|chore|ci|build|perf)(?:\([a-z0-9-]+\))?!?: [^\n]+|Merge [^\n]+|Revert [^\n]+)'
+
+  # --- Claude Code hooks: a broken guard would block every shell command -----
+  - repo: local
+    hooks:
+      - id: claude-hook-tests
+        name: claude hook tests
+        entry: uv run --locked --project backend pytest -q .claude/hooks
+        language: system
+        files: ^\.claude/hooks/
+        pass_filenames: false
