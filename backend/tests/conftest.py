@@ -18,6 +18,7 @@ from ntk.acl.matrix import Matrix, load_matrix
 from ntk.api.app import create_app
 from ntk.cli import main
 from ntk.config import get_settings
+from ntk.ingest.embedding import make_embedder
 from ntk.ingest.store import chunk_documents
 from ntk.seed.items import load_manifest, write_items
 from ntk.seed.load import write_org
@@ -96,7 +97,7 @@ def acme_db() -> Iterator[str]:
     migrate(ACME_DB)
     with psycopg.connect(get_settings().admin_conninfo(ACME_DB)) as conn:
         write_items(conn, load_manifest(), write_org(conn, load_org()))
-        chunk_documents(conn)
+        chunk_documents(conn, make_embedder("fake"))
     yield ACME_DB
     drop_database(ACME_DB)
 
@@ -121,6 +122,7 @@ def ntk(
 ) -> Iterator[Run]:
     """Run `ntk ...` against the Acme test database; returns (exit code, stdout, stderr)."""
     monkeypatch.setenv("POSTGRES_DB", acme_db)
+    monkeypatch.setenv("NTK_EMBEDDING_MODEL", "fake")  # tests never load a real model
     get_settings.cache_clear()
 
     def run(*args: str) -> tuple[int, str, str]:

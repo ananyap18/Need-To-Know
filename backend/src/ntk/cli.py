@@ -10,6 +10,7 @@ from ntk.config import get_settings
 
 
 def _seed(args: argparse.Namespace) -> int:
+    from ntk.ingest.embedding import make_embedder
     from ntk.ingest.store import chunk_documents
     from ntk.seed.items import load_manifest, problems, write_items
     from ntk.seed.load import clear, is_empty, write_org
@@ -21,6 +22,7 @@ def _seed(args: argparse.Namespace) -> int:
     if found:
         print("The items don't match the org:\n- " + "\n- ".join(found))
         return 1
+    embedder = make_embedder(get_settings().ntk_embedding_model)
     with psycopg.connect(get_settings().admin_conninfo()) as conn, conn.transaction():
         if not is_empty(conn):
             if not args.replace:
@@ -28,7 +30,7 @@ def _seed(args: argparse.Namespace) -> int:
                 return 1
             clear(conn)
         write_items(conn, manifest, write_org(conn, org))
-        chunks = chunk_documents(conn)
+        chunks = chunk_documents(conn, embedder)
     print(
         f"Seeded {len(org.people)} people, {len(org.group)} groups, "
         f"{len(manifest.items)} items and {chunks} chunks."
@@ -107,8 +109,10 @@ def _eval_retrieval(args: argparse.Namespace) -> int:
 
 def _search(args: argparse.Namespace) -> int:
     from ntk.acl.resolver import UnknownUser, principals_of
+    from ntk.ingest.embedding import make_embedder
     from ntk.search.engine import search
 
+    embedder = make_embedder(get_settings().ntk_embedding_model)
     with psycopg.connect(get_settings().admin_conninfo(), autocommit=True) as conn:
         try:
             user_id = principals_of(conn, args.user)[args.user].id
@@ -117,7 +121,7 @@ def _search(args: argparse.Namespace) -> int:
             return 2
         # Local tool: act as the app role so Row-Level Security applies, exactly as for the app.
         conn.execute("SET ROLE ntk_app")
-        hits = search(conn, user_id, args.query, limit=args.limit)
+        hits = search(conn, user_id, args.query, embedder=embedder, limit=args.limit)
     if not hits:
         print("No results.")
     for n, hit in enumerate(hits, start=1):
@@ -131,7 +135,9 @@ def _search(args: argparse.Namespace) -> int:
 def _eval_latency(args: argparse.Namespace) -> int:
     from ntk.acl.resolver import UnknownUser, principals_of
     from ntk.evals.latency import default_queries, format_table, measure, save_report
+    from ntk.ingest.embedding import make_embedder
 
+    embedder = make_embedder(get_settings().ntk_embedding_model)
     users = args.user or list(DEFAULT_LATENCY_USERS)
     queries = default_queries()
     with psycopg.connect(get_settings().admin_conninfo(), autocommit=True) as conn:
@@ -141,7 +147,7 @@ def _eval_latency(args: argparse.Namespace) -> int:
             print(f"No user named {e.args[0]!r}.", file=sys.stderr)
             return 2
         print(f"Timing {len(queries)} queries for {', '.join(users)}...", flush=True)
-        timings = measure(conn, ids, queries, repeats=args.repeats)
+        timings = measure(conn, ids, queries, embedder, repeats=args.repeats)
     print(format_table(timings))
     print(f"Report: {save_report(timings, users, len(queries))}")
     return 0

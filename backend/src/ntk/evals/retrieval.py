@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ntk.ingest.chunking import chunk_text
 from ntk.ingest.embedding import Embedder, Vector
+from ntk.ingest.store import passage_text
 from ntk.seed.items import ITEMS_DIR, Manifest
 from ntk.seed.org import REPO_ROOT
 
@@ -51,7 +52,7 @@ def passages(manifest: Manifest, root: Path = ITEMS_DIR) -> list[Passage]:
     for item in manifest.items:
         body = (root / item.file).read_text(encoding="utf-8")
         for chunk in chunk_text(body, markdown=item.kind != "code"):
-            found.append(Passage(item.slug, f"{item.title}\n{chunk.text}"))
+            found.append(Passage(item.slug, passage_text(item.title, chunk.text)))
     return found
 
 

@@ -14,6 +14,9 @@ from typing import Protocol
 from ntk.seed.org import REPO_ROOT
 
 MODEL_CACHE = REPO_ROOT / ".cache" / "fastembed"  # git-ignored
+# Chosen by the retrieval test (D-025). The chunk.embedding column has this dimension.
+DEFAULT_MODEL = "jinaai/jina-embeddings-v2-small-en"
+DIMENSION = 512
 
 Vector = list[float]
 
@@ -70,3 +73,20 @@ class FastEmbedder:
 
     def embed_query(self, text: str) -> Vector:
         return [float(x) for x in next(iter(self._model.query_embed(text)))]
+
+
+class WrongDimension(ValueError):
+    """The model's vectors don't fit the database column."""
+
+
+def make_embedder(model: str = DEFAULT_MODEL) -> Embedder:
+    """The embedder for `model`; "fake" gives the test embedder with the database's dimension."""
+    embedder: Embedder = FakeEmbedder(DIMENSION) if model == "fake" else FastEmbedder(model)
+    if embedder.dim != DIMENSION:
+        raise WrongDimension(f"{model} makes {embedder.dim}-dimension vectors, not {DIMENSION}")
+    return embedder
+
+
+def to_pgvector(vector: Vector) -> str:
+    """pgvector's text form, sent as a parameter and cast with `::vector`."""
+    return "[" + ",".join(repr(float(v)) for v in vector) + "]"

@@ -2,7 +2,15 @@
 
 import math
 
-from ntk.ingest.embedding import FakeEmbedder
+import pytest
+
+from ntk.ingest.embedding import (
+    DIMENSION,
+    FakeEmbedder,
+    WrongDimension,
+    make_embedder,
+    to_pgvector,
+)
 
 
 def _cosine(a: list[float], b: list[float]) -> float:
@@ -26,3 +34,19 @@ def test_texts_sharing_words_are_closer_than_unrelated_ones() -> None:
 
 def test_empty_text_gives_a_zero_vector_without_error() -> None:
     assert FakeEmbedder(dim=8).embed_query("") == [0.0] * 8
+
+
+def test_the_fake_model_fits_the_database_column() -> None:
+    embedder = make_embedder("fake")
+    assert embedder.dim == DIMENSION == len(embedder.embed_query("hello"))
+
+
+def test_a_model_of_another_dimension_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Stands in for a real model with 64-dimension vectors; no model is loaded.
+    monkeypatch.setattr("ntk.ingest.embedding.FastEmbedder", lambda model: FakeEmbedder(64))
+    with pytest.raises(WrongDimension, match="some/model makes 64-dimension vectors, not 512"):
+        make_embedder("some/model")
+
+
+def test_vectors_are_sent_in_pgvector_text_form() -> None:
+    assert to_pgvector([1.0, -0.5, 0.25]) == "[1.0,-0.5,0.25]"

@@ -1,4 +1,4 @@
-"""Permission-safe search: keyword search now, vector search once embeddings land, fused by rank.
+"""Permission-safe hybrid search: keyword and vector search, fused by rank.
 
 Every query runs as the app role with the user's identity, so Row-Level Security filters chunks
 inside the database: an unauthorised chunk can't come back, whatever the query. As a guard,
@@ -14,6 +14,7 @@ from uuid import UUID
 import psycopg
 
 from ntk.acl.identity import as_user
+from ntk.ingest.embedding import Embedder, to_pgvector
 
 APP_ROLE = "ntk_app"
 RRF_K = 60  # the usual reciprocal rank fusion constant
@@ -45,6 +46,18 @@ ORDER BY ts_rank_cd(c.search_vector, q) DESC, c.id
 LIMIT %(limit)s
 """
 
+# HNSW returns its nearest candidates before the policy filters them; iterative scan keeps
+# searching the index until enough visible chunks are found (pgvector 0.8+).
+VECTOR_SETTINGS_SQL = "SELECT set_config('hnsw.iterative_scan', 'strict_order', true)"
+
+VECTOR_SQL = """
+SELECT c.id
+FROM chunk c
+WHERE c.embedding IS NOT NULL
+ORDER BY c.embedding <=> %(vector)s::vector
+LIMIT %(limit)s
+"""
+
 HITS_SQL = """
 SELECT c.id, d.slug, d.title, c.heading, c.body, c.line_start, c.line_end
 FROM chunk c JOIN document d ON d.id = c.document_id
@@ -72,16 +85,21 @@ def search(
     user_id: UUID,
     query: str,
     *,
+    embedder: Embedder,
     limit: int = DEFAULT_LIMIT,
 ) -> list[Hit]:
     """The chunks that best match `query` among those `user_id` may see, best first."""
     _require_app_role(conn)
     if not query.strip():
         return []
+    vector = to_pgvector(embedder.embed_query(query))  # outside the database: sees no chunks
     with as_user(conn, user_id):
-        params = {"query": query, "limit": CANDIDATES}
-        keyword = [r[0] for r in conn.execute(KEYWORD_SQL, params).fetchall()]
-        fused = fuse([keyword])[:limit]
+        keyword_params = {"query": query, "limit": CANDIDATES}
+        keyword = [r[0] for r in conn.execute(KEYWORD_SQL, keyword_params).fetchall()]
+        conn.execute(VECTOR_SETTINGS_SQL)
+        vector_params = {"vector": vector, "limit": CANDIDATES}
+        nearest = [r[0] for r in conn.execute(VECTOR_SQL, vector_params).fetchall()]
+        fused = fuse([keyword, nearest])[:limit]
         rows = conn.execute(HITS_SQL, {"ids": [chunk_id for chunk_id, _ in fused]}).fetchall()
     by_id = {r[0]: r for r in rows}
     return [

@@ -5,6 +5,8 @@ import pytest
 from ntk.acl.identity import as_user
 from ntk.acl.matrix import PERSONAS, Matrix
 from ntk.acl.resolver import principals_of
+from ntk.ingest.embedding import make_embedder
+from ntk.ingest.store import passage_text
 from tests.builders import Conn
 from tests.roles import app_role, seen_by
 
@@ -47,3 +49,16 @@ def test_canaries_in_chunks_reach_only_cleared_people(acme: Conn, matrix: Matrix
         bodies = seen_by(acme, user_id, "SELECT body FROM chunk")
         readable = {c.canary for c in pots if c.canary and any(c.canary in b for b in bodies)}
         assert readable == cleared, person.name
+
+
+def test_every_chunk_is_embedded_from_its_title_and_text(acme: Conn) -> None:
+    rows = acme.execute(
+        "SELECT d.title, c.body, c.embedding::text FROM chunk c "
+        "JOIN document d ON d.id = c.document_id ORDER BY c.id LIMIT 25"
+    ).fetchall()
+    for title, body, stored in rows:
+        expected = make_embedder("fake").embed_documents([passage_text(title, body)])[0]
+        values = [float(v) for v in stored.strip("[]").split(",")]
+        assert values == pytest.approx(expected, abs=1e-6)
+    row = acme.execute("SELECT count(*) FROM chunk WHERE embedding IS NULL").fetchone()
+    assert row == (0,)

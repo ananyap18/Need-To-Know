@@ -1,10 +1,11 @@
 """Latency baseline: how long search takes with Row-Level Security, and without it for contrast.
 
-Three measurements over the same queries:
-- `keyword, no RLS`: the keyword candidate query run as the admin, who bypasses Row-Level
-  Security. Only a reference point: the app never searches this way.
-- `keyword, RLS`: the same query as the app role, for each user.
-- `search, RLS`: the whole `search()` call (candidates, fusion, fetching the hits) for each user.
+Measurements over the same queries:
+- `keyword, no RLS` and `vector, no RLS`: each candidate query run as the admin, who bypasses
+  Row-Level Security. Only a reference point: the app never searches this way.
+- `keyword, RLS` and `vector, RLS`: the same queries as the app role, for each user.
+- `search, RLS`: the whole `search()` call (embedding the query, both candidate queries,
+  fusion, fetching the hits) for each user.
 
 Each also records the scans its query plan uses, to show whether indexes still apply under
 Row-Level Security. Reports go to `evals/runs/` (git-ignored); numbers worth keeping go to
@@ -27,7 +28,15 @@ from psycopg import sql
 
 from ntk.acl.identity import as_user
 from ntk.evals.retrieval import RUNS_DIR, load_questions
-from ntk.search.engine import APP_ROLE, CANDIDATES, KEYWORD_SQL, search
+from ntk.ingest.embedding import Embedder, to_pgvector
+from ntk.search.engine import (
+    APP_ROLE,
+    CANDIDATES,
+    KEYWORD_SQL,
+    VECTOR_SETTINGS_SQL,
+    VECTOR_SQL,
+    search,
+)
 
 # Short keyword-style queries, besides the natural-language retrieval questions.
 KEYWORD_QUERIES = (
@@ -99,36 +108,61 @@ def _time(run: Callable[[], object], repeats: int) -> list[float]:
     return times
 
 
-def _keyword(conn: psycopg.Connection[Any], query: str) -> Callable[[], object]:
-    params = {"query": query, "limit": CANDIDATES}
-    return lambda: conn.execute(KEYWORD_SQL, params).fetchall()
+def _run(
+    conn: psycopg.Connection[Any], sql_text: str, params: Mapping[str, object]
+) -> Callable[[], object]:
+    return lambda: conn.execute(sql_text, params).fetchall()
 
 
 def measure(
     admin: psycopg.Connection[Any],
     users: Mapping[str, UUID],
     queries: Sequence[str],
+    embedder: Embedder,
     *,
     repeats: int = 3,
 ) -> list[Timing]:
-    """Time each query for each user. `admin` must be the admin connection; it's left as admin."""
-    sample = {"query": queries[0], "limit": CANDIDATES}
-    times = [t for q in queries for t in _time(_keyword(admin, q), repeats)]
-    results = [summarise("keyword, no RLS", times, plan_scans(admin, KEYWORD_SQL, sample))]
+    """Time each query for each user. `admin` must be the admin connection; it's left as admin.
+
+    Query vectors are computed once up front, so the candidate timings are database time only;
+    `search, RLS` includes embedding the query.
+    """
+    methods = {
+        "keyword": (
+            KEYWORD_SQL,
+            [{"query": q, "limit": CANDIDATES} for q in queries],
+        ),
+        "vector": (
+            VECTOR_SQL,
+            [
+                {"vector": to_pgvector(embedder.embed_query(q)), "limit": CANDIDATES}
+                for q in queries
+            ],
+        ),
+    }
+    results = []
+    with admin.transaction():
+        admin.execute(VECTOR_SETTINGS_SQL)
+        for name, (sql_text, all_params) in methods.items():
+            times = [t for p in all_params for t in _time(_run(admin, sql_text, p), repeats)]
+            scans = plan_scans(admin, sql_text, all_params[0])
+            results.append(summarise(f"{name}, no RLS", times, scans))
 
     admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(APP_ROLE)))
     try:
-        keyword: list[float] = []
+        for name, (sql_text, all_params) in methods.items():
+            times, found = [], set()
+            for user_id in users.values():
+                with as_user(admin, user_id):
+                    admin.execute(VECTOR_SETTINGS_SQL)
+                    found |= plan_scans(admin, sql_text, all_params[0])
+                    for p in all_params:
+                        times += _time(_run(admin, sql_text, p), repeats)
+            results.append(summarise(f"{name}, RLS", times, found))
         whole: list[float] = []
-        scans: set[str] = set()
         for user_id in users.values():
-            with as_user(admin, user_id):
-                scans |= plan_scans(admin, KEYWORD_SQL, sample)
-                for q in queries:
-                    keyword += _time(_keyword(admin, q), repeats)
             for q in queries:
-                whole += _time(partial(search, admin, user_id, q), repeats)
-        results.append(summarise("keyword, RLS", keyword, scans))
+                whole += _time(partial(search, admin, user_id, q, embedder=embedder), repeats)
         results.append(summarise("search, RLS", whole, ()))
     finally:
         admin.execute("RESET ROLE")
