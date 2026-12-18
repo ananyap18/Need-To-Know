@@ -27,6 +27,9 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Search as a user (RLS applies): `cd backend && uv run ntk search --as bob "hiring plan"`
 - Compare embedding models: `cd backend && uv run ntk eval retrieval` (downloads models once into `.cache/fastembed`; report in `evals/runs/`)
 - Time search with and without RLS: `cd backend && uv run ntk eval latency` (report in `evals/runs/`)
+- Compare answer models (needs Ollama running locally): `cd backend && uv run ntk eval answers --model ollama:granite4:3b` (repeatable; report in `evals/runs/`)
+- Set the API's database password from `.env` (after migrating; once per database): `cd backend && uv run ntk db api-password`
+- Add names that `.env.example` gained to an existing `.env` (never prints values): `infra/scripts/make-env.sh --add-missing`
 - Explain a permission decision (admin only): `cd backend && uv run ntk acl explain --as bob --doc hr-hiring-plan` (omit `--doc` to list the user's groups)
 - Run the mock HR service locally: `cd backend && uv run uvicorn mockhr.app:app --port 8100` (needs Keycloak for real tokens)
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
@@ -34,7 +37,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Regenerate Acme's items and Keycloak realm after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/` and `infra/keycloak/realms/`
 - Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
 - Lint and format: `uv run ruff check . && uv run ruff format .`
-- Types: `uv run mypy src`
+- Types: `uv run mypy` (checks `src` and `tests`, as CI does)
 - All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
 - Install the git hooks once per clone: `uv run --project backend pre-commit install --install-hooks`
 - Claude Code hook tests: `uv run --project backend pytest .claude/hooks`

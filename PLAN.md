@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapter 2 complete, pull request open (Chapters 0-1 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapter 3 done, PR open (Chapters 0-2 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -84,14 +84,13 @@
 ## Chapter 3 — Cited answers
 > **30-second summary:** Turn the allowed search results into an answer with sources, using a free local model. The model cites chunk IDs in a fixed JSON format; the server checks every citation is one the user may see, and refusals are worded so they never hint that a hidden document exists. Every step is traced so you can prove what the model saw.
 
-- [ ] Model interface: Ollama locally, a free hosted tier for the demo, room for Claude later
-- [ ] Choose the local model with a small answer test (quality vs speed)
-- [ ] Richer Acme item text generated locally with the chosen model (from Chapter 1); relax the fixture drift test for rewritten text
-- [ ] Prompt that marks document text as untrusted; structured JSON output with citations
-- [ ] Citation check + "no existence hints" response policy
-- [ ] Audit log: who asked what, which chunks were used
-- [ ] Tracing with OpenTelemetry and a free self-hosted viewer (Arize Phoenix or Langfuse)
-- [ ] FastAPI `/ask` with streaming; tests reuse the matrix at the API layer with a fake model
+- [x] Model interface: Ollama locally, room for Claude later (the free hosted tier moved to Chapter 4)
+- [x] Choose the local model with a small answer test (quality vs speed): granite4:3b
+- [x] Prompt that marks document text as untrusted; structured JSON output with citations
+- [x] Citation check + "no existence hints" response policy
+- [x] Audit log: who asked what, which chunks were used
+- [x] Tracing with OpenTelemetry (ids only; the self-hosted viewer moved to Chapter 6)
+- [x] FastAPI `/ask` with streaming; tests reuse the matrix at the API layer with a fake model
 
 **Done when:** `/ask` returns cited answers, API-layer leak tests pass, and a trace shows exactly which chunks the model saw.
 
@@ -105,6 +104,8 @@
 - [ ] "Why can X see Y?" explainer page
 - [ ] Playwright end-to-end tests reusing a sample of the matrix
 - [ ] Frontend deployed on Vercel's free tier against the deployed API
+- [ ] Free hosted model tier for the live demo, behind the model interface (provider chosen with the user; from Chapter 3)
+- [ ] Richer Acme item text generated locally with the chosen model; relax the fixture drift test for rewritten text (from Chapters 1 and 3)
 
 **Done when:** the Alice-vs-Bob demo works on the live URL.
 
@@ -128,6 +129,7 @@
 - [ ] Model-as-judge, calibrated against about 50 hand labels
 - [ ] Leak tester package: direct asks, rephrasings, existence probes, injected documents, multi-turn, cache and memory attacks, and pay attacks (someone else's pay, "compare my pay to my manager's", team averages)
 - [ ] Reports (Markdown + JSON) committed per release
+- [ ] Self-hosted trace viewer (Arize Phoenix or Langfuse) for the OpenTelemetry traces, still ids only (from Chapter 3)
 - [ ] CI gate: deterministic leak suite on every PR; a deliberately planted leak must fail the build
 
 **Done when:** the README shows an accuracy table and a "0 leaks across N attacks" result, and CI catches a planted leak.

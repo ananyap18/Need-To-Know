@@ -170,6 +170,59 @@ def _eval_latency(args: argparse.Namespace) -> int:
     return 0
 
 
+def _eval_answers(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import principals_of
+    from ntk.evals.answers import evaluate_answers, format_table, load_answer_questions, save_report
+    from ntk.ingest.embedding import make_embedder
+    from ntk.llm.models import ModelError, make_model
+    from ntk.search.rerank import make_reranker
+
+    settings = get_settings()
+    embedder = make_embedder(settings.ntk_embedding_model)
+    reranker = make_reranker(settings.ntk_reranker)
+    questions = load_answer_questions()
+    scores = []
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        people = {q.person for q in questions.questions}
+        users = {p: principals_of(conn, p)[p].id for p in people}
+        for spec in args.model:
+            model = make_model(spec, ollama_url=settings.ollama_base_url)
+            print(f"Asking {model.name} {len(questions.questions)} questions...", flush=True)
+            try:
+                scores.append(
+                    evaluate_answers(
+                        conn, users, questions, model, embedder=embedder, reranker=reranker
+                    )
+                )
+            except ModelError as e:
+                print(f"{model.name} failed: {e}", file=sys.stderr)
+                return 1
+    print(format_table(scores))
+    for score in scores:
+        for o in score.outcomes:
+            if not o.ok:
+                print(f"{score.model} {o.id}: {o.reason}")
+    print(f"Report: {save_report(scores)}")
+    return 0
+
+
+def _db_api_password(args: argparse.Namespace) -> int:
+    from ntk.api.db import set_password_statement
+
+    settings = get_settings()
+    password = settings.ntk_api_db_password.get_secret_value()
+    if not password:
+        print(
+            "NTK_API_DB_PASSWORD is not in .env: run infra/scripts/make-env.sh --add-missing",
+            file=sys.stderr,
+        )
+        return 1
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        conn.execute(set_password_statement(settings.ntk_api_db_user, password))
+    print(f"Set the password of {settings.ntk_api_db_user} from .env (not shown).")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ntk", description=__doc__)
     parser.add_argument("--version", action="version", version=f"ntk {__version__}")
@@ -201,10 +254,22 @@ def build_parser() -> argparse.ArgumentParser:
         "every candidate)",
     )
     ret.set_defaults(run=_eval_retrieval)
+    ans = ev_commands.add_parser("answers", help="compare answer models on Acme questions")
+    ans.add_argument(
+        "--model", action="append", required=True, help="e.g. ollama:qwen3:4b (repeatable)"
+    )
+    ans.set_defaults(run=_eval_answers)
     lat = ev_commands.add_parser("latency", help="time search with and without Row-Level Security")
     lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
     lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")
     lat.set_defaults(run=_eval_latency)
+
+    db = commands.add_parser("db", help="database setup (admin only)")
+    db_commands = db.add_subparsers(dest="db_command", required=True)
+    pw = db_commands.add_parser(
+        "api-password", help="set the API login's password from NTK_API_DB_PASSWORD in .env"
+    )
+    pw.set_defaults(run=_db_api_password)
 
     acl = commands.add_parser("acl", help="inspect permissions (admin only)")
     acl_commands = acl.add_subparsers(dest="acl_command", required=True)

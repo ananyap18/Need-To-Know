@@ -9,6 +9,7 @@ from psycopg import sql
 from ntk.seed.org import Org
 
 SEEDED_TABLES = (
+    "audit_event",  # refers to users; reloading the seed starts a fresh log
     "chunk",
     "document_access",
     "document",

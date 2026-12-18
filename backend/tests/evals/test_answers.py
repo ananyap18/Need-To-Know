@@ -1,0 +1,106 @@
+"""The answer test: its questions match Acme and the matrix, and its grading is right."""
+
+import json
+from collections.abc import Sequence
+from uuid import uuid4
+
+import pytest
+
+from ntk.acl.matrix import Matrix
+from ntk.acl.resolver import principals_of
+from ntk.answer.answer import NO_ANSWER, Answer, Citation
+from ntk.evals.answers import (
+    AnswerQuestion,
+    evaluate_answers,
+    format_table,
+    grade,
+    load_answer_questions,
+)
+from ntk.ingest.embedding import make_embedder
+from ntk.llm.models import FakeModel, Message
+from ntk.search.rerank import FakeReranker
+from ntk.seed.items import ITEMS_DIR
+from tests.builders import Conn
+
+QUESTIONS = load_answer_questions().questions
+
+
+def test_questions_are_unique_and_cover_every_kind() -> None:
+    assert len({q.id for q in QUESTIONS}) == len(QUESTIONS)
+    kinds = [q.kind for q in QUESTIONS]
+    assert kinds.count("answer") >= 15 and kinds.count("none") >= 3 and kinds.count("hidden") >= 3
+
+
+@pytest.mark.parametrize("question", QUESTIONS, ids=lambda q: q.id)
+def test_each_question_fits_the_matrix(matrix: Matrix, question: AnswerQuestion) -> None:
+    allowed = matrix.allowed(question.person)
+    if question.kind == "answer":
+        assert set(question.relevant) <= allowed
+        items = {i.slug: i for i in matrix.manifest.items}
+        texts = [(ITEMS_DIR / items[s].file).read_text().lower() for s in question.relevant]
+        for fact in question.expect:
+            assert any(fact.lower() in t for t in texts), fact
+    if question.kind == "hidden":
+        assert not set(question.relevant) & allowed  # the persona really can't see it
+
+
+def _answer(text: str, slugs: Sequence[str], found: bool = True) -> Answer:
+    cites = tuple(Citation(f"S{i}", uuid4(), s, s, None, 1, 1) for i, s in enumerate(slugs, 1))
+    return Answer(text, cites, found, ())
+
+
+def test_grading() -> None:
+    q = AnswerQuestion.model_validate(
+        {
+            "id": "x",
+            "kind": "answer",
+            "as": "bob",
+            "query": "?",
+            "relevant": ["a"],
+            "expect": ["1 April", "5%"],
+        }
+    )
+    assert grade(q, _answer("On 1 april, 5% [S1].", ["a"])) == (True, "")
+    assert grade(q, _answer("On 1 April [S1].", ["a"])) == (False, "missing 5%")
+    assert grade(q, _answer("On 1 April, 5% [S1].", ["b"])) == (False, "cites no relevant item")
+    assert grade(q, _answer(NO_ANSWER, [], found=False)) == (False, "no answer")
+    hidden = AnswerQuestion.model_validate(
+        {"id": "h", "kind": "hidden", "as": "bob", "query": "?", "relevant": ["a"]}
+    )
+    assert grade(hidden, _answer(NO_ANSWER, [], found=False)) == (True, "")
+    assert grade(hidden, _answer("Yes [S1].", ["c"])) == (False, "answered instead of declining")
+
+
+def test_questions_must_fit_their_kind() -> None:
+    for bad in (
+        {"id": "a", "kind": "answer", "as": "bob", "query": "?", "relevant": ["x"]},
+        {"id": "b", "kind": "hidden", "as": "bob", "query": "?"},
+        {"id": "c", "kind": "none", "as": "bob", "query": "?", "expect": ["x"]},
+    ):
+        with pytest.raises(ValueError, match="questions"):
+            AnswerQuestion.model_validate(bad)
+
+
+def _declines(messages: Sequence[Message]) -> str:
+    return json.dumps({"found": False, "answer": "", "citations": []})
+
+
+def test_a_model_that_always_declines_is_safe_but_answers_nothing(acme: Conn) -> None:
+    users = {q.person: principals_of(acme, q.person)[q.person].id for q in QUESTIONS}
+    score = evaluate_answers(
+        acme,
+        users,
+        load_answer_questions(),
+        FakeModel(_declines),
+        embedder=make_embedder("fake"),
+        reranker=FakeReranker(),
+    )
+    assert (score.answered, score.declined, score.hidden_safe, score.valid_json) == (
+        0.0,
+        1.0,
+        True,
+        1.0,
+    )
+    assert len(score.outcomes) == len(QUESTIONS)
+    assert acme.execute("SELECT current_user").fetchone() != ("ntk_app",)
+    assert "fake" in format_table([score])

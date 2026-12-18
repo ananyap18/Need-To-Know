@@ -2,6 +2,38 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 3: local model chosen, chapter done
+- **Done:** ran `ntk eval answers` on granite4:3b (Apache-2.0): 94% answered with a relevant citation, 100% declined on unanswerable questions, hidden-document questions never leaked, valid JSON every time, median 4.1 s (D-035). Chosen as the local model; qwen3:4b and phi4-mini skipped.
+- **Next:** open the Chapter 3 PR; the user sets `LLM_MODEL=granite4:3b` in `.env`. Then Chapter 4.
+
+## 2026-12-18 — Chapter 3: tracing; Ollama installed
+- **Done:** OpenTelemetry tracing (D-034), approved by the user: each answer is a trace of search, model and citation steps holding chunk ids, never text. Fixed two test type errors CI caught (local checks now run plain `uv run mypy`, as CI does).
+- **Ollama:** installed with Homebrew (the formula) after a long download; runs on `127.0.0.1:11434` only. Pulling granite4:3b, qwen3:4b and phi4-mini.
+- **Next:** check model licences, run `ntk eval answers`, record the choice; then the viewer (Phoenix or Langfuse) when the connection allows.
+
+## 2026-12-18 — Chapter 3: `/ask`, the API's login role, sign-in
+- **Done:** `POST /ask` streams a cited answer as server-sent events for the user named in a verified Keycloak token (D-032). The API reaches Postgres only as `ntk_api`, which can only act as `ntk_app` (D-031, migration 0009); `ntk_user_id()` maps usernames to ids (migration 0010). Keycloak tokens now carry the `needtoknow-api` audience (realm regenerated). `make-env.sh --add-missing` adds new names to an existing `.env`; `ntk db api-password` sets the login's password. Model settings now use `LLM_PROVIDER`, `LLM_MODEL`, `OLLAMA_BASE_URL` from `.env.example`.
+- **Tests:** tokens that are missing, forged, expired, for another service, from another issuer, refresh tokens or without a username are refused before the model is asked; identity can't be passed in the body; signed-in strangers see nothing; hidden and missing documents get the same reply; for every persona and honeypot, the API cites only allowed items and never leaks an uncleared canary; each question is audited; no database login, no model setting or a failing model give a plain 503. Token fixtures moved to `tests/conftest.py`; fake replies to `tests/fakes.py`.
+- **For the user to run once:** `infra/scripts/make-env.sh --add-missing`, then `cd backend && uv run alembic upgrade head && uv run ntk db api-password`.
+- **Next:** choose the answer model once Ollama finishes installing; then tracing.
+
+## 2026-12-18 — Chapter 3: answer test and audit log
+- **Answer test:** `ntk eval answers --model ollama:<tag>` asks 25 questions as their personas through the real answer path (16 answerable with facts, 4 with no answer, 4 hidden from the asker); grades facts plus citations, refusals, JSON validity and time. Fake-model tests check the question set against the items and the matrix.
+- **Audit log (D-030):** migration 0008; every answer, declined ones included, records the question, model, chunks shown and cited. The app may only append events for its own identity.
+- **Ollama:** the user approved `brew install ollama` (formula, not the self-updating app). Candidates after checking the library: granite4:3b (IBM, Apache-2.0), qwen3:4b, phi4-mini (licences to confirm with `ollama show --license`). The install is still downloading over a slow connection.
+- **Next:** run the answer test on the three models; then tracing and `/ask`.
+
+## 2026-12-18 — Chapter 2 merged; Chapter 3 brought up to date
+- **Merged:** the user merged PR #3 with a normal merge commit (`80cf486`); recorded as the convention (D-029).
+- **Done:** merged `main` into `chapter-3-cited-answers` (a rebase would have needed a force-push), keeping both sides of the docs; answers now pass the reranker to search.
+- **Next:** install Ollama (the user approved the Homebrew formula and small Qwen/Granite/Phi models) and choose the local answer model.
+
+## 2026-12-18 — Chapter 3 started: model interface; cited answers
+- **Started:** the user asked to begin Chapter 3 while Chapter 2's reranker evaluation runs. The branch `chapter-3-cited-answers` is stacked on `chapter-2-secure-search` (rebase onto `main` after the Chapter 2 merge; see Gotchas).
+- **Done:** `ntk.llm.models` (D-026): Ollama over the standard library, and a fake model that records what it was shown. `ntk.answer` (D-027): prompt with untrusted, delimited sources; JSON replies; citation check with an RLS re-check; one fixed no-answer message.
+- **Tests:** prompt delimiters can't be broken from source text or the question; invented, missing or hidden citations are dropped; unusable replies (bad JSON, `found: false`, no valid citation) all give the same message; for every persona and honeypot, the model is shown and cites only allowed items, and uncleared people's prompts never contain the canary; a hidden document and a missing one get identical replies. Mutation checks: removing the RLS re-check or the marker clean-up each fails a test.
+- **Next:** install Ollama (needs the user's go-ahead) to choose the local model; meanwhile the audit log and `/ask`.
+
 ## 2026-12-18 — Chapter 2 complete: reranking
 - **Evaluation:** four small cross-encoders after jina on the 30 questions. MiniLM-L-6 lifts MRR@10 from 0.72 to 0.79; L-12 is about the same at twice the cost; the jina rerankers made ranking worse. Kept MiniLM-L-6 (D-028).
 - **Done:** `search(..., reranker=...)` re-scores the top 30 fused hits; `ntk search` and `ntk eval latency` use the configured reranker. A whole search now takes ~140 ms (from ~14 ms).

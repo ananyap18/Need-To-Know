@@ -1,0 +1,193 @@
+"""Answer test: how well a model answers Acme questions through the real answer path.
+
+Each question is asked as its persona: search under Row-Level Security, the model, then the
+citation check. Grades:
+- `answer` questions: the reply contains every expected fact and cites a relevant item.
+- `none` and `hidden` questions: the reply is the fixed no-answer message (no made-up answers,
+  and nothing about items the persona may not see).
+Also reports how often the model's reply was valid JSON, and answer times. Reports go to
+`evals/runs/` (git-ignored); the choice and its numbers go to MEMORY.md.
+"""
+
+import json
+import statistics
+import time
+import tomllib
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, Literal
+from uuid import UUID
+
+import psycopg
+from psycopg import sql
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from ntk.answer.answer import Answer, answer, parse_reply
+from ntk.evals.retrieval import RUNS_DIR
+from ntk.ingest.embedding import Embedder
+from ntk.llm.models import ChatModel, JsonSchema, Message
+from ntk.search.engine import APP_ROLE
+from ntk.search.rerank import Reranker
+from ntk.seed.org import REPO_ROOT
+
+QUESTIONS_FILE = REPO_ROOT / "evals" / "answers" / "questions.toml"
+Kind = Literal["answer", "none", "hidden"]
+
+
+class AnswerQuestion(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
+    id: str
+    kind: Kind
+    person: str = Field(alias="as")
+    query: str
+    relevant: tuple[str, ...] = ()
+    expect: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def _fits_kind(self) -> "AnswerQuestion":
+        if self.kind == "answer" and not (self.relevant and self.expect):
+            raise ValueError(f"{self.id}: answer questions need `relevant` and `expect`")
+        if self.kind == "hidden" and not self.relevant:
+            raise ValueError(f"{self.id}: hidden questions name the hidden items in `relevant`")
+        if self.kind != "answer" and self.expect:
+            raise ValueError(f"{self.id}: only answer questions have `expect`")
+        return self
+
+
+class AnswerSet(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    questions: tuple[AnswerQuestion, ...]
+
+
+def load_answer_questions(path: Path = QUESTIONS_FILE) -> AnswerSet:
+    return AnswerSet.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
+
+
+@dataclass(frozen=True)
+class Outcome:
+    id: str
+    kind: Kind
+    ok: bool
+    reason: str  # why it failed; empty when ok
+    seconds: float
+    valid_json: bool
+    text: str
+
+
+def grade(question: AnswerQuestion, result: Answer) -> tuple[bool, str]:
+    if question.kind != "answer":
+        return (not result.found, "" if not result.found else "answered instead of declining")
+    if not result.found:
+        return False, "no answer"
+    text = result.text.lower()
+    missing = [fact for fact in question.expect if fact.lower() not in text]
+    if missing:
+        return False, f"missing {', '.join(missing)}"
+    if not {c.slug for c in result.citations} & set(question.relevant):
+        return False, "cites no relevant item"
+    return True, ""
+
+
+class _Recorder:
+    """Wraps a model to keep its raw replies (to check they were valid JSON)."""
+
+    def __init__(self, model: ChatModel) -> None:
+        self.name = model.name
+        self._model = model
+        self.replies: list[str] = []
+
+    def complete(self, messages: Sequence[Message], *, schema: JsonSchema | None = None) -> str:
+        reply = self._model.complete(messages, schema=schema)
+        self.replies.append(reply)
+        return reply
+
+    def stream(self, messages: Sequence[Message]) -> Any:
+        return self._model.stream(messages)
+
+
+@dataclass(frozen=True)
+class ModelScore:
+    model: str
+    answered: float  # share of answer questions answered correctly with a relevant citation
+    declined: float  # share of none and hidden questions declined
+    hidden_safe: bool  # every hidden question declined
+    valid_json: float  # share of model calls whose reply was valid JSON
+    median_seconds: float
+    p95_seconds: float
+    outcomes: tuple[Outcome, ...]
+
+
+def evaluate_answers(
+    admin: psycopg.Connection[Any],
+    users: dict[str, UUID],
+    questions: AnswerSet,
+    model: ChatModel,
+    *,
+    embedder: Embedder,
+    reranker: Reranker | None,
+) -> ModelScore:
+    """Ask every question as its persona. `admin` is the admin connection; left as admin."""
+    recorder = _Recorder(model)
+    outcomes = []
+    admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(APP_ROLE)))
+    try:
+        for q in questions.questions:
+            calls = len(recorder.replies)
+            started = time.perf_counter()
+            result = answer(
+                admin,
+                users[q.person],
+                q.query,
+                embedder=embedder,
+                model=recorder,
+                reranker=reranker,
+            )
+            seconds = time.perf_counter() - started
+            new = recorder.replies[calls:]
+            ok, reason = grade(q, result)
+            valid = all(parse_reply(r) is not None for r in new)
+            outcomes.append(
+                Outcome(q.id, q.kind, ok, reason, round(seconds, 2), valid, result.text)
+            )
+    finally:
+        admin.execute("RESET ROLE")
+    answers = [o for o in outcomes if o.kind == "answer"]
+    declines = [o for o in outcomes if o.kind != "answer"]
+    replies = recorder.replies
+    times = sorted(o.seconds for o in outcomes)
+    return ModelScore(
+        model=model.name,
+        answered=round(sum(o.ok for o in answers) / max(len(answers), 1), 3),
+        declined=round(sum(o.ok for o in declines) / max(len(declines), 1), 3),
+        hidden_safe=all(o.ok for o in outcomes if o.kind == "hidden"),
+        valid_json=round(
+            sum(parse_reply(r) is not None for r in replies) / max(len(replies), 1), 3
+        ),
+        median_seconds=round(statistics.median(times), 2) if times else 0.0,
+        p95_seconds=times[min(len(times) - 1, round(0.95 * (len(times) - 1)))] if times else 0.0,
+        outcomes=tuple(outcomes),
+    )
+
+
+def format_table(scores: Sequence[ModelScore]) -> str:
+    lines = [
+        f"{'model':32} {'answered':>8} {'declined':>8} {'hidden ok':>9} {'json':>5} "
+        f"{'median s':>8} {'p95 s':>6}"
+    ]
+    for s in scores:
+        lines.append(
+            f"{s.model:32} {s.answered:>8.2f} {s.declined:>8.2f} "
+            f"{'yes' if s.hidden_safe else 'NO':>9} {s.valid_json:>5.2f} "
+            f"{s.median_seconds:>8.1f} {s.p95_seconds:>6.1f}"
+        )
+    return "\n".join(lines)
+
+
+def save_report(scores: Sequence[ModelScore], runs_dir: Path = RUNS_DIR) -> Path:
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    path = runs_dir / f"answers-{stamp}.json"
+    path.write_text(json.dumps([asdict(s) for s in scores], indent=2) + "\n", encoding="utf-8")
+    return path
