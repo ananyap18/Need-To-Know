@@ -167,3 +167,20 @@ def test_every_policy_computes_the_principals_once_per_query(db: Conn) -> None:
         calls = qual.count("ntk_current_principals()")
         once = qual.count("( SELECT ntk_current_principals() AS ntk_current_principals)")
         assert calls == once >= 1, f"{table}.{policy} calls ntk_current_principals() per row"
+
+
+def test_the_api_login_can_only_act_as_the_app_role(db: Conn) -> None:
+    row = db.execute(
+        "SELECT rolcanlogin, rolinherit, rolsuper, rolbypassrls, rolcreaterole, rolcreatedb, "
+        "rolreplication, rolconfig FROM pg_roles WHERE rolname = 'ntk_api'"
+    ).fetchone()
+    assert row == (True, False, False, False, False, False, False, ["role=ntk_app"])
+    member_of = db.execute(
+        "SELECT r.rolname FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid "
+        "JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = 'ntk_api'"
+    ).fetchall()
+    assert member_of == [("ntk_app",)]
+    own = db.execute(
+        "SELECT count(*) FROM information_schema.role_table_grants WHERE grantee = 'ntk_api'"
+    ).fetchone()
+    assert own == (0,)  # by itself (after RESET ROLE) it can read nothing
