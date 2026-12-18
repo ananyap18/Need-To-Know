@@ -1,0 +1,48 @@
+# From the repo root:
+#   install once per clone:  uv run --project backend pre-commit install --install-hooks
+#   run every hook:          uv run --project backend pre-commit run --all-files
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  # --- Secrets: block anything that looks like a credential -----------------
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  # --- Repo hygiene ---------------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+
+  # --- Python: Ruff from the backend's locked environment -------------------
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked --project backend ruff check --force-exclude --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked --project backend ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+
+  # --- Commit messages: Conventional Commits, first line at most 72 chars ---
+  - repo: local
+    hooks:
+      - id: conventional-commit
+        name: commit message format
+        language: pygrep
+        stages: [commit-msg]
+        args: [--multiline, --negate]
+        # Fails unless the first line is `type(scope): summary` (<= 72 chars),
+        # or a git-generated merge/revert subject.
+        entry: '\A(?:(?=[^\n]{1,72}$)(?:feat|fix|test|docs|refactor|chore|ci|build|perf)(?:\([a-z0-9-]+\))?!?: [^\n]+|Merge [^\n]+|Revert [^\n]+)'
