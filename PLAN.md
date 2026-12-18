@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapter 2 in progress (Chapters 0-1 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapter 2 complete, pull request open (Chapters 0-1 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -75,7 +75,7 @@
 - [x] Local embeddings; choose the model with a small retrieval test
 - [x] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, running under Row-Level Security
 - [x] Query plans checked with `EXPLAIN ANALYZE` with Row-Level Security on: indexes still used; latency measured with and without it
-- [ ] Reranking with a free local cross-encoder; keep it only if the retrieval test improves
+- [x] Reranking with a free local cross-encoder; keep it only if the retrieval test improves
 - [x] CLI: `ntk search --as bob "hiring plan"`
 - [x] Tests: matrix reused at the search layer; Hypothesis property "results ⊆ allowed" for random users and queries; latency baseline
 
