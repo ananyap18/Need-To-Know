@@ -80,6 +80,7 @@ def check_citations(
     user_id: UUID,
     raw: str,
     hits: Sequence[Hit],
+    groups: Sequence[str] | None = None,
 ) -> tuple[str, tuple[Citation, ...]] | None:
     """The answer text and its valid citations, or None if the reply can't be used."""
     reply = parse_reply(raw)
@@ -89,7 +90,7 @@ def check_citations(
     cited = list(dict.fromkeys([*reply.citations, *_MARKER.findall(reply.answer)]))
     candidates = {c: given[c] for c in cited if c in given}
     if candidates:
-        with as_user(conn, user_id):
+        with as_user(conn, user_id, groups):
             rows = conn.execute(
                 VISIBLE_SQL, {"ids": [h.chunk_id for h in candidates.values()]}
             ).fetchall()
@@ -114,13 +115,25 @@ def answer(
     model: ChatModel,
     reranker: Reranker | None = None,
     sources: int = SOURCES,
+    groups: Sequence[str] | None = None,
 ) -> Answer:
-    """Answer `question` for `user_id`. `conn` must act as the app role (search checks)."""
+    """Answer `question` for `user_id`. `conn` must act as the app role (search checks).
+
+    `groups` narrows the user's groups to those their token lists (see `as_user`).
+    """
     with tracer.start_as_current_span("answer") as span:
         span.set_attribute("ntk.user_id", str(user_id))
         with tracer.start_as_current_span("search") as step:
             hits = tuple(
-                search(conn, user_id, question, embedder=embedder, reranker=reranker, limit=sources)
+                search(
+                    conn,
+                    user_id,
+                    question,
+                    embedder=embedder,
+                    reranker=reranker,
+                    limit=sources,
+                    groups=groups,
+                )
             )
             step.set_attribute("ntk.chunks.shown", [str(h.chunk_id) for h in hits])
             step.set_attribute("ntk.reranked", reranker is not None)
@@ -131,7 +144,7 @@ def answer(
                 raw = model.complete(build_messages(question, hits), schema=SCHEMA)
                 step.set_attribute("ntk.reply.chars", len(raw))
             with tracer.start_as_current_span("citations") as step:
-                checked = check_citations(conn, user_id, raw, hits)
+                checked = check_citations(conn, user_id, raw, hits, groups)
                 step.set_attribute("ntk.reply.usable", checked is not None)
             if checked is not None:
                 result = Answer(checked[0], checked[1], True, hits)
@@ -145,5 +158,6 @@ def answer(
             shown=[h.chunk_id for h in hits],
             cited=[c.chunk_id for c in result.citations],
             found=result.found,
+            groups=groups,
         )
         return result

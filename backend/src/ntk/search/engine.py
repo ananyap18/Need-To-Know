@@ -91,6 +91,7 @@ def search(
     embedder: Embedder,
     reranker: Reranker | None = None,
     limit: int = DEFAULT_LIMIT,
+    groups: Sequence[str] | None = None,
 ) -> list[Hit]:
     """The chunks that best match `query` among those `user_id` may see, best first.
 
@@ -101,7 +102,7 @@ def search(
     if not query.strip():
         return []
     vector = to_pgvector(embedder.embed_query(query))  # outside the database: sees no chunks
-    with as_user(conn, user_id):
+    with as_user(conn, user_id, groups):
         keyword_params = {"query": query, "limit": CANDIDATES}
         keyword = [r[0] for r in conn.execute(KEYWORD_SQL, keyword_params).fetchall()]
         conn.execute(VECTOR_SETTINGS_SQL)

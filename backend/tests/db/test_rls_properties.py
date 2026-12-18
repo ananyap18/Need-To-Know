@@ -98,3 +98,23 @@ def test_adding_a_membership_never_takes_access_away(
         add_member(db, world.ids[group], world.ids[member])
         for user in world.users:
             assert before[user] <= seen_by(db, world.ids[user])
+
+
+@CHECKS
+@given(world=worlds(), data=st.data())
+def test_narrowing_to_listed_groups_matches_the_reference_and_never_widens(
+    db: Conn, world: World, data: st.DataObject
+) -> None:
+    listed = data.draw(
+        st.sets(st.sampled_from(world.groups), max_size=len(world.groups))
+        if world.groups
+        else st.just(set())
+    )
+    unknown = data.draw(st.sets(st.sampled_from(["ghost", "admin", "all-staff"]), max_size=2))
+    with _in_world(db, world):
+        for user in world.users:
+            narrowed = seen_by(db, world.ids[user], groups=sorted(listed | unknown))
+            keep = {user} | (world.principals(user) & (listed | unknown))
+            expected = {f"doc-{n}" for n, shared in enumerate(world.access) if shared & keep}
+            assert narrowed == expected
+            assert narrowed <= world.visible(user)  # a token can only remove access

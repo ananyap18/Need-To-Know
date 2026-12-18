@@ -5,6 +5,7 @@ NeedToKnow and the mock HR service are separate products, so each verifies token
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 import jwt
@@ -26,8 +27,29 @@ def jwks_resolver(jwks_url: str) -> KeyResolver:
     return resolve
 
 
-def username_from(token: str, *, resolve_key: KeyResolver, issuer: str, audience: str) -> str:
-    """The `preferred_username` of a valid access token for `audience` from `issuer`."""
+@dataclass(frozen=True)
+class Identity:
+    """Who a valid token says is asking: the username and the groups it lists right now."""
+
+    username: str
+    groups: tuple[str, ...]  # every group name on the token's group paths, parents included
+
+
+def group_names(paths: object) -> tuple[str, ...]:
+    """Group names from Keycloak group paths such as "/all-staff/engineering/platform".
+
+    Being in a subgroup means being in its parents, so every segment of a path counts. A
+    missing claim means no groups; a claim of any other shape is not trusted at all.
+    """
+    if paths is None:
+        return ()
+    if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
+        raise InvalidToken("bad groups claim")
+    return tuple(sorted({seg for path in paths for seg in path.split("/") if seg}))
+
+
+def identity_from(token: str, *, resolve_key: KeyResolver, issuer: str, audience: str) -> Identity:
+    """The username and groups of a valid access token for `audience` from `issuer`."""
     try:
         claims = jwt.decode(
             token,
@@ -45,4 +67,4 @@ def username_from(token: str, *, resolve_key: KeyResolver, issuer: str, audience
     username = claims.get("preferred_username")
     if not isinstance(username, str) or not username:
         raise InvalidToken("no username")
-    return username
+    return Identity(username, group_names(claims.get("groups")))

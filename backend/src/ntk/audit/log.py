@@ -23,9 +23,10 @@ def record_answer(
     shown: Sequence[UUID],
     cited: Sequence[UUID],
     found: bool,
+    groups: Sequence[str] | None = None,
 ) -> None:
     """Record one answered (or declined) question. Fails if `user_id` isn't the identity."""
-    with as_user(conn, user_id):
+    with as_user(conn, user_id, groups):
         conn.execute(
             INSERT_SQL,
             {

@@ -4,7 +4,7 @@ Tests build data as the admin (builders), then read it through `seen_by` / `app_
 Security applies. The role switch is undone at the end, even inside the test's outer transaction.
 """
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from uuid import UUID
 
@@ -24,10 +24,18 @@ def app_role(conn: Conn) -> Iterator[None]:
         conn.execute("RESET ROLE")
 
 
-def seen_by(conn: Conn, user_id: UUID | None, query: str = "SELECT slug FROM document") -> set[str]:
-    """The first column of `query`'s rows, as the app sees them for `user_id` (None: no one)."""
+def seen_by(
+    conn: Conn,
+    user_id: UUID | None,
+    query: str = "SELECT slug FROM document",
+    groups: Sequence[str] | None = None,
+) -> set[str]:
+    """The first column of `query`'s rows, as the app sees them for `user_id` (None: no one).
+
+    `groups` narrows the user's groups to those names, as the groups on a fresh token do.
+    """
     with app_role(conn):
         if user_id is None:
             return {row[0] for row in conn.execute(query)}
-        with as_user(conn, user_id):
+        with as_user(conn, user_id, groups):
             return {row[0] for row in conn.execute(query)}

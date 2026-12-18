@@ -100,7 +100,7 @@
 - [x] Next.js + TypeScript + Tailwind app in `frontend/`: lint, type check, unit tests, pinned lockfile, `npm audit` in CI
 - [x] Single sign-on with Keycloak (OIDC) and group claims; GitHub login brokered through Keycloak; generated user passwords never committed; sessions in HttpOnly cookies
 - [x] Streaming chat calling `/ask` through the Next.js server with the signed-in user's token (the browser never holds it); sources panel beside the answer
-- [ ] Freshness: removing someone from a Keycloak group takes effect on their next request (memberships checked server-side, short-lived tokens)
+- [x] Freshness: removing someone from a Keycloak group takes effect on their next request (memberships checked server-side, short-lived tokens)
 - [ ] "View as" persona switch for the Acme demo (every switch audited)
 - [ ] "Why can X see Y?" explainer page
 - [ ] Playwright end-to-end tests reusing a sample of the matrix

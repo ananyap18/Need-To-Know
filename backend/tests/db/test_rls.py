@@ -45,6 +45,53 @@ def test_a_user_sees_direct_group_and_nested_group_documents(
     assert seen_by(db, org["bob"]) == {"bob-review"}
 
 
+@pytest.mark.parametrize(
+    ("listed", "alice_sees"),
+    [
+        (None, {"alice-notes", "eng-design", "staff-handbook"}),  # no narrowing
+        (["eng", "staff"], {"alice-notes", "eng-design", "staff-handbook"}),
+        (["staff"], {"alice-notes", "staff-handbook"}),  # removed from eng
+        (["eng"], {"alice-notes", "eng-design"}),
+        ([], {"alice-notes"}),  # removed from everything: still her own
+        (
+            ["staff", "bob-review", "nonsense"],
+            {"alice-notes", "staff-handbook"},
+        ),  # extras grant nothing
+    ],
+)
+def test_groups_on_a_fresh_token_can_only_narrow_access(
+    db: Conn, org: dict[str, UUID], listed: list[str] | None, alice_sees: set[str]
+) -> None:
+    assert seen_by(db, org["alice"], groups=listed) == alice_sees
+
+
+def test_a_group_the_token_lists_but_the_database_lacks_grants_nothing(
+    db: Conn, org: dict[str, UUID]
+) -> None:
+    assert seen_by(db, org["bob"], groups=["eng", "staff"]) == {"bob-review"}
+
+
+@pytest.mark.parametrize("setting", ["not json", '{"eng": true}', '"eng"', "42"])
+def test_a_malformed_group_list_fails_instead_of_widening(
+    db: Conn, org: dict[str, UUID], setting: str
+) -> None:
+    with app_role(db), db.transaction():
+        db.execute("SELECT set_config(%s, %s, true)", (IDENTITY_SETTING, str(org["alice"])))
+        db.execute("SELECT set_config('ntk.groups', %s, true)", (setting,))
+        with pytest.raises(psycopg.Error), db.transaction():
+            db.execute("SELECT slug FROM document").fetchall()
+
+
+def test_the_group_list_ends_with_its_block(db: Conn, org: dict[str, UUID]) -> None:
+    seen_by(db, org["alice"], groups=[])
+    with app_role(db):
+        assert db.execute("SELECT current_setting('ntk.groups', true)").fetchone() in {
+            ("",),
+            (None,),
+        }
+    assert seen_by(db, org["alice"]) == {"alice-notes", "eng-design", "staff-handbook"}
+
+
 def test_counting_without_a_filter_still_counts_only_visible_documents(
     db: Conn, org: dict[str, UUID]
 ) -> None:

@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-19 — Chapter 4: freshness
+- **Done:** a group dropped in Keycloak now takes effect on the person's next question (D-039, migration 0011). The API passes the token's groups into the database per transaction, and a group counts only if the database and the fresh token both list it. Grace with no groups on her token drops from 122 visible items to the 6 shared with her personally.
+- **Tests:** a property test (random orgs, random listed groups) matches a plain reference and never widens; every persona and honeypot through the API with no groups, and with every group claimed; malformed claims and settings fail; mutation checks on the migration (let all groups through; ignore the list) both failed the tests.
+- **You need to run:** `cd backend && uv run alembic upgrade head` (I already ran it on your local database).
+
 ## 2026-12-19 — Chapter 4: sign-in and the chat screen
 - **Done:** the Next.js server signs people in through Keycloak (code flow + PKCE, D-037) and proxies questions to `/ask` with a fresh token per question (D-038); the chat streams answers and shows cited sources beside them, with `[S1]` markers linking only to sources the API cited. 72 frontend tests (sealed cookies, forged state, cross-site requests, no tokens in responses, API failures, stream parsing); a mutation check on the origin and state checks failed the tests as it should.
 - **Checked for real:** the running app redirects to Keycloak, which accepts the request and shows its login form. A full sign-in needs a person: passwords are generated and never given to me.

@@ -4,6 +4,7 @@ Database tests need Postgres running: locally `docker compose up -d db` (setting
 repo's .env); in CI a service container. They use a throwaway database, never the real one.
 """
 
+import json
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -147,6 +148,14 @@ def ntk(
 
 Token = Callable[..., str]
 
+REALM_FILE = Path(__file__).parents[2] / "infra" / "keycloak" / "realms" / "acme-realm.json"
+
+
+def realm_groups(username: str) -> list[str]:
+    """The group paths Keycloak's `groups` mapper puts on `username`'s tokens, from the realm."""
+    users = json.loads(REALM_FILE.read_text())["users"]
+    return next((u.get("groups", []) for u in users if u["username"] == username), [])
+
 
 @pytest.fixture(scope="session")
 def signing_key() -> rsa.RSAPrivateKey:
@@ -160,7 +169,8 @@ def token(signing_key: rsa.RSAPrivateKey) -> Token:
 
     `token("alice")` is valid for both NeedToKnow and the mock HR service (Keycloak's
     `needtoknow` client adds both audiences); `token("alice", aud="other")` changes a claim;
-    `token("alice", exp=None)` leaves `exp` out; `key=` and `algorithm=` change the signing.
+    `token("alice", exp=None)` leaves `exp` out; `groups=` replaces the group paths (by default
+    the ones the Acme realm gives that user); `key=` and `algorithm=` change the signing.
     """
 
     def make(username: str, *, key: Any = None, algorithm: str = "RS256", **claims: Any) -> str:
@@ -171,6 +181,7 @@ def token(signing_key: rsa.RSAPrivateKey) -> Token:
             "sub": f"id-{username}",
             "typ": "Bearer",
             "preferred_username": username,
+            "groups": realm_groups(username),
             "iat": now,
             "exp": now + 300,
         }

@@ -30,7 +30,7 @@ from ntk.search.rerank import FakeReranker
 from tests.builders import Conn
 from tests.conftest import Token
 from tests.fakes import cite_everything, decline, reply
-from tests.roles import app_role
+from tests.roles import app_role, seen_by
 
 Reply = Callable[[Sequence[Message]], str]
 
@@ -233,3 +233,77 @@ def test_each_question_is_traced_for_the_signed_in_user(
     (root,) = [s for s in spans() if s.name == "answer"]
     grace = principals_of(acme, "grace")["grace"].id
     assert (root.attributes or {})["ntk.user_id"] == str(grace)
+
+
+def _cited(response: Response) -> set[str]:
+    return {c["slug"] for c in _answer(response)[1]}
+
+
+def test_a_group_dropped_from_the_token_takes_effect_on_the_next_question(
+    api: TestClient, token: Token, script: Script, matrix: Matrix
+) -> None:
+    """Keycloak group removal: the token fetched for the next question no longer lists it."""
+    script.reply = cite_everything
+    question = "hiring plan headcount"
+    headers = {"Authorization": f"Bearer {token('grace')}"}
+    assert "hr-hiring-plan" in _cited(
+        api.post("/ask", json={"question": question}, headers=headers)
+    )
+
+    removed = {"Authorization": f"Bearer {token('grace', groups=[])}"}
+    after = _cited(api.post("/ask", json={"question": question}, headers=removed))
+    assert "hr-hiring-plan" not in after  # shared with a group she is no longer in
+    assert after <= {  # only what is shared with her personally is left
+        "board-compensation-committee-minutes",
+        "one-on-one-dana-grace",
+        "one-on-one-grace-alice",
+        "one-on-one-grace-ben",
+        "one-on-one-grace-carmen",
+        "one-on-one-grace-uma",
+    }
+
+
+@pytest.mark.parametrize("persona", sorted(PERSONAS))
+def test_without_groups_a_persona_cites_only_what_is_shared_with_them_directly(
+    api: TestClient, token: Token, script: Script, matrix: Matrix, acme: Conn, persona: str
+) -> None:
+    script.reply = cite_everything
+    own = seen_by(acme, principals_of(acme, persona)[persona].id, groups=[])
+    for pot in (i for i in matrix.manifest.items if i.canary):
+        response = _ask_with(api, token, persona, pot.title, groups=[])
+        text, citations, _ = _answer(response)
+        assert {c["slug"] for c in citations} <= own & matrix.allowed(persona)
+        if pot.canary and pot.slug not in own:
+            assert pot.canary not in text
+
+
+@pytest.mark.parametrize("persona", sorted(PERSONAS))
+def test_claiming_every_group_grants_nothing_the_database_does_not(
+    api: TestClient, token: Token, script: Script, matrix: Matrix, persona: str
+) -> None:
+    script.reply = cite_everything
+    every_group = [f"/{g.name}" for g in matrix.org.groups]
+    for pot in (i for i in matrix.manifest.items if i.canary):
+        response = _ask_with(api, token, persona, pot.title, groups=every_group)
+        assert {c["slug"] for c in _answer(response)[1]} <= matrix.allowed(persona)
+
+
+def _ask_with(api: TestClient, token: Token, person: str, question: str, **claims: Any) -> Response:
+    headers = {"Authorization": f"Bearer {token(person, **claims)}"}
+    return api.post("/ask", json={"question": question}, headers=headers)
+
+
+@pytest.mark.parametrize("groups", [[1, 2], "admin", {"all-staff": True}, [["a"]], 7])
+def test_a_token_with_a_malformed_groups_claim_is_refused(
+    api: TestClient, token: Token, script: Script, groups: Any
+) -> None:
+    assert _ask_with(api, token, "grace", "hiring plan", groups=groups).status_code == 401
+    assert script.calls == []
+
+
+def test_a_token_without_a_groups_claim_has_no_groups(
+    api: TestClient, token: Token, script: Script
+) -> None:
+    script.reply = cite_everything
+    response = _ask_with(api, token, "grace", "hiring plan headcount", groups=None)
+    assert "hr-hiring-plan" not in _cited(response)

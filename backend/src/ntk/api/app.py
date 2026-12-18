@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 import ntk
 from ntk.answer.answer import NO_ANSWER, Answer, Citation, answer
-from ntk.api.auth import InvalidToken, KeyResolver, jwks_resolver, username_from
+from ntk.api.auth import Identity, InvalidToken, KeyResolver, identity_from, jwks_resolver
 from ntk.api.db import DatabaseNotConfigured, connect_app
 from ntk.config import Settings, get_settings
 from ntk.ingest.embedding import Embedder, make_embedder
@@ -126,11 +126,11 @@ def create_app(
 
     def caller(
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-    ) -> str:
+    ) -> Identity:
         if credentials is None:
             raise UNAUTHORIZED
         try:
-            return username_from(
+            return identity_from(
                 credentials.credentials,
                 resolve_key=resolve_key or default_resolver(),
                 issuer=settings.keycloak_issuer,
@@ -144,14 +144,14 @@ def create_app(
         return Health(status="ok", version=ntk.__version__)
 
     @app.post("/ask", tags=["answers"])
-    def ask(body: AskRequest, username: Annotated[str, Depends(caller)]) -> StreamingResponse:
+    def ask(body: AskRequest, who: Annotated[Identity, Depends(caller)]) -> StreamingResponse:
         try:
             chat, embed, rerank = load_components()
         except (ValueError, ModelError):  # e.g. LLM_MODEL not set
             raise UNAVAILABLE from None
         try:
             with open_connection() as conn:
-                row = conn.execute("SELECT ntk_user_id(%s)", [username]).fetchone()
+                row = conn.execute("SELECT ntk_user_id(%s)", [who.username]).fetchone()
                 user_id = row[0] if row else None
                 if user_id is None:
                     # Signed in, but not an Acme user: they may see nothing. Same reply as
@@ -165,6 +165,7 @@ def create_app(
                         embedder=embed,
                         model=chat,
                         reranker=rerank,
+                        groups=who.groups,
                     )
         except (DatabaseNotConfigured, ModelError, psycopg.OperationalError):
             raise UNAVAILABLE from None
