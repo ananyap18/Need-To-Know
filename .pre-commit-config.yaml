@@ -22,6 +22,7 @@ repos:
         args: [--branch, main]
       - id: check-yaml
       - id: check-toml
+      - id: check-json
 
   # --- Python: Ruff from the backend's locked environment -------------------
   - repo: local

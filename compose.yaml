@@ -1,0 +1,63 @@
+# Local services for NeedToKnow.
+#   first time:  infra/scripts/make-env.sh        (creates .env with local passwords)
+#   start:       docker compose up -d db keycloak
+#   check:       infra/scripts/check-services.sh
+# Values come from .env, which is git-ignored. Never run `docker compose config` without
+# --quiet: it prints the resolved values, passwords included.
+name: needtoknow
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg16
+    environment:
+      # Superuser, for setup and migrations only. The app gets its own unprivileged role
+      # in Chapter 1, because Row-Level Security does not apply to superusers.
+      POSTGRES_USER: ${POSTGRES_USER:?missing; create .env with infra/scripts/make-env.sh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing; create .env with infra/scripts/make-env.sh}
+      POSTGRES_DB: ${POSTGRES_DB:?missing; create .env with infra/scripts/make-env.sh}
+    ports:
+      - "127.0.0.1:${NTK_DB_PORT:-5432}:5432" # this machine only, never the network
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    # Dev mode with its own embedded storage: recreating the container re-imports the realm
+    # from infra/keycloak/realms, so the files in git stay the source of truth.
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?missing; create .env with infra/scripts/make-env.sh}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?missing; create .env with infra/scripts/make-env.sh}
+      KC_HEALTH_ENABLED: "true"
+      # One fixed issuer in tokens, whether Keycloak is reached as localhost or 127.0.0.1;
+      # otherwise the API would reject tokens fetched through the other name.
+      KC_HOSTNAME: http://localhost:${NTK_KEYCLOAK_PORT:-8080}
+      # Fills the ${KEYCLOAK_CLIENT_SECRET} placeholder in the realm file at import.
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?missing; create .env with infra/scripts/make-env.sh}
+    ports:
+      - "127.0.0.1:${NTK_KEYCLOAK_PORT:-8080}:8080" # this machine only, never the network
+    volumes:
+      - ./infra/keycloak/realms:/opt/keycloak/data/import:ro
+    healthcheck:
+      # The image has no curl: ask the management port with bash's /dev/tcp instead.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          read -r status <&3 && [[ $$status == *' 200 '* ]]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  pgdata:
