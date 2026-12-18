@@ -18,7 +18,7 @@ Companies hesitate to connect AI to internal data because an assistant that can 
 - Zero cost to run
 
 ## Stack
-Python 3.12 · FastAPI · Postgres + pgvector (Row-Level Security) · Ollama · Next.js + TypeScript · Sign in with GitHub · MCP · pytest + Hypothesis + Playwright · GitHub Actions
+Python 3.12 · FastAPI · Postgres + pgvector (Row-Level Security) · Ollama · Next.js + TypeScript · Keycloak (OIDC) with GitHub login · MCP · pytest + Hypothesis + Playwright · GitHub Actions
 
 ## Security
 No secrets are committed: `.env` is git-ignored, `.env.example` holds names only, and gitleaks scans every commit locally and in CI.

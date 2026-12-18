@@ -16,7 +16,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 | D-003 | Postgres + pgvector + full-text search; access lists (principals) on every chunk, enforced by Row-Level Security policies | The database itself enforces permissions, so even a query that forgets to filter can't leak; one system to secure and test | 2026-12-18 |
 | D-004 | AI model: local open model via Ollama for building and evals; free hosted tier only for the public demo; provider interface keeps Claude possible later | Zero cost, unlimited eval runs, data stays local | 2026-12-18 |
 | D-005 | Frontend: Next.js + TypeScript + Tailwind, hosted on Vercel's free tier | Most-requested frontend stack; free hosting | 2026-12-18 |
-| D-006 | Sign in with GitHub is the only login. The Acme demo uses an audited "view as" persona switch for signed-in visitors. Keycloak/LDAP dropped | User choice: one simple login method | 2026-12-18 |
+| D-006 | Keycloak (free, open source) is the identity provider: Acme users and nested groups, OIDC sign-in, GitHub login brokered through it. The Acme demo uses an audited "view as" persona switch. Fallback for the free online demo: GitHub sign-in | Enterprise single sign-on story for FDE and backend roles; the user first picked GitHub-only, then chose Keycloak after reviewing a spec that used it | 2026-12-18 |
 | D-007 | GitHub repo private until the demo works; full-history secret scan before going public. Free push protection only covers public repos, so gitleaks runs locally and in CI | User choice | 2026-12-18 |
 | D-008 | Embeddings and reranker: small open-source models run locally; exact models chosen by retrieval tests in Chapter 2 | Free, private; choice backed by evidence | 2026-12-18 |
 | D-009 | Plan includes agentic search (Ch 5), tracing (Ch 3) and judge calibration (Ch 6); no multi-agent swarms, fine-tuning or voice | They serve the product; the others would be buzzword-chasing | 2026-12-18 |
@@ -33,9 +33,11 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.
 - RLS stops forgotten filters, not SQL injection (injected SQL could set its own identity). Keep every query parameterized.
 - Postgres evaluates RLS conditions before non-leakproof query conditions, which can change index use. Check `EXPLAIN ANALYZE` after search changes.
+- Group changes in Keycloak only reach tokens at the next token refresh. Check memberships server-side and keep access tokens short-lived, or revocations go stale.
 
 ## Glossary
 - **Principal:** a user or group that can be granted access.
 - **Access list (ACL):** the principals allowed to see a document; copied onto each of its chunks.
 - **Persona:** a fake Acme employee used in demos and tests (e.g. Alice in HR, Bob in Engineering).
 - **Leak:** any response that reveals content, or the existence, of a document the user may not see.
+- **OIDC:** the standard sign-in protocol Keycloak speaks; its tokens carry the user's groups.

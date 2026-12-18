@@ -25,7 +25,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Lint and format: `uv run ruff check . && uv run ruff format .`
 - Types: `uv run mypy src`
 - All pre-commit checks: `pre-commit run --all-files`
-- Local database: `docker compose up -d db`
+- Local services: `docker compose up -d db keycloak`
 
 ## Layout (target)
 - `backend/`: Python package `ntk` (api, acl, ingest, search, llm, agent, audit, mcp, cli)

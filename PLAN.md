@@ -25,7 +25,7 @@
 | 1 | Acme & the permission model | Data modelling, nested groups, Postgres Row-Level Security, test design |
 | 2 | Secure hybrid search | pgvector, full-text search, reranking, search under Row-Level Security, query-plan checks, property-based tests |
 | 3 | Cited answers | Local LLMs, structured outputs, citations, tracing |
-| 4 | Chat UI + GitHub sign-in | Next.js + TypeScript, OAuth, end-to-end tests |
+| 4 | Chat UI + single sign-on | Next.js + TypeScript, Keycloak (OIDC) with nested groups, GitHub login, end-to-end tests |
 | 5 | Agentic search | Tool-using agent, permission-scoped tools, prompt-injection defence, safe memory |
 | 6 | Evals & leak tester | RAG evals, LLM-as-judge with calibration, red-teaming, evals in CI |
 | 7 | Real permissions: GitHub | Connectors, permission sync, freshness metric |
@@ -42,7 +42,7 @@
 - [ ] Python 3.12 backend project with uv; Ruff (lint + format), mypy, pytest + Hypothesis
 - [ ] pre-commit hooks: Ruff, gitleaks, commit-message format, large-file and merge-conflict checks
 - [ ] Agentic harness: `.claude/settings.json` (safe permissions + hooks), `/next` and `/chapter-summary` commands, a `reviewer` subagent
-- [ ] Docker Compose: Postgres 16 + pgvector (credentials from `.env`)
+- [ ] Docker Compose: Postgres 16 + pgvector, and Keycloak with the Acme realm as code (credentials from `.env`; no passwords in git)
 - [ ] FastAPI app with `/health` and its first test
 - [ ] Private GitHub repo + CI: lint, type-check, tests, gitleaks over full history
 - [ ] Zero-cost hello-world deploy of the API (Render or Hugging Face Spaces; verify the free tier first)
@@ -55,6 +55,7 @@
 - [ ] Schema: users, groups (nested), memberships, documents, access entries
 - [ ] Row-Level Security: policies on every table holding document content; an app role that can't bypass them; the user's identity set with `SET LOCAL` inside each transaction; no identity means no rows
 - [ ] Seed data: people, teams, and mock documents, tickets and code (templated plus locally generated with Ollama), committed as fixtures
+- [ ] Keycloak realm generated from the same seed (users, nested groups), so identity and data never drift
 - [ ] Sensitive "honeypot" documents for the leak tests
 - [ ] Permission resolver: user → all principals, with nested groups expanded
 - [ ] `permission_matrix`: persona × document → allowed + reason
@@ -89,11 +90,12 @@
 
 **Done when:** `/ask` returns cited answers, API-layer leak tests pass, and a trace shows exactly which chunks the model saw.
 
-## Chapter 4 — Chat UI + GitHub sign-in
-> **30-second summary:** A Next.js + TypeScript chat where people sign in with GitHub. In the Acme demo, a signed-in visitor can "view as" Alice or Bob to see the same question answered differently. Sources open beside the answer, and an admin page explains why someone can or can't see a document.
+## Chapter 4 — Chat UI + single sign-on
+> **30-second summary:** A Next.js + TypeScript chat where people sign in through Keycloak, a free enterprise identity provider that holds Acme's users and nested groups, with "Log in with GitHub" available inside it. In the Acme demo, a signed-in visitor can "view as" Alice or Bob to see the same question answered differently. Sources open beside the answer, and an admin page explains why someone can or can't see a document.
 
 - [ ] Next.js + TypeScript + Tailwind app; streaming chat; sources panel
-- [ ] Sign in with GitHub (OAuth); sessions in HttpOnly cookies
+- [ ] Single sign-on with Keycloak (OIDC) and group claims; GitHub login brokered through Keycloak; generated user passwords never committed; sessions in HttpOnly cookies
+- [ ] Freshness: removing someone from a Keycloak group takes effect on their next request (memberships checked server-side, short-lived tokens)
 - [ ] "View as" persona switch for the Acme demo (every switch audited)
 - [ ] "Why can X see Y?" explainer page
 - [ ] Playwright end-to-end tests reusing a sample of the matrix
@@ -138,16 +140,16 @@
 > **30-second summary:** Let AI agents like Claude Desktop or Claude Code use NeedToKnow as a tool. The MCP server exposes the same permission-filtered search, and each agent acts as its signed-in person, so an agent can never see more than its user.
 
 - [ ] MCP server (official Python SDK): `search`, `read_document`
-- [ ] Per-user sign-in for agents (GitHub OAuth)
+- [ ] Per-user sign-in for agents (OAuth through Keycloak)
 - [ ] Tests: matrix reused at the MCP layer
 - [ ] Setup docs for Claude Desktop and Claude Code
 
 **Done when:** an agent signed in as Bob cannot reach HR documents, and as Alice it can.
 
 ## Chapter 9 — Zero-cost deployment & going public
-> **30-second summary:** Put the full system online for free (database, API, UI and the demo model) with secrets only in each host's settings. Then scan the entire git history for secrets and make the repo public.
+> **30-second summary:** Put the full system online for free (database, API, UI, Keycloak and the demo model) with secrets only in each host's settings. Then scan the entire git history for secrets and make the repo public.
 
-- [ ] Neon (Postgres + pgvector) free tier; API and UI on free tiers; free hosted model for the demo
+- [ ] Neon (Postgres + pgvector) free tier; API, UI and Keycloak on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
 - [ ] Deploy on every merge to `main`; seeded demo data; free uptime check
 - [ ] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead)
 
