@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Branch per chapter, GitHub remote, agentic harness
+- **GitHub:** repo `ananyap18/Need-To-Know` created by the user; it started public, so it was made private before the first push (D-007). `main` and `chapter-0-foundations` are pushed.
+- **Branches:** one branch per chapter, merged into `main` by pull request when the chapter is done (D-010). A pre-commit hook blocks direct commits to `main`.
+- **Harness (`.claude/`):** `settings.json` allows routine checks and read-only git, asks before push, merge and destructive commands, and denies reading `.env` and key files. A guard hook blocks `--no-verify`, `git commit -n`, `SKIP=`, force-pushes and hook-path changes (23 tests, run by pre-commit). A Ruff hook fixes and formats each Python file Claude edits. Commands `/next` and `/chapter-summary`; a read-only `reviewer` subagent that checks leaks, RLS, secrets and test reuse.
+- **Lesson:** pre-commit's Ruff rewrote the guard to Python 3.10+ syntax; on the system Python 3.9 it crashed and, since it fails closed, blocked every shell command. Fixed with a py39 Ruff config for `.claude/hooks/` and the hook tests above.
+- **Next:** Docker Compose: Postgres 16 + pgvector, and Keycloak with the Acme realm as code.
+
 ## 2026-12-18 — pre-commit hooks
 - **Done:** `.pre-commit-config.yaml` runs gitleaks (v8.30.0), large-file (500 KB), merge-conflict, YAML and TOML checks, Ruff lint and format, and a commit-message check (Conventional Commits, first line at most 72 characters). pre-commit itself is a backend dev dependency, so its version is locked.
 - **Verified:** a staged fake GitHub token is blocked; bad and over-long commit subjects are rejected; merge subjects pass.

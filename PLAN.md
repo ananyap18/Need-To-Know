@@ -42,7 +42,7 @@
 - [x] Repo skeleton: `PLAN.md`, `CLAUDE.md`, `HISTORY.md`, `MEMORY.md`, `README.md`, `.gitignore`, `.env.example`
 - [x] Python 3.12 backend project with uv; Ruff (lint + format), mypy, pytest + Hypothesis
 - [x] pre-commit hooks: Ruff, gitleaks, commit-message format, large-file and merge-conflict checks
-- [ ] Agentic harness: `.claude/settings.json` (safe permissions + hooks), `/next` and `/chapter-summary` commands, a `reviewer` subagent
+- [x] Agentic harness: `.claude/settings.json` (safe permissions + hooks), `/next` and `/chapter-summary` commands, a `reviewer` subagent
 - [ ] Docker Compose: Postgres 16 + pgvector, and Keycloak with the Acme realm as code (credentials from `.env`; no passwords in git)
 - [ ] FastAPI app with `/health` and its first test
 - [ ] Private GitHub repo + CI: lint, type-check, tests, gitleaks over full history

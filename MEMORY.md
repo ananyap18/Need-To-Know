@@ -35,6 +35,9 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - pre-commit lives in the backend's dev dependencies, not globally: run it as `uv run --project backend pre-commit ...` from the repo root. Ruff hooks call the backend's locked Ruff (`uv run --locked`), so hook and CLI versions never drift.
 - The gitleaks pre-commit hook scans staged changes only; full-history scans belong in CI.
 - The commit-message hook is a pygrep regex in `.pre-commit-config.yaml`. pygrep's `--multiline` turns on DOTALL, so the pattern uses `[^\n]` rather than `.` to stay on the first line.
+- Claude Code hook scripts in `.claude/hooks/` run on the system `python3` (3.9), not uv's 3.12: standard library only, `from __future__ import annotations`, and their own `ruff.toml` with `target-version = "py39"`. Without that config Ruff falls back to a personal config on this Mac and upgrades the syntax past 3.9.
+- The Bash guard hook fails closed (`onFailure: block`): if it crashes, every shell command is blocked. Fix it with the Edit tool, which doesn't go through the guard. `.claude/hooks/test_guard_bash.py` runs in pre-commit to catch this before a commit.
+- The Read deny rules in `.claude/settings.json` stop the Read tool, not `cat .env` in a shell. The rule itself (never print secrets) still matters.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.

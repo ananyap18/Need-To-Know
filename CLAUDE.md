@@ -27,6 +27,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Types: `uv run mypy src`
 - All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
 - Install the git hooks once per clone: `uv run --project backend pre-commit install --install-hooks`
+- Claude Code hook tests: `uv run --project backend pytest .claude/hooks`
 - Local services: `docker compose up -d db keycloak`
 
 ## Layout (target)
