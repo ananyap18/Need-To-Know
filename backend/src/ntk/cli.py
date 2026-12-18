@@ -10,6 +10,8 @@ from ntk.config import get_settings
 
 
 def _seed(args: argparse.Namespace) -> int:
+    from ntk.ingest.embedding import make_embedder
+    from ntk.ingest.store import chunk_documents
     from ntk.seed.items import load_manifest, problems, write_items
     from ntk.seed.load import clear, is_empty, write_org
     from ntk.seed.org import load_org
@@ -20,6 +22,7 @@ def _seed(args: argparse.Namespace) -> int:
     if found:
         print("The items don't match the org:\n- " + "\n- ".join(found))
         return 1
+    embedder = make_embedder(get_settings().ntk_embedding_model)
     with psycopg.connect(get_settings().admin_conninfo()) as conn, conn.transaction():
         if not is_empty(conn):
             if not args.replace:
@@ -27,8 +30,10 @@ def _seed(args: argparse.Namespace) -> int:
                 return 1
             clear(conn)
         write_items(conn, manifest, write_org(conn, org))
+        chunks = chunk_documents(conn, embedder)
     print(
-        f"Seeded {len(org.people)} people, {len(org.group)} groups and {len(manifest.items)} items."
+        f"Seeded {len(org.people)} people, {len(org.group)} groups, "
+        f"{len(manifest.items)} items and {chunks} chunks."
     )
     return 0
 
@@ -66,6 +71,105 @@ def _acl_explain(args: argparse.Namespace) -> int:
     return 0
 
 
+DEFAULT_LATENCY_USERS = ("alice", "bob", "grace", "chen")
+# Small cross-encoders with permissive licences (jina-reranker-v2 is non-commercial; the
+# bge rerankers are 0.6-2 GB, too big for a free host).
+CANDIDATE_RERANKERS = (
+    "Xenova/ms-marco-MiniLM-L-6-v2",
+    "Xenova/ms-marco-MiniLM-L-12-v2",
+    "jinaai/jina-reranker-v1-tiny-en",
+    "jinaai/jina-reranker-v1-turbo-en",
+)
+CANDIDATE_MODELS = (
+    "BAAI/bge-small-en-v1.5",
+    "sentence-transformers/all-MiniLM-L6-v2",
+    "snowflake/snowflake-arctic-embed-s",
+    "jinaai/jina-embeddings-v2-small-en",
+    "BAAI/bge-base-en-v1.5",
+)
+
+
+def _eval_retrieval(args: argparse.Namespace) -> int:
+    from ntk.evals.retrieval import (
+        evaluate,
+        format_table,
+        load_questions,
+        passages,
+        save_report,
+    )
+    from ntk.ingest.embedding import Embedder, FakeEmbedder, FastEmbedder
+    from ntk.search.rerank import FastReranker, Reranker
+    from ntk.seed.items import load_manifest
+
+    corpus = passages(load_manifest())
+    questions = load_questions()
+    names = [m for r in args.rerank or [] for m in (CANDIDATE_RERANKERS if r == "all" else [r])]
+    rerankers: list[Reranker] = [FastReranker(name) for name in names]
+    scores = []
+    for name in ["fake", *(args.model or CANDIDATE_MODELS)]:
+        print(f"Evaluating {name} on {len(corpus)} passages...", flush=True)
+        embedder: Embedder = FakeEmbedder() if name == "fake" else FastEmbedder(name)
+        scores += evaluate(embedder, questions, corpus, rerankers if name != "fake" else ())
+    print(format_table(scores))
+    for s in scores:
+        if s.misses:
+            print(f"{s.model} missed: {', '.join(s.misses)}")
+    print(f"Report: {save_report(scores, len(corpus))}")
+    return 0
+
+
+def _search(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import UnknownUser, principals_of
+    from ntk.ingest.embedding import make_embedder
+    from ntk.search.engine import search
+    from ntk.search.rerank import make_reranker
+
+    embedder = make_embedder(get_settings().ntk_embedding_model)
+    reranker = make_reranker(get_settings().ntk_reranker)
+    with psycopg.connect(get_settings().admin_conninfo(), autocommit=True) as conn:
+        try:
+            user_id = principals_of(conn, args.user)[args.user].id
+        except UnknownUser:
+            print(f"No user named {args.user!r}.", file=sys.stderr)
+            return 2
+        # Local tool: act as the app role so Row-Level Security applies, exactly as for the app.
+        conn.execute("SET ROLE ntk_app")
+        hits = search(
+            conn, user_id, args.query, embedder=embedder, reranker=reranker, limit=args.limit
+        )
+    if not hits:
+        print("No results.")
+    for n, hit in enumerate(hits, start=1):
+        where = f"lines {hit.line_start}-{hit.line_end}"
+        label = hit.heading or hit.title  # the heading path already starts with the title
+        snippet = " ".join(hit.text.split())[:160]
+        print(f"{n}. {label}  [{hit.slug}, {where}]\n   {snippet}")
+    return 0
+
+
+def _eval_latency(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import UnknownUser, principals_of
+    from ntk.evals.latency import default_queries, format_table, measure, save_report
+    from ntk.ingest.embedding import make_embedder
+    from ntk.search.rerank import make_reranker
+
+    embedder = make_embedder(get_settings().ntk_embedding_model)
+    reranker = make_reranker(get_settings().ntk_reranker)
+    users = args.user or list(DEFAULT_LATENCY_USERS)
+    queries = default_queries()
+    with psycopg.connect(get_settings().admin_conninfo(), autocommit=True) as conn:
+        try:
+            ids = {u: principals_of(conn, u)[u].id for u in users}
+        except UnknownUser as e:
+            print(f"No user named {e.args[0]!r}.", file=sys.stderr)
+            return 2
+        print(f"Timing {len(queries)} queries for {', '.join(users)}...", flush=True)
+        timings = measure(conn, ids, queries, embedder, reranker, repeats=args.repeats)
+    print(format_table(timings))
+    print(f"Report: {save_report(timings, users, len(queries))}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ntk", description=__doc__)
     parser.add_argument("--version", action="version", version=f"ntk {__version__}")
@@ -79,6 +183,29 @@ def build_parser() -> argparse.ArgumentParser:
         "generate", help="regenerate Acme's items and Keycloak realm from data/acme/org.toml"
     )
     gen.set_defaults(run=_generate)
+    srch = commands.add_parser("search", help="search as a user (Row-Level Security applies)")
+    srch.add_argument("--as", dest="user", required=True, metavar="USER", help="a username")
+    srch.add_argument("--limit", type=int, default=10, help="how many results (default 10)")
+    srch.add_argument("query", help="what to search for")
+    srch.set_defaults(run=_search)
+
+    ev = commands.add_parser("eval", help="run an evaluation")
+    ev_commands = ev.add_subparsers(dest="eval_command", required=True)
+    ret = ev_commands.add_parser("retrieval", help="compare embedding models on Acme questions")
+    ret.add_argument("--model", action="append", help="a fastembed model (repeatable)")
+    ret.add_argument(
+        "--rerank",
+        action="append",
+        metavar="MODEL",
+        help="also score each model followed by this cross-encoder (repeatable; 'all' for "
+        "every candidate)",
+    )
+    ret.set_defaults(run=_eval_retrieval)
+    lat = ev_commands.add_parser("latency", help="time search with and without Row-Level Security")
+    lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
+    lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")
+    lat.set_defaults(run=_eval_latency)
+
     acl = commands.add_parser("acl", help="inspect permissions (admin only)")
     acl_commands = acl.add_subparsers(dest="acl_command", required=True)
     exp = acl_commands.add_parser(

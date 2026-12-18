@@ -124,9 +124,40 @@ def test_the_app_role_cannot_bypass_rls_or_own_tables(db: Conn) -> None:
     assert owned == (0,)
 
 
-def test_every_document_content_table_forces_rls(db: Conn) -> None:
+# Tables the app role can't read at all, so they need no row policy. Every other table must
+# force Row-Level Security: a new content table can't be forgotten.
+IDENTITY_TABLES = {"alembic_version", "principal", "app_user", "app_group", "group_member"}
+
+
+def test_every_table_but_identity_tables_forces_rls(db: Conn) -> None:
     rows = db.execute(
-        "SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class "
-        "WHERE relname IN ('document', 'document_access') ORDER BY relname"
+        "SELECT c.relname, c.relrowsecurity AND c.relforcerowsecurity, "
+        "       has_table_privilege('ntk_app', c.oid, 'SELECT') "
+        "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+        "WHERE n.nspname = 'public' AND c.relkind = 'r'"
     ).fetchall()
-    assert rows == [("document", True, True), ("document_access", True, True)]
+    tables = {name: (forced, readable) for name, forced, readable in rows}
+    assert {"document", "document_access", "chunk"} <= set(tables)
+    for name, (forced, readable) in tables.items():
+        if name in IDENTITY_TABLES:
+            assert not readable, f"the app role can read identity table {name}"
+        else:
+            assert forced, f"{name} does not force Row-Level Security"
+
+
+def test_the_app_role_only_reads(db: Conn) -> None:
+    row = db.execute(
+        "SELECT count(*) FROM information_schema.role_table_grants "
+        "WHERE grantee = 'ntk_app' AND privilege_type <> 'SELECT'"
+    ).fetchone()
+    assert row == (0,)
+
+
+def test_every_policy_computes_the_principals_once_per_query(db: Conn) -> None:
+    # Called bare, the recursive group walk can run once per row (115 ms for one search).
+    rows = db.execute("SELECT tablename, policyname, qual FROM pg_policies").fetchall()
+    assert len(rows) >= 3
+    for table, policy, qual in rows:
+        calls = qual.count("ntk_current_principals()")
+        once = qual.count("( SELECT ntk_current_principals() AS ntk_current_principals)")
+        assert calls == once >= 1, f"{table}.{policy} calls ntk_current_principals() per row"

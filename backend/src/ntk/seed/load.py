@@ -9,6 +9,7 @@ from psycopg import sql
 from ntk.seed.org import Org
 
 SEEDED_TABLES = (
+    "chunk",
     "document_access",
     "document",
     "group_member",

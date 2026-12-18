@@ -2,6 +2,44 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 2 complete: reranking
+- **Evaluation:** four small cross-encoders after jina on the 30 questions. MiniLM-L-6 lifts MRR@10 from 0.72 to 0.79; L-12 is about the same at twice the cost; the jina rerankers made ranking worse. Kept MiniLM-L-6 (D-028).
+- **Done:** `search(..., reranker=...)` re-scores the top 30 fused hits; `ntk search` and `ntk eval latency` use the configured reranker. A whole search now takes ~140 ms (from ~14 ms).
+- **Tests:** the reranker only reorders already-fetched hits; the 1,000-case Hypothesis subset property runs with and without it.
+- **Next:** the user reviews and merges the Chapter 2 pull request; Chapter 3 continues on its stacked branch.
+
+## 2026-12-18 — Chapter 2: embeddings chosen; hybrid search
+- **Evaluation:** five fastembed models on 30 Acme questions. Chose jina-embeddings-v2-small-en (D-025): best top-5 recall (0.87), fast, 124 MB, reads whole chunks; bge-base scored a little higher on MRR but is 12× slower and too big for a free host.
+- **Done:** migration 0007 adds `chunk.embedding vector(512)` with an HNSW index; `ntk seed` embeds chunks (title + text); `search` runs keyword and vector candidates under the user's identity (iterative HNSW scans) and fuses them with RRF. `NTK_EMBEDDING_MODEL` picks the model (`fake` in tests). `ntk eval latency` now also times vector queries.
+- **Measured (Acme, medians):** keyword 2.5 ms and vector 1.7 ms under RLS (vector uses the HNSW index); a whole search 14 ms, mostly embedding the query.
+- **Tests:** honeypot chunk texts as queries for every persona; candidate queries checked directly before fusion (a mutation showed result-level tests can't see candidate leaks); results fill up from visible chunks only; the Hypothesis subset property now runs 1,000 cases. Chapter 2's "done when" holds.
+- **Next:** reranking with a local cross-encoder, kept only if the retrieval test improves; then the Chapter 2 pull request.
+
+## 2026-12-18 — Chapter 2: query plans under Row-Level Security; latency baseline
+- **Found:** with `EXPLAIN ANALYZE`, a keyword search as bob took 115 ms under RLS against 0.4 ms without it: the policies called the recursive `ntk_current_principals()` once per row. Also, the full-text GIN index is never used under RLS (`@@` isn't leakproof).
+- **Done:** migration 0006 makes every policy compute the principals once per query (worst case now ~3 ms); `ntk eval latency` times keyword search with and without RLS and whole searches for several users, and lists the scans each plan uses. Baseline on Acme: keyword 0.36 ms without RLS, 2.5 ms with it; whole search 4.6 ms (medians).
+- **Decision D-024:** keep access lists only in `document_access`; copying them onto chunks gained nothing measurable.
+- **Tests:** a catalog test fails if any policy calls the function bare (checked by reverting the migration); latency measurement and CLI tests.
+- **Next:** the HNSW plan under RLS once embeddings land (with `hnsw.iterative_scan`), then this task's box can be ticked.
+
+## 2026-12-18 — Chapter 2: `ntk search`
+- **Done:** `ntk search --as USER [--limit N] QUERY` resolves the user as the admin, then switches the session to `ntk_app` so RLS applies, and prints each hit with its heading path, slug and line range. Vector results will join automatically once embeddings land. The `ntk` command fixture moved to `tests/conftest.py`.
+- **Tests:** the PLAN example (bob doesn't get the hiring plan, grace does, first); for every persona, sensitive queries return only allowed items; a leaver gets "No results."; unknown users are errors.
+- **Next:** evaluation results, then vector search.
+
+## 2026-12-18 — Chapter 2: embedding evaluation set up; keyword search
+- **Embeddings (in progress):** the user chose fastembed (D-022). Added after vetting; the install stalled on a uv lock shared with a `uv run` in the user's terminal, so I stopped my own install and let theirs finish. `ntk eval retrieval` scores five candidate models (bge-small, MiniLM-L6, arctic-embed-s, jina-v2-small, bge-base) against a fake baseline on 30 Acme questions; the run is downloading models over a slow connection.
+- **Keyword search:** migration 0005 adds a weighted full-text index on chunks; `ntk.search.engine.search` runs as the app role only, with the user's identity, and fuses rankings (D-023).
+- **Tests:** fake embedder, evaluation scoring, fusion; search refuses the admin; for every persona, honeypot titles, slugs and canaries return only allowed items; each canary is found by exactly the people cleared for it; odd queries (injection-looking, operators, unterminated quotes) are safe; Hypothesis: 200 random person/query cases stay within the matrix. 273 tests green.
+- **Next:** read the evaluation results, choose the model, add the vector column and index, and fuse vector with keyword search.
+
+## 2026-12-18 — Chapter 2: chunking with source positions
+- **Started:** PR #2 squash-merged by the user (`8386e7e`); branch `chapter-2-secure-search` from `main`.
+- **Done:** `ntk.ingest.chunking.chunk_text` and the `chunk` table (migration 0004) under the document's RLS rule; `ntk seed` writes 1,269 chunks for the 443 items.
+- **Tests:** Hypothesis properties (exact slices, ordered, no overlap, everything non-blank covered, at most 1,200 characters, trimmed, correct lines, deterministic), checked with 5,000 examples once; headings, code, long paragraphs. Database: every chunk equals its slice of the document; per persona, chunks visible exactly for the matrix's items, even with no join; none without identity; canaries in chunks only for cleared people. New catalog test: every non-identity table forces RLS and the app role only has SELECT. 239 tests green.
+- **Decision D-021:** chunk design.
+- **Next:** local embeddings, chosen with a small retrieval test.
+
 ## 2026-12-18 — Chapter 1 complete; pull request opened
 - **Decided with the user:** the Ollama item-text task moves to Chapter 3, where Ollama gets installed anyway; templated text is enough for Chapter 2.
 - **Next:** the user reviews and merges the Chapter 1 pull request; then Chapter 2 (secure hybrid search) on a new branch.

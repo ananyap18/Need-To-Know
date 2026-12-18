@@ -1,32 +1,10 @@
 """`ntk acl explain`, run as a command against the seeded Acme database, held to the matrix."""
 
-from collections.abc import Callable, Iterator
-
 import pytest
 
 from ntk.acl.matrix import PERSONAS, Matrix
 from ntk.acl.report import NOTICE
-from ntk.cli import main
-from ntk.config import get_settings
-
-Run = Callable[..., tuple[int, str, str]]
-
-
-@pytest.fixture
-def ntk(
-    acme_db: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> Iterator[Run]:
-    """Run `ntk ...` against the Acme test database; returns (exit code, stdout, stderr)."""
-    monkeypatch.setenv("POSTGRES_DB", acme_db)
-    get_settings.cache_clear()
-
-    def run(*args: str) -> tuple[int, str, str]:
-        code = main(list(args))
-        out, err = capsys.readouterr()
-        return code, out, err
-
-    yield run
-    get_settings.cache_clear()
+from tests.conftest import Run
 
 
 @pytest.mark.parametrize("persona", sorted(PERSONAS))

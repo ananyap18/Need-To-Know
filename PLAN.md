@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapter 1 complete, in review (Chapter 0 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapter 2 complete, pull request open (Chapters 0-1 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -71,13 +71,13 @@
 ## Chapter 2 — Secure hybrid search
 > **30-second summary:** Split documents into chunks, embed them with a free local model, and store text, vectors and allowed principals together in Postgres. One SQL query does keyword and vector search while Row-Level Security filters it by permission inside the database, so an unauthorised chunk can never come back. A local reranker sharpens the top results.
 
-- [ ] Chunking with source positions (needed for citations)
-- [ ] Local embeddings; choose the model with a small retrieval test
-- [ ] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, running under Row-Level Security
-- [ ] Query plans checked with `EXPLAIN ANALYZE` with Row-Level Security on: indexes still used; latency measured with and without it
-- [ ] Reranking with a free local cross-encoder; keep it only if the retrieval test improves
-- [ ] CLI: `ntk search --as bob "hiring plan"`
-- [ ] Tests: matrix reused at the search layer; Hypothesis property "results ⊆ allowed" for random users and queries; latency baseline
+- [x] Chunking with source positions (needed for citations)
+- [x] Local embeddings; choose the model with a small retrieval test
+- [x] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, running under Row-Level Security
+- [x] Query plans checked with `EXPLAIN ANALYZE` with Row-Level Security on: indexes still used; latency measured with and without it
+- [x] Reranking with a free local cross-encoder; keep it only if the retrieval test improves
+- [x] CLI: `ntk search --as bob "hiring plan"`
+- [x] Tests: matrix reused at the search layer; Hypothesis property "results ⊆ allowed" for random users and queries; latency baseline
 
 **Done when:** across the full matrix plus 1,000 random property cases, search never returns an unauthorised chunk.
 

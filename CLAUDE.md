@@ -24,10 +24,13 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 
 ## Commands (available once the Chapter 0 tooling task lands)
 - Tests: `cd backend && uv run pytest`
+- Search as a user (RLS applies): `cd backend && uv run ntk search --as bob "hiring plan"`
+- Compare embedding models: `cd backend && uv run ntk eval retrieval` (downloads models once into `.cache/fastembed`; report in `evals/runs/`)
+- Time search with and without RLS: `cd backend && uv run ntk eval latency` (report in `evals/runs/`)
 - Explain a permission decision (admin only): `cd backend && uv run ntk acl explain --as bob --doc hr-hiring-plan` (omit `--doc` to list the user's groups)
 - Run the mock HR service locally: `cd backend && uv run uvicorn mockhr.app:app --port 8100` (needs Keycloak for real tokens)
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
-- Load the Acme seed: `cd backend && uv run ntk seed` (`--replace` reloads it, deleting what's there)
+- Load the Acme seed: `cd backend && uv run ntk seed` (`--replace` reloads it, deleting what's there; downloads the embedding model once into `.cache/fastembed`)
 - Regenerate Acme's items and Keycloak realm after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/` and `infra/keycloak/realms/`
 - Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
 - Lint and format: `uv run ruff check . && uv run ruff format .`

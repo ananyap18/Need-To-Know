@@ -4,7 +4,7 @@ Database tests need Postgres running: locally `docker compose up -d db` (setting
 repo's .env); in CI a service container. They use a throwaway database, never the real one.
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import psycopg
@@ -16,7 +16,10 @@ from psycopg import sql
 
 from ntk.acl.matrix import Matrix, load_matrix
 from ntk.api.app import create_app
+from ntk.cli import main
 from ntk.config import get_settings
+from ntk.ingest.embedding import make_embedder
+from ntk.ingest.store import chunk_documents
 from ntk.seed.items import load_manifest, write_items
 from ntk.seed.load import write_org
 from ntk.seed.org import load_org
@@ -94,6 +97,7 @@ def acme_db() -> Iterator[str]:
     migrate(ACME_DB)
     with psycopg.connect(get_settings().admin_conninfo(ACME_DB)) as conn:
         write_items(conn, load_manifest(), write_org(conn, load_org()))
+        chunk_documents(conn, make_embedder("fake"))
     yield ACME_DB
     drop_database(ACME_DB)
 
@@ -107,3 +111,25 @@ def acme(acme_db: str) -> Iterator[Conn]:
         conn.transaction(force_rollback=True),
     ):
         yield conn
+
+
+Run = Callable[..., tuple[int, str, str]]
+
+
+@pytest.fixture
+def ntk(
+    acme_db: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> Iterator[Run]:
+    """Run `ntk ...` against the Acme test database; returns (exit code, stdout, stderr)."""
+    monkeypatch.setenv("POSTGRES_DB", acme_db)
+    monkeypatch.setenv("NTK_EMBEDDING_MODEL", "fake")  # tests never load a real model
+    monkeypatch.setenv("NTK_RERANKER", "fake")
+    get_settings.cache_clear()
+
+    def run(*args: str) -> tuple[int, str, str]:
+        code = main(list(args))
+        out, err = capsys.readouterr()
+        return code, out, err
+
+    yield run
+    get_settings.cache_clear()
