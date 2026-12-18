@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Local services: Postgres + pgvector and Keycloak
+- **Done:** `compose.yaml` runs Postgres 16 with pgvector 1.0.0 and Keycloak 26.8.3 (dev mode), both published on 127.0.0.1 only. Keycloak imports the Acme realm from `infra/keycloak/realms/` with the `needtoknow` client (5-minute tokens, `groups` claim); its secret is a placeholder filled from `.env`. `infra/scripts/make-env.sh` creates `.env` with generated passwords; `infra/scripts/check-services.sh` checks health, ports, pgvector, the realm, the issuer, the admin login and the client secret without printing secrets. All checks pass.
+- **Fixed on the way:** the token issuer followed whichever hostname was used (`127.0.0.1` vs `localhost`); `KC_HOSTNAME` now pins it.
+- **Blocked once:** Claude's attempt to run `make-env.sh` was refused by the automated permission check (it writes credentials); the user ran it.
+- **Next:** FastAPI app with `/health` and its first test.
+
 ## 2026-12-18 — Plan updated: pay is looked up live in a mock HR system
 - **Question from the user:** if pay lives in Workday, does an employee get their own CTC but not their manager's?
 - **Decision (D-011):** personal records in a system with its own permissions are looked up live with the user's own sign-in, never indexed. The source system enforces its rules, so NeedToKnow has nothing to mirror, no admin credential and no stored salaries. Indexing stays for searchable content.

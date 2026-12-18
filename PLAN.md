@@ -43,7 +43,7 @@
 - [x] Python 3.12 backend project with uv; Ruff (lint + format), mypy, pytest + Hypothesis
 - [x] pre-commit hooks: Ruff, gitleaks, commit-message format, large-file and merge-conflict checks
 - [x] Agentic harness: `.claude/settings.json` (safe permissions + hooks), `/next` and `/chapter-summary` commands, a `reviewer` subagent
-- [ ] Docker Compose: Postgres 16 + pgvector, and Keycloak with the Acme realm as code (credentials from `.env`; no passwords in git)
+- [x] Docker Compose: Postgres 16 + pgvector, and Keycloak with the Acme realm as code (credentials from `.env`; no passwords in git)
 - [ ] FastAPI app with `/health` and its first test
 - [ ] Private GitHub repo + CI: lint, type-check, tests, gitleaks over full history
 - [ ] Zero-cost hello-world deploy of the API (Render or Hugging Face Spaces; verify the free tier first)

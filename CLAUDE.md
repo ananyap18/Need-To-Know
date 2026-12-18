@@ -28,7 +28,8 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
 - Install the git hooks once per clone: `uv run --project backend pre-commit install --install-hooks`
 - Claude Code hook tests: `uv run --project backend pytest .claude/hooks`
-- Local services: `docker compose up -d db keycloak`
+- Local services: `docker compose up -d db keycloak`, then `infra/scripts/check-services.sh`
+- First time only: `infra/scripts/make-env.sh` creates `.env` with generated local passwords (never printed)
 
 ## Layout (target)
 - `backend/`: Python package `ntk` (api, acl, ingest, search, llm, agent, audit, mcp, cli)

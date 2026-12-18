@@ -40,6 +40,12 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Claude Code hook scripts in `.claude/hooks/` run on the system `python3` (3.9), not uv's 3.12: standard library only, `from __future__ import annotations`, and their own `ruff.toml` with `target-version = "py39"`. Without that config Ruff falls back to a personal config on this Mac and upgrades the syntax past 3.9.
 - The Bash guard hook fails closed (`onFailure: block`): if it crashes, every shell command is blocked. Fix it with the Edit tool, which doesn't go through the guard. `.claude/hooks/test_guard_bash.py` runs in pre-commit to catch this before a commit.
 - The Read deny rules in `.claude/settings.json` stop the Read tool, not `cat .env` in a shell. The rule itself (never print secrets) still matters.
+- Never run `docker compose config` without `--quiet` (or `--no-interpolate`): it prints the resolved `.env` values, passwords included. `docker inspect` shows container environments too; only read `.State.Health` with it.
+- Postgres keeps the password it was first started with. After changing `POSTGRES_PASSWORD` in `.env`, run `docker compose down -v` (deletes local data) before starting again.
+- Keycloak runs in dev mode without a volume: `docker compose up -d --force-recreate keycloak` re-imports the realm files. A plain restart keeps the old realm, because import skips realms that exist.
+- Keycloak builds the token issuer from the request's hostname unless `KC_HOSTNAME` is set; it's pinned to `http://localhost:8080` so the API sees one issuer.
+- pgvector 1.0 turns on iterative HNSW index scans by default. Without them, a vector search filtered by Row-Level Security can return fewer rows than its LIMIT. Set `hnsw.iterative_scan` explicitly in search queries (Chapter 2) so older pgvector versions, e.g. on Neon, behave the same.
+- pre-commit refuses to run while `.pre-commit-config.yaml` has unstaged changes: stage it with the commit that needs it.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.
