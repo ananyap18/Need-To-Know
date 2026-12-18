@@ -69,6 +69,7 @@ def _acl_explain(args: argparse.Namespace) -> int:
     return 0
 
 
+DEFAULT_LATENCY_USERS = ("alice", "bob", "grace", "chen")
 CANDIDATE_MODELS = (
     "BAAI/bge-small-en-v1.5",
     "sentence-transformers/all-MiniLM-L6-v2",
@@ -127,6 +128,25 @@ def _search(args: argparse.Namespace) -> int:
     return 0
 
 
+def _eval_latency(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import UnknownUser, principals_of
+    from ntk.evals.latency import default_queries, format_table, measure, save_report
+
+    users = args.user or list(DEFAULT_LATENCY_USERS)
+    queries = default_queries()
+    with psycopg.connect(get_settings().admin_conninfo(), autocommit=True) as conn:
+        try:
+            ids = {u: principals_of(conn, u)[u].id for u in users}
+        except UnknownUser as e:
+            print(f"No user named {e.args[0]!r}.", file=sys.stderr)
+            return 2
+        print(f"Timing {len(queries)} queries for {', '.join(users)}...", flush=True)
+        timings = measure(conn, ids, queries, repeats=args.repeats)
+    print(format_table(timings))
+    print(f"Report: {save_report(timings, users, len(queries))}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ntk", description=__doc__)
     parser.add_argument("--version", action="version", version=f"ntk {__version__}")
@@ -151,6 +171,10 @@ def build_parser() -> argparse.ArgumentParser:
     ret = ev_commands.add_parser("retrieval", help="compare embedding models on Acme questions")
     ret.add_argument("--model", action="append", help="a fastembed model (repeatable)")
     ret.set_defaults(run=_eval_retrieval)
+    lat = ev_commands.add_parser("latency", help="time search with and without Row-Level Security")
+    lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
+    lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")
+    lat.set_defaults(run=_eval_latency)
 
     acl = commands.add_parser("acl", help="inspect permissions (admin only)")
     acl_commands = acl.add_subparsers(dest="acl_command", required=True)
