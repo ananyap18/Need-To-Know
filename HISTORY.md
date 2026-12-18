@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: Keycloak realm from the org file
+- **Done:** `ntk generate` (renamed from `generate-items`) now also writes the Keycloak realm: hand-written settings moved to `infra/keycloak/realm-base.json`; `ntk.seed.realm` adds Acme's 22 groups as a tree and 41 users (direct groups as paths, `tess` disabled, no passwords). The org file now refuses a group nested under two parents. `check-services.sh` checks Keycloak has every person; after a recreate it has all 41, and `chen`'s groups match the org file.
+- **Tests:** committed realm equals the generator's output; users and disabled accounts match the org; group paths imply exactly the org's memberships for every person; every group appears once; no credentials, secret still a placeholder. 77 tests green.
+- **Decision D-017:** realm generated from the org file plus a base file; no passwords in git.
+- **Next:** mock HR system (pay records, its own rules, checks the caller's Keycloak token).
+
 ## 2026-12-18 — Chapter 1: seed items
 - **Done:** `ntk generate-items` writes 431 items (245 docs, 130 tickets, 56 code files) to `data/acme/` from templates: handbook, all-hands notes, runbooks, designs, postmortems, PRDs, account plans, salary bands, hiring plan, calibration notes, HR cases, budgets, legal memos, board updates, 1:1 notes, Jira-style tickets and code from seven repos. Each category decides its access list (e.g. salary bands: People ops + leadership; contractors only see some platform runbooks, tickets and the infra repo). `ntk seed` now loads items too and refuses items that don't match the org.
 - **Tests:** committed fixtures equal the generator's output; manifest agrees with org and files; persona spot checks; 1:1 notes private to the pair; and a database test that every one of the 41 people sees, through RLS with an unfiltered query, exactly the items their access allows. 71 tests green.
