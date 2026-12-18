@@ -19,9 +19,11 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 | D-006 | Keycloak (free, open source) is the identity provider: Acme users and nested groups, OIDC sign-in, GitHub login brokered through it. The Acme demo uses an audited "view as" persona switch. Fallback for the free online demo: GitHub sign-in | Enterprise single sign-on story for FDE and backend roles; the user first picked GitHub-only, then chose Keycloak after reviewing a spec that used it | 2026-12-18 |
 | D-007 | GitHub repo private until the demo works; full-history secret scan before going public. Free push protection only covers public repos, so gitleaks runs locally and in CI | User choice | 2026-12-18 |
 | D-008 | Embeddings and reranker: small open-source models run locally; exact models chosen by retrieval tests in Chapter 2 | Free, private; choice backed by evidence | 2026-12-18 |
+| D-010 | One branch per chapter (`chapter-N-<topic>`), merged into `main` through a pull request when the chapter's Done-when check passes | User choice: keeps each chapter's work together and `main` stable. Chapter 0's first tasks landed on `main` before this rule | 2026-12-18 |
 | D-009 | Plan includes agentic search (Ch 5), tracing (Ch 3) and judge calibration (Ch 6); no multi-agent swarms, fine-tuning or voice | They serve the product; the others would be buzzword-chasing | 2026-12-18 |
 
 ## Conventions
+- Branches: one per chapter, `chapter-N-<topic>`, off `main`; never commit to `main` directly.
 - Commits: Conventional Commits, `type(scope): imperative summary`, one logical change each, all checks passing. Claude's commits carry the `Co-Authored-By` trailer.
 - Tests: the permission matrix is the single source of truth for "who may see what"; every layer reuses it through an adapter. Shared fixtures and builders, no copy-pasted setup. The fake model is used in unit and integration tests.
 - Each chapter in `PLAN.md` starts with a 30-second summary.

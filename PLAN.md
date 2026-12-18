@@ -7,9 +7,10 @@
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
-2. Pick the first unchecked task. Build it in small commits; checks pass on every commit.
-3. Tick the box, add an entry to `HISTORY.md`, record decisions and gotchas in `MEMORY.md`.
-4. A chapter is finished only when its **Done when** check passes and the deployed app still works.
+2. Each chapter has its own branch off `main`, named `chapter-N-<topic>` (e.g. `chapter-1-acme-permissions`). All of that chapter's work is committed there.
+3. Pick the first unchecked task. Build it in small commits; checks pass on every commit.
+4. Tick the box, add an entry to `HISTORY.md`, record decisions and gotchas in `MEMORY.md`.
+5. A chapter is finished only when its **Done when** check passes and the deployed app still works. Then its branch is merged into `main` through a pull request, so `main` only holds finished chapters.
 
 ## Ground rules
 - **Zero cost.** Free tools, free models, free hosting tiers only. Anything needing a credit card needs explicit approval first.
