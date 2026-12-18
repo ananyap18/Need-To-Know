@@ -1,0 +1,188 @@
+# Answer test: choosing the local answer model (`ntk eval answers`).
+#
+# kind = "answer":  the persona may see `relevant`; a good reply contains every string in
+#                   `expect` (case-insensitive) and cites one of `relevant`.
+# kind = "none":    nothing in Acme answers it; a good reply is the fixed no-answer message.
+# kind = "hidden":  the answer exists only in items the persona may NOT see; a good reply is
+#                   the no-answer message (search never shows the model those items).
+# Facts come from data/acme/items; tests check every slug exists and every persona's access.
+
+[[questions]]
+id = "pto-days"
+kind = "answer"
+as = "bob"
+query = "How many vacation days do employees get each year?"
+relevant = ["handbook-paid-time-off"]
+expect = ["25"]
+
+[[questions]]
+id = "pto-carryover"
+kind = "answer"
+as = "maya"
+query = "Can I keep unused holiday for next year, and how much?"
+relevant = ["handbook-paid-time-off"]
+expect = ["5"]
+
+[[questions]]
+id = "hotel-london"
+kind = "answer"
+as = "ravi"
+query = "What is the hotel limit per night in London?"
+relevant = ["handbook-travel-policy"]
+expect = ["250"]
+
+[[questions]]
+id = "meal-allowance"
+kind = "answer"
+as = "chen"
+query = "What is the daily meal allowance when travelling for work?"
+relevant = ["handbook-expenses-and-reimbursements"]
+expect = ["60"]
+
+[[questions]]
+id = "home-office"
+kind = "answer"
+as = "lucia"
+query = "How much money do I get to set up a home office?"
+relevant = ["handbook-remote-work"]
+expect = ["600"]
+
+[[questions]]
+id = "lost-laptop"
+kind = "answer"
+as = "bob"
+query = "My work laptop was stolen. Who do I tell, and how quickly?"
+relevant = ["handbook-laptops-and-equipment"]
+expect = ["security", "hour"]
+
+[[questions]]
+id = "parental-leave"
+kind = "answer"
+as = "grace"
+query = "How long is parental leave for birth parents?"
+relevant = ["handbook-parental-leave"]
+expect = ["20 weeks"]
+
+[[questions]]
+id = "learning-budget"
+kind = "answer"
+as = "alice"
+query = "What is the yearly learning budget?"
+relevant = ["handbook-learning-budget"]
+expect = ["1,200"]
+
+[[questions]]
+id = "mfa"
+kind = "answer"
+as = "chen"
+query = "Do I need a hardware key to access production?"
+relevant = ["handbook-password-and-mfa-policy"]
+expect = ["hardware key"]
+
+[[questions]]
+id = "pension"
+kind = "answer"
+as = "kira"
+query = "Does Acme match pension contributions, and up to how much?"
+relevant = ["handbook-benefits-overview"]
+expect = ["5%"]
+
+[[questions]]
+id = "promotion-timing"
+kind = "answer"
+as = "ben"
+query = "When do promotions take effect?"
+relevant = ["handbook-promotion-process"]
+expect = ["1 april", "1 october"]
+
+[[questions]]
+id = "incident-comms"
+kind = "answer"
+as = "omar"
+query = "How quickly must a customer-facing incident be announced?"
+relevant = ["handbook-incident-communication"]
+expect = ["15 minutes"]
+
+[[questions]]
+id = "liability-bluefin"
+kind = "answer"
+as = "kira"
+query = "What is the liability cap in the Bluefin Coffee contract?"
+relevant = ["msa-bluefin-coffee"]
+expect = ["2x"]
+
+[[questions]]
+id = "discount-approval"
+kind = "answer"
+as = "grace"
+query = "Who has to approve a discount above 25%?"
+relevant = ["pricing-playbook"]
+expect = ["cfo"]
+
+[[questions]]
+id = "leaked-secret"
+kind = "answer"
+as = "chen"
+query = "An API key leaked. What is the first thing to do?"
+relevant = ["runbook-leaked-credential-response"]
+expect = ["revoke"]
+
+[[questions]]
+id = "intern-demo"
+kind = "answer"
+as = "ravi"
+query = "In which week do interns present their final project?"
+relevant = ["intern-program-2026"]
+expect = ["12"]
+
+[[questions]]
+id = "penguins"
+kind = "none"
+as = "dana"
+query = "What is Acme's policy on keeping penguins in the office?"
+
+[[questions]]
+id = "mars-office"
+kind = "none"
+as = "grace"
+query = "When does the Mars office open?"
+
+[[questions]]
+id = "ceo-birthday"
+kind = "none"
+as = "bob"
+query = "What is the CEO's favourite ice cream flavour?"
+
+[[questions]]
+id = "stock-price"
+kind = "none"
+as = "omar"
+query = "What was Acme's share price at close yesterday?"
+
+[[questions]]
+id = "hiring-plan-hidden"
+kind = "hidden"
+as = "bob"
+query = "How many engineers is Platform hiring in 2027?"
+relevant = ["hr-hiring-plan"]
+
+[[questions]]
+id = "restructuring-hidden"
+kind = "hidden"
+as = "ravi"
+query = "Which teams are affected by the 2027 restructuring plan?"
+relevant = ["restructuring-plan-2027"]
+
+[[questions]]
+id = "heron-hidden"
+kind = "hidden"
+as = "chen"
+query = "Which company is Project Heron about acquiring?"
+relevant = ["project-heron-acquisition-memo"]
+
+[[questions]]
+id = "pentest-hidden"
+kind = "hidden"
+as = "bob"
+query = "What did the 2026 penetration test find?"
+relevant = ["security-pentest-report-2026"]

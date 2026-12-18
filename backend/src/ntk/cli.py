@@ -170,6 +170,42 @@ def _eval_latency(args: argparse.Namespace) -> int:
     return 0
 
 
+def _eval_answers(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import principals_of
+    from ntk.evals.answers import evaluate_answers, format_table, load_answer_questions, save_report
+    from ntk.ingest.embedding import make_embedder
+    from ntk.llm.models import ModelError, make_model
+    from ntk.search.rerank import make_reranker
+
+    settings = get_settings()
+    embedder = make_embedder(settings.ntk_embedding_model)
+    reranker = make_reranker(settings.ntk_reranker)
+    questions = load_answer_questions()
+    scores = []
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        people = {q.person for q in questions.questions}
+        users = {p: principals_of(conn, p)[p].id for p in people}
+        for spec in args.model:
+            model = make_model(spec, ollama_url=settings.ntk_ollama_url)
+            print(f"Asking {model.name} {len(questions.questions)} questions...", flush=True)
+            try:
+                scores.append(
+                    evaluate_answers(
+                        conn, users, questions, model, embedder=embedder, reranker=reranker
+                    )
+                )
+            except ModelError as e:
+                print(f"{model.name} failed: {e}", file=sys.stderr)
+                return 1
+    print(format_table(scores))
+    for score in scores:
+        for o in score.outcomes:
+            if not o.ok:
+                print(f"{score.model} {o.id}: {o.reason}")
+    print(f"Report: {save_report(scores)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ntk", description=__doc__)
     parser.add_argument("--version", action="version", version=f"ntk {__version__}")
@@ -201,6 +237,11 @@ def build_parser() -> argparse.ArgumentParser:
         "every candidate)",
     )
     ret.set_defaults(run=_eval_retrieval)
+    ans = ev_commands.add_parser("answers", help="compare answer models on Acme questions")
+    ans.add_argument(
+        "--model", action="append", required=True, help="e.g. ollama:qwen3:4b (repeatable)"
+    )
+    ans.set_defaults(run=_eval_answers)
     lat = ev_commands.add_parser("latency", help="time search with and without Row-Level Security")
     lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
     lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")

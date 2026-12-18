@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     ntk_embedding_model: str = DEFAULT_MODEL
     # The reranker (a fastembed cross-encoder), "none" to skip it, or "fake" for tests.
     ntk_reranker: str = DEFAULT_RERANKER
+    # Where Ollama listens: this machine only (never expose it; it has no authentication).
+    ntk_ollama_url: str = "http://localhost:11434"
 
     def admin_conninfo(self, dbname: str | None = None) -> str:
         """Connection string for `psycopg.connect`, as the superuser.

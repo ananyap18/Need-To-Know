@@ -57,7 +57,8 @@ class _Reply(BaseModel):
     citations: list[str]
 
 
-def _parse(raw: str) -> _Reply | None:
+def parse_reply(raw: str) -> _Reply | None:
+    """The model's JSON reply, or None if it isn't valid."""
     text = raw.strip()
     if text.startswith("```"):  # some models wrap JSON in a code fence despite instructions
         text = text.strip("`").removeprefix("json").strip()
@@ -77,7 +78,7 @@ def check_citations(
     hits: Sequence[Hit],
 ) -> tuple[str, tuple[Citation, ...]] | None:
     """The answer text and its valid citations, or None if the reply can't be used."""
-    reply = _parse(raw)
+    reply = parse_reply(raw)
     if reply is None or not reply.found or not reply.answer.strip():
         return None
     given = {source_id(i): h for i, h in enumerate(hits)}
