@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapter 3 in progress (Chapters 0-2 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapter 3 done, PR open (Chapters 0-2 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -85,7 +85,7 @@
 > **30-second summary:** Turn the allowed search results into an answer with sources, using a free local model. The model cites chunk IDs in a fixed JSON format; the server checks every citation is one the user may see, and refusals are worded so they never hint that a hidden document exists. Every step is traced so you can prove what the model saw.
 
 - [x] Model interface: Ollama locally, room for Claude later (the free hosted tier moved to Chapter 4)
-- [ ] Choose the local model with a small answer test (quality vs speed)
+- [x] Choose the local model with a small answer test (quality vs speed): granite4:3b
 - [x] Prompt that marks document text as untrusted; structured JSON output with citations
 - [x] Citation check + "no existence hints" response policy
 - [x] Audit log: who asked what, which chunks were used

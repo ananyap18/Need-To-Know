@@ -2,6 +2,10 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 3: local model chosen, chapter done
+- **Done:** ran `ntk eval answers` on granite4:3b (Apache-2.0): 94% answered with a relevant citation, 100% declined on unanswerable questions, hidden-document questions never leaked, valid JSON every time, median 4.1 s (D-035). Chosen as the local model; qwen3:4b and phi4-mini skipped.
+- **Next:** open the Chapter 3 PR; the user sets `LLM_MODEL=granite4:3b` in `.env`. Then Chapter 4.
+
 ## 2026-12-18 — Chapter 3: tracing; Ollama installed
 - **Done:** OpenTelemetry tracing (D-034), approved by the user: each answer is a trace of search, model and citation steps holding chunk ids, never text. Fixed two test type errors CI caught (local checks now run plain `uv run mypy`, as CI does).
 - **Ollama:** installed with Homebrew (the formula) after a long download; runs on `127.0.0.1:11434` only. Pulling granite4:3b, qwen3:4b and phi4-mini.
