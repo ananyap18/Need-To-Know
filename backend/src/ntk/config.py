@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
 from ntk.ingest.embedding import DEFAULT_MODEL
+from ntk.search.rerank import DEFAULT_RERANKER
 
 # backend/src/ntk/config.py -> repo root. Missing in containers, which is fine.
 ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
@@ -26,6 +27,8 @@ class Settings(BaseSettings):
     ntk_db_port: int = 5432
     # The embedding model (a fastembed name), or "fake" for tests. See ntk.ingest.embedding.
     ntk_embedding_model: str = DEFAULT_MODEL
+    # The reranker (a fastembed cross-encoder), "none" to skip it, or "fake" for tests.
+    ntk_reranker: str = DEFAULT_RERANKER
 
     def admin_conninfo(self, dbname: str | None = None) -> str:
         """Connection string for `psycopg.connect`, as the superuser.

@@ -13,6 +13,9 @@ from typing import Protocol
 
 from ntk.ingest.embedding import MODEL_CACHE
 
+# Chosen by the retrieval test (D-028): best ranking gain for its cost.
+DEFAULT_RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2"
+
 
 class Reranker(Protocol):
     name: str
@@ -45,3 +48,10 @@ class FastReranker:
 
     def score(self, query: str, texts: Sequence[str]) -> list[float]:
         return [float(s) for s in self._model.rerank(query, list(texts))]
+
+
+def make_reranker(spec: str = DEFAULT_RERANKER) -> Reranker | None:
+    """A fastembed cross-encoder by name, "fake" for tests, or "none" to rank without one."""
+    if spec == "none":
+        return None
+    return FakeReranker() if spec == "fake" else FastReranker(spec)

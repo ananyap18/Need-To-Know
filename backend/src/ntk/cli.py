@@ -122,8 +122,10 @@ def _search(args: argparse.Namespace) -> int:
     from ntk.acl.resolver import UnknownUser, principals_of
     from ntk.ingest.embedding import make_embedder
     from ntk.search.engine import search
+    from ntk.search.rerank import make_reranker
 
     embedder = make_embedder(get_settings().ntk_embedding_model)
+    reranker = make_reranker(get_settings().ntk_reranker)
     with psycopg.connect(get_settings().admin_conninfo(), autocommit=True) as conn:
         try:
             user_id = principals_of(conn, args.user)[args.user].id
@@ -132,7 +134,9 @@ def _search(args: argparse.Namespace) -> int:
             return 2
         # Local tool: act as the app role so Row-Level Security applies, exactly as for the app.
         conn.execute("SET ROLE ntk_app")
-        hits = search(conn, user_id, args.query, embedder=embedder, limit=args.limit)
+        hits = search(
+            conn, user_id, args.query, embedder=embedder, reranker=reranker, limit=args.limit
+        )
     if not hits:
         print("No results.")
     for n, hit in enumerate(hits, start=1):
@@ -147,8 +151,10 @@ def _eval_latency(args: argparse.Namespace) -> int:
     from ntk.acl.resolver import UnknownUser, principals_of
     from ntk.evals.latency import default_queries, format_table, measure, save_report
     from ntk.ingest.embedding import make_embedder
+    from ntk.search.rerank import make_reranker
 
     embedder = make_embedder(get_settings().ntk_embedding_model)
+    reranker = make_reranker(get_settings().ntk_reranker)
     users = args.user or list(DEFAULT_LATENCY_USERS)
     queries = default_queries()
     with psycopg.connect(get_settings().admin_conninfo(), autocommit=True) as conn:
@@ -158,7 +164,7 @@ def _eval_latency(args: argparse.Namespace) -> int:
             print(f"No user named {e.args[0]!r}.", file=sys.stderr)
             return 2
         print(f"Timing {len(queries)} queries for {', '.join(users)}...", flush=True)
-        timings = measure(conn, ids, queries, embedder, repeats=args.repeats)
+        timings = measure(conn, ids, queries, embedder, reranker, repeats=args.repeats)
     print(format_table(timings))
     print(f"Report: {save_report(timings, users, len(queries))}")
     return 0
