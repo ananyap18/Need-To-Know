@@ -24,7 +24,8 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Tests: `cd backend && uv run pytest`
 - Lint and format: `uv run ruff check . && uv run ruff format .`
 - Types: `uv run mypy src`
-- All pre-commit checks: `pre-commit run --all-files`
+- All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
+- Install the git hooks once per clone: `uv run --project backend pre-commit install --install-hooks`
 - Local services: `docker compose up -d db keycloak`
 
 ## Layout (target)

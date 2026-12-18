@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — pre-commit hooks
+- **Done:** `.pre-commit-config.yaml` runs gitleaks (v8.30.0), large-file (500 KB), merge-conflict, YAML and TOML checks, Ruff lint and format, and a commit-message check (Conventional Commits, first line at most 72 characters). pre-commit itself is a backend dev dependency, so its version is locked.
+- **Verified:** a staged fake GitHub token is blocked; bad and over-long commit subjects are rejected; merge subjects pass.
+- **Next:** agentic harness: `.claude/settings.json`, `/next` and `/chapter-summary` commands, a `reviewer` subagent.
+
 ## 2026-12-18 — Backend tooling
 - **Done:** `backend/` is a uv project (package `ntk`, Python 3.12) with Ruff (lint, including bandit security rules, plus format), strict mypy over `src` and `tests`, and pytest + Hypothesis. Two starter tests cover the version and the `ntk` command. All checks pass.
 - **Next:** pre-commit hooks: Ruff, gitleaks, commit-message format, large-file and merge-conflict checks.
