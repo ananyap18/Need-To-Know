@@ -28,6 +28,9 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - name: Install (exactly as locked)
         run: uv sync --locked
+      - name: Known vulnerabilities (pip-audit, from the Python Packaging Authority)
+        # Audits the installed, locked packages. `ntk` itself is skipped: it isn't on PyPI.
+        run: uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages --progress-spinner off
       - name: Lint
         run: uv run ruff check .
       - name: Format
