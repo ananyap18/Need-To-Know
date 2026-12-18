@@ -124,6 +124,11 @@ def _problems(org: Org) -> list[str]:
             f"group {g.name!r} nests unknown group {s!r}" for s in g.subgroups if s not in groups
         ]
     problems += _subgroup_cycles(groups)
+    # Keycloak groups form a tree: each group may sit inside at most one other group.
+    parents = Counter(s for g in org.groups for s in g.subgroups)
+    problems += [
+        f"group {s!r} is nested in more than one group" for s, n in parents.items() if n > 1
+    ]
 
     for p in org.people:
         problems += [f"{p.name!r} is in unknown group {g!r}" for g in p.groups if g not in groups]

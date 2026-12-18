@@ -33,13 +33,16 @@ def _seed(args: argparse.Namespace) -> int:
     return 0
 
 
-def _generate_items(args: argparse.Namespace) -> int:
+def _generate(args: argparse.Namespace) -> int:
     from ntk.seed.generate import generate, write
     from ntk.seed.org import load_org
+    from ntk.seed.realm import REALM_FILE, write_realm
 
-    specs = generate(load_org())
+    org = load_org()
+    specs = generate(org)
     write(specs)
-    print(f"Wrote {len(specs)} items to data/acme/.")
+    write_realm(org)
+    print(f"Wrote {len(specs)} items to data/acme/ and the realm to {REALM_FILE.name}.")
     return 0
 
 
@@ -52,8 +55,10 @@ def build_parser() -> argparse.ArgumentParser:
     seed.add_argument("--replace", action="store_true", help="delete existing data first")
     seed.set_defaults(run=_seed)
 
-    gen = commands.add_parser("generate-items", help="regenerate data/acme/items from templates")
-    gen.set_defaults(run=_generate_items)
+    gen = commands.add_parser(
+        "generate", help="regenerate Acme's items and Keycloak realm from data/acme/org.toml"
+    )
+    gen.set_defaults(run=_generate)
     return parser
 
 

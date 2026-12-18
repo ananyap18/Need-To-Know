@@ -21,7 +21,7 @@ def _visible_to(person: str) -> set[str]:
 
 def test_the_committed_items_are_what_the_generator_makes(tmp_path: Path) -> None:
     write(generate(ACME), tmp_path)
-    assert _files(ITEMS_DIR) == _files(tmp_path), "run `uv run ntk generate-items` and commit"
+    assert _files(ITEMS_DIR) == _files(tmp_path), "run `uv run ntk generate` and commit"
 
 
 def _files(root: Path) -> dict[Path, bytes]:

@@ -73,6 +73,12 @@ def _add_person(**fields: Any) -> Callable[[dict[str, Any]], None]:
         (_set(("people", 1, "groups"), []), "active but in no group"),
         (_set(("groups", 1, "subgroups"), ["everyone"]), "contains itself"),
         (_set(("groups", 0, "subgroups"), ["missing"]), "nests unknown group 'missing'"),
+        (
+            lambda d: d["groups"].append(
+                {"name": "other", "display_name": "O", "subgroups": ["team"]}
+            ),
+            "'team' is nested in more than one group",
+        ),
         (_set(("groups", 1, "name"), "boss"), "'boss' is used more than once"),
         (_add_person(name="gone", status="offboarded", groups=["team"]), "left but is still"),
         (_set(("people", 0, "status"), "offboarded"), "who has left"),
