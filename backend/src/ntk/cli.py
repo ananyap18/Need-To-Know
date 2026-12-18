@@ -10,6 +10,7 @@ from ntk.config import get_settings
 
 
 def _seed(args: argparse.Namespace) -> int:
+    from ntk.ingest.store import chunk_documents
     from ntk.seed.items import load_manifest, problems, write_items
     from ntk.seed.load import clear, is_empty, write_org
     from ntk.seed.org import load_org
@@ -27,8 +28,10 @@ def _seed(args: argparse.Namespace) -> int:
                 return 1
             clear(conn)
         write_items(conn, manifest, write_org(conn, org))
+        chunks = chunk_documents(conn)
     print(
-        f"Seeded {len(org.people)} people, {len(org.group)} groups and {len(manifest.items)} items."
+        f"Seeded {len(org.people)} people, {len(org.group)} groups, "
+        f"{len(manifest.items)} items and {chunks} chunks."
     )
     return 0
 

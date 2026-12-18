@@ -17,6 +17,7 @@ from psycopg import sql
 from ntk.acl.matrix import Matrix, load_matrix
 from ntk.api.app import create_app
 from ntk.config import get_settings
+from ntk.ingest.store import chunk_documents
 from ntk.seed.items import load_manifest, write_items
 from ntk.seed.load import write_org
 from ntk.seed.org import load_org
@@ -94,6 +95,7 @@ def acme_db() -> Iterator[str]:
     migrate(ACME_DB)
     with psycopg.connect(get_settings().admin_conninfo(ACME_DB)) as conn:
         write_items(conn, load_manifest(), write_org(conn, load_org()))
+        chunk_documents(conn)
     yield ACME_DB
     drop_database(ACME_DB)
 
