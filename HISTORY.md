@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 0 merged; Chapter 1 started
+- **Merged:** PR #1 (`chapter-0-foundations` → `main`, merge commit `676353d`) by the user; CI green on `main`. The user also switched the Render Blueprint to `main`; the live API now deploys from `main`.
+- **Started:** branch `chapter-1-acme-permissions`; `render.yaml` now names `main` too (it changes on `main` only when this chapter merges, so Render won't switch back in between).
+- **Next:** Chapter 1, first task: the schema.
+
 ## 2026-12-18 — API deployed on Render; Chapter 0 complete
 - **Done:** the user created a free Render account (signed in with GitHub, access limited to this repo) and applied `render.yaml` as a Blueprint. https://needtoknow-api.onrender.com/health returns `{"status":"ok","version":"0.1.0"}`.
 - **Chapter 0 Done-when:** CI green ✓; `/health` on a public URL ✓; a fake secret is blocked locally (pre-commit gitleaks) and in CI (planted-token self-test) ✓.
