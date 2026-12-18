@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: mock HR system
+- **Done:** new package `mockhr`: a separate FastAPI service with `GET /pay` and `GET /pay/{employee}`. It reads its own directory from `org.toml`, computes pay (base, bonus target, benefits, CTC in EUR) inside the salary bands, checks the caller's Keycloak access token, and applies HR's rules. Keycloak's `needtoknow` client now adds audience `mock-hr` to access tokens. `grace` moved into `people-ops`. Added PyJWT[crypto] after vetting (PyJWT by its long-time author, cryptography by PyCA; pip-audit clean).
+- **Tests:** 14 rule cases (self, HR, manager, skip-level, peer, manager's pay, recruiting, CEO, leaver, contractor, unknown), listings per persona, pay inside bands and stable, 24 refused-token cases (missing, garbage, expired, no expiry, wrong issuer, wrong audience, ID token, other key, HMAC, no username, bad signature), and a boundary test that `ntk` and `mockhr` never import each other. Checked live: Keycloak serves an RS256 key, the service answers and refuses a fake token. 120 tests green.
+- **Decision D-018:** the mock HR design.
+- **Next:** honeypot documents for the leak tests.
+
 ## 2026-12-18 — Chapter 1: Keycloak realm from the org file
 - **Done:** `ntk generate` (renamed from `generate-items`) now also writes the Keycloak realm: hand-written settings moved to `infra/keycloak/realm-base.json`; `ntk.seed.realm` adds Acme's 22 groups as a tree and 41 users (direct groups as paths, `tess` disabled, no passwords). The org file now refuses a group nested under two parents. `check-services.sh` checks Keycloak has every person; after a recreate it has all 41, and `chen`'s groups match the org file.
 - **Tests:** committed realm equals the generator's output; users and disabled accounts match the org; group paths imply exactly the org's memberships for every person; every group appears once; no credentials, secret still a placeholder. 77 tests green.
