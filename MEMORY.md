@@ -25,6 +25,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 | D-011 | Personal records in a system with its own permissions (pay in Workday) are looked up live by an agent tool with the user's own token, never indexed. The demo uses a small mock HR service (rules: own pay, HR sees all, managers see direct reports') because Workday has no free access | Nothing to mirror or keep in sync, always current, no admin credential, no salaries stored in NeedToKnow. Indexing stays for searchable content (documents, tickets, code). Proposed by Claude after the user asked about pay in Workday; user agreed | 2026-12-18 |
 | D-012 | Safe packages only: every dependency, image, action and tool is vetted (widely used, maintained, expected publisher and source repo, no look-alike names) and pinned (uv lockfile, image digest, action commit hash); `pip-audit` runs in CI | User asked for safe packages only. Supply-chain attacks target exactly look-alike names and moved tags | 2026-12-18 |
 | D-013 | Database access with psycopg 3 and hand-written, parameterized SQL (no ORM); schema changes as Alembic migrations written in plain SQL; settings with pydantic-settings | Row-Level Security policies, roles and grants are SQL anyway; an ORM would hide exactly the queries the leak tests must reason about. Alembic is the standard migration tool | 2026-12-18 |
+| D-014 | Row-Level Security via a `NOLOGIN` role `ntk_app` (read-only on `document` and `document_access`, no access to identity tables). Identity is `set_config('ntk.user_id', …, true)` per transaction (`ntk.acl.identity.as_user`); a `SECURITY DEFINER` function `ntk_current_principals()` expands the user into all their groups, nested groups included. The deployed app will log in as a separate login role that is a member of `ntk_app` | No password is needed until the app actually connects to the database; tests use `SET ROLE ntk_app`. `set_config` is the parameterized form of `SET LOCAL`. Only a `user` principal can start the expansion, so a group id as identity sees nothing | 2026-12-18 |
 
 ## Conventions
 - Branches: one per chapter, `chapter-N-<topic>`, off `main`; never commit to `main` directly.
@@ -67,6 +68,10 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.
 - RLS stops forgotten filters, not SQL injection (injected SQL could set its own identity). Keep every query parameterized.
 - Postgres evaluates RLS conditions before non-leakproof query conditions, which can change index use. Check `EXPLAIN ANALYZE` after search changes.
+- `SET LOCAL` / `set_config(..., true)` inside a savepoint survives `RELEASE SAVEPOINT` (only rollback undoes it). That's why `as_user` clears the identity at the end of its block, and why tests switch role with `SET ROLE` / `RESET ROLE` (`tests/roles.py`).
+- Read the database as the app does with `tests.roles.seen_by(db, user_id)` or `app_role(db)`; build data with the builders as the admin. Expected failures under `app_role` need their own savepoint (`with pytest.raises(...), db.transaction():`), or `RESET ROLE` hits an aborted transaction.
+- Roles are cluster-wide: migration 0002 creates `ntk_app` only if missing, and its downgrade leaves the role in place.
+- A malformed `ntk.user_id` raises an error instead of matching rows (fails closed).
 - Group changes in Keycloak only reach tokens at the next token refresh. Check memberships server-side and keep access tokens short-lived, or revocations go stale.
 
 ## References

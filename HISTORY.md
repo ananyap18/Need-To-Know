@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: Row-Level Security
+- **Done:** migration `0002` adds the role `ntk_app` (no login, no superuser, no `BYPASSRLS`, owns nothing), enables and forces RLS on `document` and `document_access`, and lets the role only `SELECT` those two tables. `ntk_current_principals()` turns the transaction's `ntk.user_id` into the user plus every group they're in, through nested groups; cycles terminate. `ntk.acl.identity.as_user(conn, user_id)` sets the identity per transaction with parameterized `set_config`.
+- **Tests:** 17 new forgotten-filter tests (`tests/db/test_rls.py`, helpers in `tests/roles.py`): no identity sees nothing; direct, group and nested-group access; unfiltered `count(*)`; other people's access entries hidden; a group id or unknown id as identity sees nothing; malformed identity fails; identity ends with its block; group cycles; the app role can't read identity tables or write anything; role attributes and `FORCE` checked from the catalog. 34 tests green.
+- **Decision D-014:** how the app role and identity work; a login role for the deployed app comes when the API first queries the database.
+- **Next:** seed data for Acme.
+
 ## 2026-12-18 — Chapter 1: schema
 - **Done:** migration `0001` creates `principal` (users and groups), `app_user`, `app_group`, `group_member` (nested groups), `document` and `document_access`. Constraints keep the data well-formed regardless of the writer: user and group rows must point at the right kind of principal, only groups have members, no group contains itself, names and slugs are lowercase-dash, access entries cascade with their document. Settings (`ntk.config`) keep the password secret.
 - **Tests:** shared fixtures (throwaway migrated database, per-test rollback) and builders (`make_user`, `make_group`, `add_member`, `make_doc`, `grant`); 13 schema tests including a migration upgrade/downgrade round trip. CI now has a Postgres service; 17 tests green there.
