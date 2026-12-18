@@ -41,6 +41,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
 - Install the git hooks once per clone: `uv run --project backend pre-commit install --install-hooks`
 - Claude Code hook tests: `uv run --project backend pytest .claude/hooks`
+- Let yourself sign in to the web app as an Acme user (asks for a password, never shows it): `infra/scripts/set-user-password.sh bob`
 - Local services: `docker compose up -d db keycloak`, then `infra/scripts/check-services.sh`
 - First time only: `infra/scripts/make-env.sh` creates `.env` with generated local passwords (never printed)
 

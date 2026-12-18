@@ -60,10 +60,11 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Each chapter in `PLAN.md` starts with a 30-second summary.
 
 ## Gotchas
+- Acme users have NO passwords (D-017). To sign in locally run `infra/scripts/set-user-password.sh <user>`; the password stays in your local Keycloak only. (An earlier note here said passwords were generated; that was wrong.)
 - Next.js loads its own env files before `next.config.ts`, and `@next/env` caches that, so reading the repo-root `.env` needs `loadEnvConfig(dir, dev, console, true)` (force reload). Without it the app says every setting is missing.
 - `next dev` writes `frontend/AGENTS.md` and rewrites `next-env.d.ts` for dev; the first is git-ignored, restore the second with `git checkout frontend/next-env.d.ts`.
 - npm downloads can be very slow here: `npm install --fetch-retries=6 --fetch-retry-maxtimeout=120000 --fetch-timeout=600000`.
-- Real sign-in can't be scripted: Acme user passwords are generated locally and never committed. Unit tests use fake Keycloak responses; the Playwright task needs a plan for test users.
+- Real sign-in can't be scripted: Acme users have no passwords in git and mine never see yours. Unit tests use fake Keycloak responses; the Playwright task needs a plan for test users.
 - This Mac's system Python is 3.9. Always use the uv-managed 3.12 (`uv run ...`).
 - Run backend tools from `backend/` (`uv run pytest`, `uv run mypy`); mypy's `files` setting already covers `src` and `tests`, so plain `uv run mypy` checks both.
 - Ruff's `S` (bandit) rules are on; `S101` (assert) is allowed only under `tests/`.
