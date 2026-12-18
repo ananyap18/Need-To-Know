@@ -2,6 +2,79 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1 complete; pull request opened
+- **Decided with the user:** the Ollama item-text task moves to Chapter 3, where Ollama gets installed anyway; templated text is enough for Chapter 2.
+- **Next:** the user reviews and merges the Chapter 1 pull request; then Chapter 2 (secure hybrid search) on a new branch.
+
+## 2026-12-18 — Chapter 1: `ntk acl explain`
+- **Done:** `ntk acl explain --as USER --doc SLUG` prints ALLOWED or DENIED, who the item is shared with, and the membership chains (or the reason it's denied); without `--doc` it lists the user's groups with chains. Unknown users and documents exit with code 2. Output ends with an admin-only notice, since it reveals access lists of hidden items. Formatting lives in `ntk.acl.report`.
+- **Tests:** run as a real command against the seeded Acme database: every persona × honeypot matches the matrix's verdict and reason; the PLAN example prints exactly as expected; group listings match the matrix's chains; unknown user, group-as-user and unknown document are errors. 217 tests green.
+- **Chapter 1 Done-when:** matrix passes for every persona ✓; a raw `SELECT *` as the app role returns only allowed rows ✓; `acl explain` shows each decision with its reason ✓; each persona gets from the mock HR system only the pay its rules allow ✓.
+- **Next:** the optional Ollama task (richer item text) needs the user's go-ahead; otherwise open the Chapter 1 pull request.
+
+## 2026-12-18 — Chapter 1: property and bypass tests
+- **Done:** Hypothesis builds random small orgs (nesting and loops allowed) and checks that RLS, the resolver and a plain reference agree for every user, that no identity sees nothing, and that adding a membership never removes access. A deliberately broken reference was caught, so the test can fail. Bypass tests as the app role: `SELECT *` per persona equals the matrix; turning row security off is refused; column statistics reveal nothing; no creating functions or temp tables; no role memberships; a leaky function in WHERE sees only allowed rows. Migration `0003` revokes TEMP from PUBLIC (defence in depth). 187 tests green.
+- **Next:** `ntk acl explain --as <user> --doc <slug>`.
+
+## 2026-12-18 — Chapter 1: permission matrix
+- **Done:** `ntk.acl.matrix`: 41 people × (443 items + 41 pay records) = 19,844 cells, each allowed or not with a reason, honeypot cells carrying their canary; `PERSONAS` names 13 people. Shared fixtures `matrix` and `acme` (a seeded second test database, loaded once per run).
+- **Tests:** the matrix is complete and states the policy (spot cells, CEO-only notes, leaver sees nothing); RLS returns exactly the matrix's items for all 41 people; canaries readable exactly as cleared; `explain` gives each persona the matrix's answer and reason word for word for every item; the HR service matches the matrix for all 1,681 pay lookups and every listing. Suite went from 29 s to 10 s after seeding once. 165 tests green.
+- **Decision D-020:** the matrix as the single table of truth.
+- **Next:** the remaining tests task (Hypothesis checks for group cycles and inheritance; any forgotten-filter gaps), then `ntk acl explain`.
+
+## 2026-12-18 — Chapter 1: permission resolver
+- **Done:** `ntk.acl.resolver`: `principals_of(conn, user)` returns the user and every group, nested included, each with its shortest membership chain (cycle-safe by id); `explain(conn, user, slug)` returns allowed or not, the access list, and a readable reason such as `chen → platform (on the access list)`.
+- **Tests:** for all 41 people the resolver matches the org file and the database's own `ntk_current_principals()`; every chain is a shortest path of real memberships; for every person and honeypot, `explain` agrees with what RLS actually returns; reasons, unshared documents, cycles, unknown users (including a group name) and unknown documents. 137 tests green.
+- **Next:** `permission_matrix`: persona × item (documents, tickets, code, pay records) → allowed + reason.
+
+## 2026-12-18 — Chapter 1: honeypot documents
+- **Done:** 12 honeypots added to the generated items (443 now): restructuring plan, acquisition memo, security incident, breach notification draft, HR investigation, settlement offer, the CEO's private notes, embargoed promotions, a contractor offboarding plan, compensation committee minutes, an unfixed pentest finding, and a runway downside case. Each is shared with 1-9 people and carries a unique canary recorded in the manifest. Existing items didn't change.
+- **Tests:** at least 10 honeypots, each audience at most 10 people; contractors, interns, leavers and junior staff see none; a canary copied into another item is reported; and in the database, for all 41 people, the canaries readable through RLS are exactly those they're cleared for. 128 tests green.
+- **Decision D-019:** honeypots with canaries in the manifest.
+- **Next:** permission resolver (user -> all principals, nested groups expanded) as a Python API, plus `acl explain` reasons.
+
+## 2026-12-18 — Chapter 1: mock HR system
+- **Done:** new package `mockhr`: a separate FastAPI service with `GET /pay` and `GET /pay/{employee}`. It reads its own directory from `org.toml`, computes pay (base, bonus target, benefits, CTC in EUR) inside the salary bands, checks the caller's Keycloak access token, and applies HR's rules. Keycloak's `needtoknow` client now adds audience `mock-hr` to access tokens. `grace` moved into `people-ops`. Added PyJWT[crypto] after vetting (PyJWT by its long-time author, cryptography by PyCA; pip-audit clean).
+- **Tests:** 14 rule cases (self, HR, manager, skip-level, peer, manager's pay, recruiting, CEO, leaver, contractor, unknown), listings per persona, pay inside bands and stable, 24 refused-token cases (missing, garbage, expired, no expiry, wrong issuer, wrong audience, ID token, other key, HMAC, no username, bad signature), and a boundary test that `ntk` and `mockhr` never import each other. Checked live: Keycloak serves an RS256 key, the service answers and refuses a fake token. 120 tests green.
+- **Decision D-018:** the mock HR design.
+- **Next:** honeypot documents for the leak tests.
+
+## 2026-12-18 — Chapter 1: Keycloak realm from the org file
+- **Done:** `ntk generate` (renamed from `generate-items`) now also writes the Keycloak realm: hand-written settings moved to `infra/keycloak/realm-base.json`; `ntk.seed.realm` adds Acme's 22 groups as a tree and 41 users (direct groups as paths, `tess` disabled, no passwords). The org file now refuses a group nested under two parents. `check-services.sh` checks Keycloak has every person; after a recreate it has all 41, and `chen`'s groups match the org file.
+- **Tests:** committed realm equals the generator's output; users and disabled accounts match the org; group paths imply exactly the org's memberships for every person; every group appears once; no credentials, secret still a placeholder. 77 tests green.
+- **Decision D-017:** realm generated from the org file plus a base file; no passwords in git.
+- **Next:** mock HR system (pay records, its own rules, checks the caller's Keycloak token).
+
+## 2026-12-18 — Chapter 1: seed items
+- **Done:** `ntk generate-items` writes 431 items (245 docs, 130 tickets, 56 code files) to `data/acme/` from templates: handbook, all-hands notes, runbooks, designs, postmortems, PRDs, account plans, salary bands, hiring plan, calibration notes, HR cases, budgets, legal memos, board updates, 1:1 notes, Jira-style tickets and code from seven repos. Each category decides its access list (e.g. salary bands: People ops + leadership; contractors only see some platform runbooks, tickets and the infra repo). `ntk seed` now loads items too and refuses items that don't match the org.
+- **Tests:** committed fixtures equal the generator's output; manifest agrees with org and files; persona spot checks; 1:1 notes private to the pair; and a database test that every one of the 41 people sees, through RLS with an unfiltered query, exactly the items their access allows. 71 tests green.
+- **Decision D-016:** manifest + one file per item, generated and committed.
+- **Next:** Keycloak realm generated from `org.toml`.
+
+## 2026-12-18 — Chapter 1: seed org
+- **Plan:** split the seed task into org, items, and richer text from Ollama (Ollama isn't installed; that part waits and gets asked about first).
+- **Done:** `data/acme/org.toml`: Acme Payments, 41 people, 21 groups plus the derived `people-managers`, with reporting lines. `ntk.seed.org` validates it and answers `groups_of`, `reports` and `direct_members`; `ntk.seed.load` writes it to the database. New `ntk` CLI (argparse) with `ntk seed [--replace]`. `pydantic` declared directly (it was already in the lockfile through FastAPI).
+- **Tests:** persona group facts, derived managers, 12 parametrized ways an org file is refused, and a database test that the RLS resolver gives every person exactly the groups the org file says. 57 tests green.
+- **Decision D-015:** one org file as the source for database, Keycloak and HR.
+- **Next:** seed items: about 400 documents, tickets and code files with access lists.
+
+## 2026-12-18 — Chapter 1: Row-Level Security
+- **Done:** migration `0002` adds the role `ntk_app` (no login, no superuser, no `BYPASSRLS`, owns nothing), enables and forces RLS on `document` and `document_access`, and lets the role only `SELECT` those two tables. `ntk_current_principals()` turns the transaction's `ntk.user_id` into the user plus every group they're in, through nested groups; cycles terminate. `ntk.acl.identity.as_user(conn, user_id)` sets the identity per transaction with parameterized `set_config`.
+- **Tests:** 17 new forgotten-filter tests (`tests/db/test_rls.py`, helpers in `tests/roles.py`): no identity sees nothing; direct, group and nested-group access; unfiltered `count(*)`; other people's access entries hidden; a group id or unknown id as identity sees nothing; malformed identity fails; identity ends with its block; group cycles; the app role can't read identity tables or write anything; role attributes and `FORCE` checked from the catalog. 34 tests green.
+- **Decision D-014:** how the app role and identity work; a login role for the deployed app comes when the API first queries the database.
+- **Next:** seed data for Acme.
+
+## 2026-12-18 — Chapter 1: schema
+- **Done:** migration `0001` creates `principal` (users and groups), `app_user`, `app_group`, `group_member` (nested groups), `document` and `document_access`. Constraints keep the data well-formed regardless of the writer: user and group rows must point at the right kind of principal, only groups have members, no group contains itself, names and slugs are lowercase-dash, access entries cascade with their document. Settings (`ntk.config`) keep the password secret.
+- **Tests:** shared fixtures (throwaway migrated database, per-test rollback) and builders (`make_user`, `make_group`, `add_member`, `make_doc`, `grant`); 13 schema tests including a migration upgrade/downgrade round trip. CI now has a Postgres service; 17 tests green there.
+- **Decision D-013:** psycopg + plain parameterized SQL, Alembic migrations in SQL, no ORM.
+- **Next:** Row-Level Security: an app role that can't bypass it, identity via `SET LOCAL`, no identity means no rows.
+
+## 2026-12-18 — Chapter 0 merged; Chapter 1 started
+- **Merged:** PR #1 (`chapter-0-foundations` → `main`, merge commit `676353d`) by the user; CI green on `main`. The user also switched the Render Blueprint to `main`; the live API now deploys from `main`.
+- **Started:** branch `chapter-1-acme-permissions`; `render.yaml` now names `main` too (it changes on `main` only when this chapter merges, so Render won't switch back in between).
+- **Next:** Chapter 1, first task: the schema.
+
 ## 2026-12-18 — API deployed on Render; Chapter 0 complete
 - **Done:** the user created a free Render account (signed in with GitHub, access limited to this repo) and applied `render.yaml` as a Blueprint. https://needtoknow-api.onrender.com/health returns `{"status":"ok","version":"0.1.0"}`.
 - **Chapter 0 Done-when:** CI green ✓; `/health` on a public URL ✓; a fake secret is blocked locally (pre-commit gitleaks) and in CI (planted-token self-test) ✓.

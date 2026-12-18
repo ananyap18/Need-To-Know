@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapter 0 done (pending merge) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapter 1 complete, in review (Chapter 0 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -53,16 +53,18 @@
 ## Chapter 1 — Acme & the permission model
 > **30-second summary:** Invent a believable company (Acme: about 40 people, nested teams, about 400 documents, tickets and code files, including sensitive ones like salary bands and a layoff plan) and decide once, in one table, who may see each item. That table becomes the single source of truth every later test reuses. Postgres Row-Level Security then enforces it inside the database: the app connects as a role that can't bypass it, and a request without an identity sees nothing. Pay lives apart, in a small mock HR system (a stand-in for Workday) that enforces its own rules.
 
-- [ ] Schema: users, groups (nested), memberships, documents, access entries
-- [ ] Row-Level Security: policies on every table holding document content; an app role that can't bypass them; the user's identity set with `SET LOCAL` inside each transaction; no identity means no rows
-- [ ] Seed data: people, teams, and mock documents, tickets and code (templated plus locally generated with Ollama), committed as fixtures
-- [ ] Keycloak realm generated from the same seed (users, nested groups), so identity and data never drift
-- [ ] Mock HR system (stand-in for Workday, which has no free access): a small separate service holding each person's pay (base pay, CTC). It checks the caller's own Keycloak token and applies its own rules: you see your own pay, HR sees everyone's, managers see their direct reports'. NeedToKnow has no direct access to its data, and pay is never indexed
-- [ ] Sensitive "honeypot" documents for the leak tests
-- [ ] Permission resolver: user → all principals, with nested groups expanded
-- [ ] `permission_matrix`: persona × item (document, ticket, code file or pay record) → allowed + reason
-- [ ] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance; "forgotten filter" tests run a raw `SELECT *` as the app role and must see only allowed rows; a request without an identity must see nothing
-- [ ] CLI: `ntk acl explain --as bob --doc hr-hiring-plan`
+- [x] Schema: users, groups (nested), memberships, documents, access entries
+- [x] Row-Level Security: policies on every table holding document content; an app role that can't bypass them; the user's identity set with `SET LOCAL` inside each transaction; no identity means no rows
+- [x] Seed org: about 40 people, nested teams and reporting lines in one file (`data/acme/org.toml`), validated, and loaded into the database
+- [x] Seed items: about 400 templated documents, tickets and code files with their access lists, generated deterministically and committed as fixtures
+- Richer item text with Ollama: moved to Chapter 3, once Ollama is installed (decided with the user)
+- [x] Keycloak realm generated from the same seed (users, nested groups), so identity and data never drift
+- [x] Mock HR system (stand-in for Workday, which has no free access): a small separate service holding each person's pay (base pay, CTC). It checks the caller's own Keycloak token and applies its own rules: you see your own pay, HR sees everyone's, managers see their direct reports'. NeedToKnow has no direct access to its data, and pay is never indexed
+- [x] Sensitive "honeypot" documents for the leak tests
+- [x] Permission resolver: user → all principals, with nested groups expanded
+- [x] `permission_matrix`: persona × item (document, ticket, code file or pay record) → allowed + reason
+- [x] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance; "forgotten filter" tests run a raw `SELECT *` as the app role and must see only allowed rows; a request without an identity must see nothing
+- [x] CLI: `ntk acl explain --as bob --doc hr-hiring-plan`
 
 **Done when:** the matrix passes for every persona, a raw `SELECT *` as the app role returns only allowed rows, `acl explain` shows each decision with its reason, and each persona gets from the mock HR system only the pay records its rules allow.
 
@@ -84,6 +86,7 @@
 
 - [ ] Model interface: Ollama locally, a free hosted tier for the demo, room for Claude later
 - [ ] Choose the local model with a small answer test (quality vs speed)
+- [ ] Richer Acme item text generated locally with the chosen model (from Chapter 1); relax the fixture drift test for rewritten text
 - [ ] Prompt that marks document text as untrusted; structured JSON output with citations
 - [ ] Citation check + "no existence hints" response policy
 - [ ] Audit log: who asked what, which chunks were used

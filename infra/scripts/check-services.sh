@@ -56,10 +56,11 @@ issuer=$(curl -sf "http://$keycloak/realms/acme/.well-known/openid-configuration
   fail "issuer is $issuer; tokens must always name http://localhost (KC_HOSTNAME)"
 pass "realm acme is served with a fixed issuer ($issuer)"
 
-# 5. The admin account from .env works, and the client secret in Keycloak is the one from
-#    .env: proof that the realm file's placeholder was filled in at import.
+# 5. The admin account from .env works, the client secret in Keycloak is the one from .env
+#    (proof the realm file's placeholder was filled in at import), and every Acme person is a user.
 # Bash built-ins only: the Keycloak image is minimal (no curl; grep and mktemp not assumed).
-docker compose exec -T keycloak bash -c '
+expected_users=$(grep -c '^\[\[people\]\]' data/acme/org.toml)
+docker compose exec -T -e NTK_EXPECTED_USERS="$expected_users" keycloak bash -c '
   set -euo pipefail
   kcadm=/opt/keycloak/bin/kcadm.sh
   config=/tmp/ntk-check-$$.config
@@ -75,6 +76,10 @@ docker compose exec -T keycloak bash -c '
   else
     echo "FAIL: the client secret in Keycloak does not match .env" >&2; exit 1
   fi
+  users=$($kcadm get users/count --config "$config" -r acme)
+  [[ $users == "$NTK_EXPECTED_USERS" ]] ||
+    { echo "FAIL: realm acme has $users users, org.toml has $NTK_EXPECTED_USERS (run: docker compose up -d --force-recreate keycloak)" >&2; exit 1; }
+  echo "ok    realm acme has all $users people from data/acme/org.toml"
 '
 
 echo "All local services are ready."

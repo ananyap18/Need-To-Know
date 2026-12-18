@@ -6,8 +6,8 @@ services:
     name: needtoknow-api
     runtime: docker
     plan: free
-    # Deploys the chapter branch until Chapter 0 is merged; then switch to main (D-010).
-    branch: chapter-0-foundations
+    # main holds finished chapters only (D-010); chapter branches never deploy.
+    branch: main
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /health

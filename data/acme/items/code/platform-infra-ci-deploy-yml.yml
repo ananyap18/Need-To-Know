@@ -1,0 +1,4 @@
+# platform-infra/ci/deploy.yml. Maintainer: Chen Wei.
+name: deploy
+steps:
+  - run: make deploy

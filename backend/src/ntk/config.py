@@ -1,0 +1,53 @@
+"""Settings from the environment, or from the repo's `.env` file when running locally."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from psycopg.conninfo import make_conninfo
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
+
+# backend/src/ntk/config.py -> repo root. Missing in containers, which is fine.
+ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+
+    # The Postgres superuser: setup and migrations only, never for serving requests
+    # (Row-Level Security does not apply to superusers).
+    postgres_user: str = "ntk_admin"
+    postgres_password: SecretStr = SecretStr("")
+    postgres_db: str = "needtoknow"
+    ntk_db_host: str = "localhost"
+    ntk_db_port: int = 5432
+
+    def admin_conninfo(self, dbname: str | None = None) -> str:
+        """Connection string for `psycopg.connect`, as the superuser.
+
+        It contains the password: pass it straight to `connect`, never log or print it.
+        """
+        return make_conninfo(
+            host=self.ntk_db_host,
+            port=self.ntk_db_port,
+            user=self.postgres_user,
+            dbname=dbname or self.postgres_db,
+            password=self.postgres_password.get_secret_value() or None,
+        )
+
+    def admin_url(self, dbname: str | None = None) -> URL:
+        """SQLAlchemy URL (for Alembic), as the superuser. Its str() hides the password."""
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password.get_secret_value() or None,
+            host=self.ntk_db_host,
+            port=self.ntk_db_port,
+            database=dbname or self.postgres_db,
+        )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

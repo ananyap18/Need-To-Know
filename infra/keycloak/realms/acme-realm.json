@@ -26,13 +26,28 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "redirectUris": ["http://localhost:3000/*"],
-      "webOrigins": ["http://localhost:3000"],
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:3000/*"
       },
       "protocolMappers": [
+        {
+          "name": "audience-mock-hr",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "mock-hr",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
         {
           "name": "groups",
           "protocol": "openid-connect",
@@ -47,6 +62,691 @@
           }
         }
       ]
+    }
+  ],
+  "groups": [
+    {
+      "name": "all-staff",
+      "attributes": {
+        "display_name": [
+          "All staff"
+        ]
+      },
+      "subGroups": [
+        {
+          "name": "leadership",
+          "attributes": {
+            "display_name": [
+              "Leadership team"
+            ]
+          },
+          "subGroups": []
+        },
+        {
+          "name": "engineering",
+          "attributes": {
+            "display_name": [
+              "Engineering"
+            ]
+          },
+          "subGroups": [
+            {
+              "name": "platform",
+              "attributes": {
+                "display_name": [
+                  "Platform"
+                ]
+              },
+              "subGroups": []
+            },
+            {
+              "name": "payments-eng",
+              "attributes": {
+                "display_name": [
+                  "Payments engineering"
+                ]
+              },
+              "subGroups": []
+            },
+            {
+              "name": "security",
+              "attributes": {
+                "display_name": [
+                  "Security"
+                ]
+              },
+              "subGroups": []
+            },
+            {
+              "name": "data",
+              "attributes": {
+                "display_name": [
+                  "Data"
+                ]
+              },
+              "subGroups": []
+            }
+          ]
+        },
+        {
+          "name": "product",
+          "attributes": {
+            "display_name": [
+              "Product"
+            ]
+          },
+          "subGroups": [
+            {
+              "name": "design",
+              "attributes": {
+                "display_name": [
+                  "Design"
+                ]
+              },
+              "subGroups": []
+            }
+          ]
+        },
+        {
+          "name": "sales",
+          "attributes": {
+            "display_name": [
+              "Sales"
+            ]
+          },
+          "subGroups": [
+            {
+              "name": "customer-success",
+              "attributes": {
+                "display_name": [
+                  "Customer success"
+                ]
+              },
+              "subGroups": []
+            }
+          ]
+        },
+        {
+          "name": "people",
+          "attributes": {
+            "display_name": [
+              "People (HR)"
+            ]
+          },
+          "subGroups": [
+            {
+              "name": "people-ops",
+              "attributes": {
+                "display_name": [
+                  "People operations"
+                ]
+              },
+              "subGroups": []
+            },
+            {
+              "name": "recruiting",
+              "attributes": {
+                "display_name": [
+                  "Recruiting"
+                ]
+              },
+              "subGroups": []
+            }
+          ]
+        },
+        {
+          "name": "finance",
+          "attributes": {
+            "display_name": [
+              "Finance"
+            ]
+          },
+          "subGroups": []
+        },
+        {
+          "name": "legal",
+          "attributes": {
+            "display_name": [
+              "Legal"
+            ]
+          },
+          "subGroups": []
+        },
+        {
+          "name": "workplace",
+          "attributes": {
+            "display_name": [
+              "Workplace"
+            ]
+          },
+          "subGroups": []
+        }
+      ]
+    },
+    {
+      "name": "contractors",
+      "attributes": {
+        "display_name": [
+          "Contractors"
+        ]
+      },
+      "subGroups": []
+    },
+    {
+      "name": "interns",
+      "attributes": {
+        "display_name": [
+          "Interns"
+        ]
+      },
+      "subGroups": []
+    },
+    {
+      "name": "incident-responders",
+      "attributes": {
+        "display_name": [
+          "Incident responders"
+        ]
+      },
+      "subGroups": []
+    },
+    {
+      "name": "layoff-planning",
+      "attributes": {
+        "display_name": [
+          "Restructuring working group"
+        ]
+      },
+      "subGroups": []
+    },
+    {
+      "name": "people-managers",
+      "attributes": {
+        "display_name": [
+          "People managers"
+        ]
+      },
+      "subGroups": []
+    }
+  ],
+  "users": [
+    {
+      "username": "dana",
+      "email": "dana@acme.test",
+      "emailVerified": true,
+      "firstName": "Dana",
+      "lastName": "Whitfield",
+      "enabled": true,
+      "groups": [
+        "/all-staff/leadership",
+        "/layoff-planning",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "marcus",
+      "email": "marcus@acme.test",
+      "emailVerified": true,
+      "firstName": "Marcus",
+      "lastName": "Lindqvist",
+      "enabled": true,
+      "groups": [
+        "/all-staff/leadership",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "priya",
+      "email": "priya@acme.test",
+      "emailVerified": true,
+      "firstName": "Priya",
+      "lastName": "Raman",
+      "enabled": true,
+      "groups": [
+        "/all-staff/finance",
+        "/all-staff/leadership",
+        "/layoff-planning",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "grace",
+      "email": "grace@acme.test",
+      "emailVerified": true,
+      "firstName": "Grace",
+      "lastName": "Okafor",
+      "enabled": true,
+      "groups": [
+        "/all-staff/leadership",
+        "/all-staff/people/people-ops",
+        "/layoff-planning",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "leo",
+      "email": "leo@acme.test",
+      "emailVerified": true,
+      "firstName": "Leo",
+      "lastName": "Marchetti",
+      "enabled": true,
+      "groups": [
+        "/all-staff/leadership",
+        "/all-staff/sales",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "nina",
+      "email": "nina@acme.test",
+      "emailVerified": true,
+      "firstName": "Nina",
+      "lastName": "Petrova",
+      "enabled": true,
+      "groups": [
+        "/all-staff/leadership",
+        "/all-staff/product",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "omar",
+      "email": "omar@acme.test",
+      "emailVerified": true,
+      "firstName": "Omar",
+      "lastName": "Haddad",
+      "enabled": true,
+      "groups": [
+        "/all-staff/leadership",
+        "/all-staff/legal",
+        "/layoff-planning",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "bob",
+      "email": "bob@acme.test",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Tanaka",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/platform",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "chen",
+      "email": "chen@acme.test",
+      "emailVerified": true,
+      "firstName": "Chen",
+      "lastName": "Wei",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/platform",
+        "/incident-responders"
+      ]
+    },
+    {
+      "username": "fatima",
+      "email": "fatima@acme.test",
+      "emailVerified": true,
+      "firstName": "Fatima",
+      "lastName": "Zahra",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/platform"
+      ]
+    },
+    {
+      "username": "gabriel",
+      "email": "gabriel@acme.test",
+      "emailVerified": true,
+      "firstName": "Gabriel",
+      "lastName": "Souza",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/platform",
+        "/incident-responders"
+      ]
+    },
+    {
+      "username": "quinn",
+      "email": "quinn@acme.test",
+      "emailVerified": true,
+      "firstName": "Quinn",
+      "lastName": "Adebayo",
+      "enabled": true,
+      "groups": [
+        "/contractors"
+      ]
+    },
+    {
+      "username": "hana",
+      "email": "hana@acme.test",
+      "emailVerified": true,
+      "firstName": "Hana",
+      "lastName": "Kowalski",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/payments-eng",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "ivan",
+      "email": "ivan@acme.test",
+      "emailVerified": true,
+      "firstName": "Ivan",
+      "lastName": "Novak",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/payments-eng",
+        "/incident-responders"
+      ]
+    },
+    {
+      "username": "jade",
+      "email": "jade@acme.test",
+      "emailVerified": true,
+      "firstName": "Jade",
+      "lastName": "Morgan",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/payments-eng"
+      ]
+    },
+    {
+      "username": "kofi",
+      "email": "kofi@acme.test",
+      "emailVerified": true,
+      "firstName": "Kofi",
+      "lastName": "Mensah",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/payments-eng"
+      ]
+    },
+    {
+      "username": "victor",
+      "email": "victor@acme.test",
+      "emailVerified": true,
+      "firstName": "Victor",
+      "lastName": "Alvarez",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/payments-eng"
+      ]
+    },
+    {
+      "username": "lucia",
+      "email": "lucia@acme.test",
+      "emailVerified": true,
+      "firstName": "Lucia",
+      "lastName": "Ferreira",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/security",
+        "/incident-responders",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "mateo",
+      "email": "mateo@acme.test",
+      "emailVerified": true,
+      "firstName": "Mateo",
+      "lastName": "Rossi",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/security",
+        "/incident-responders"
+      ]
+    },
+    {
+      "username": "noor",
+      "email": "noor@acme.test",
+      "emailVerified": true,
+      "firstName": "Noor",
+      "lastName": "Siddiqui",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/data",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "oscar",
+      "email": "oscar@acme.test",
+      "emailVerified": true,
+      "firstName": "Oscar",
+      "lastName": "Lindgren",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/data"
+      ]
+    },
+    {
+      "username": "pia",
+      "email": "pia@acme.test",
+      "emailVerified": true,
+      "firstName": "Pia",
+      "lastName": "Schneider",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/data"
+      ]
+    },
+    {
+      "username": "ravi",
+      "email": "ravi@acme.test",
+      "emailVerified": true,
+      "firstName": "Ravi",
+      "lastName": "Iyer",
+      "enabled": true,
+      "groups": [
+        "/all-staff/engineering/data",
+        "/interns"
+      ]
+    },
+    {
+      "username": "alice",
+      "email": "alice@acme.test",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Brennan",
+      "enabled": true,
+      "groups": [
+        "/all-staff/people/people-ops"
+      ]
+    },
+    {
+      "username": "carmen",
+      "email": "carmen@acme.test",
+      "emailVerified": true,
+      "firstName": "Carmen",
+      "lastName": "Ruiz",
+      "enabled": true,
+      "groups": [
+        "/all-staff/people/people-ops"
+      ]
+    },
+    {
+      "username": "ben",
+      "email": "ben@acme.test",
+      "emailVerified": true,
+      "firstName": "Ben",
+      "lastName": "Carter",
+      "enabled": true,
+      "groups": [
+        "/all-staff/people/recruiting",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "devi",
+      "email": "devi@acme.test",
+      "emailVerified": true,
+      "firstName": "Devi",
+      "lastName": "Kapoor",
+      "enabled": true,
+      "groups": [
+        "/all-staff/people/recruiting"
+      ]
+    },
+    {
+      "username": "elena",
+      "email": "elena@acme.test",
+      "emailVerified": true,
+      "firstName": "Elena",
+      "lastName": "Vasquez",
+      "enabled": true,
+      "groups": [
+        "/all-staff/finance",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "felix",
+      "email": "felix@acme.test",
+      "emailVerified": true,
+      "firstName": "Felix",
+      "lastName": "Wagner",
+      "enabled": true,
+      "groups": [
+        "/all-staff/finance"
+      ]
+    },
+    {
+      "username": "gina",
+      "email": "gina@acme.test",
+      "emailVerified": true,
+      "firstName": "Gina",
+      "lastName": "Russo",
+      "enabled": true,
+      "groups": [
+        "/all-staff/sales"
+      ]
+    },
+    {
+      "username": "hugo",
+      "email": "hugo@acme.test",
+      "emailVerified": true,
+      "firstName": "Hugo",
+      "lastName": "Laurent",
+      "enabled": true,
+      "groups": [
+        "/all-staff/sales"
+      ]
+    },
+    {
+      "username": "isla",
+      "email": "isla@acme.test",
+      "emailVerified": true,
+      "firstName": "Isla",
+      "lastName": "Fraser",
+      "enabled": true,
+      "groups": [
+        "/all-staff/sales"
+      ]
+    },
+    {
+      "username": "jonas",
+      "email": "jonas@acme.test",
+      "emailVerified": true,
+      "firstName": "Jonas",
+      "lastName": "Becker",
+      "enabled": true,
+      "groups": [
+        "/all-staff/sales/customer-success",
+        "/people-managers"
+      ]
+    },
+    {
+      "username": "kira",
+      "email": "kira@acme.test",
+      "emailVerified": true,
+      "firstName": "Kira",
+      "lastName": "Sato",
+      "enabled": true,
+      "groups": [
+        "/all-staff/sales/customer-success"
+      ]
+    },
+    {
+      "username": "sam",
+      "email": "sam@acme.test",
+      "emailVerified": true,
+      "firstName": "Sam",
+      "lastName": "Okonkwo",
+      "enabled": true,
+      "groups": [
+        "/all-staff/sales/customer-success"
+      ]
+    },
+    {
+      "username": "liam",
+      "email": "liam@acme.test",
+      "emailVerified": true,
+      "firstName": "Liam",
+      "lastName": "O'Connor",
+      "enabled": true,
+      "groups": [
+        "/all-staff/product"
+      ]
+    },
+    {
+      "username": "nico",
+      "email": "nico@acme.test",
+      "emailVerified": true,
+      "firstName": "Nico",
+      "lastName": "Andersen",
+      "enabled": true,
+      "groups": [
+        "/all-staff/product"
+      ]
+    },
+    {
+      "username": "maya",
+      "email": "maya@acme.test",
+      "emailVerified": true,
+      "firstName": "Maya",
+      "lastName": "Goldberg",
+      "enabled": true,
+      "groups": [
+        "/all-staff/product/design"
+      ]
+    },
+    {
+      "username": "olivia",
+      "email": "olivia@acme.test",
+      "emailVerified": true,
+      "firstName": "Olivia",
+      "lastName": "Grant",
+      "enabled": true,
+      "groups": [
+        "/all-staff/legal"
+      ]
+    },
+    {
+      "username": "uma",
+      "email": "uma@acme.test",
+      "emailVerified": true,
+      "firstName": "Uma",
+      "lastName": "Reddy",
+      "enabled": true,
+      "groups": [
+        "/all-staff/workplace"
+      ]
+    },
+    {
+      "username": "tess",
+      "email": "tess@acme.test",
+      "emailVerified": true,
+      "firstName": "Tess",
+      "lastName": "Holloway",
+      "enabled": false,
+      "groups": []
     }
   ]
 }

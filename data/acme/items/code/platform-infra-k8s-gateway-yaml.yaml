@@ -1,0 +1,4 @@
+# platform-infra/k8s/gateway.yaml. Maintainer: Bob Tanaka.
+name: gateway
+steps:
+  - run: make gateway
