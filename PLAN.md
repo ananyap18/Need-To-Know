@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapter 3 done, PR open (Chapters 0-2 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapter 4 in progress (Chapters 0-3 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -97,8 +97,9 @@
 ## Chapter 4 — Chat UI + single sign-on
 > **30-second summary:** A Next.js + TypeScript chat where people sign in through Keycloak, a free enterprise identity provider that holds Acme's users and nested groups, with "Log in with GitHub" available inside it. In the Acme demo, a signed-in visitor can "view as" Alice or Bob to see the same question answered differently. Sources open beside the answer, and an admin page explains why someone can or can't see a document.
 
-- [ ] Next.js + TypeScript + Tailwind app; streaming chat; sources panel
+- [ ] Next.js + TypeScript + Tailwind app in `frontend/`: lint, type check, unit tests, pinned lockfile, `npm audit` in CI
 - [ ] Single sign-on with Keycloak (OIDC) and group claims; GitHub login brokered through Keycloak; generated user passwords never committed; sessions in HttpOnly cookies
+- [ ] Streaming chat calling `/ask` through the Next.js server with the signed-in user's token (the browser never holds it); sources panel beside the answer
 - [ ] Freshness: removing someone from a Keycloak group takes effect on their next request (memberships checked server-side, short-lived tokens)
 - [ ] "View as" persona switch for the Acme demo (every switch audited)
 - [ ] "Why can X see Y?" explainer page
