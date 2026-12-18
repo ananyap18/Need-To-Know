@@ -62,7 +62,7 @@
 - [x] Mock HR system (stand-in for Workday, which has no free access): a small separate service holding each person's pay (base pay, CTC). It checks the caller's own Keycloak token and applies its own rules: you see your own pay, HR sees everyone's, managers see their direct reports'. NeedToKnow has no direct access to its data, and pay is never indexed
 - [x] Sensitive "honeypot" documents for the leak tests
 - [x] Permission resolver: user → all principals, with nested groups expanded
-- [ ] `permission_matrix`: persona × item (document, ticket, code file or pay record) → allowed + reason
+- [x] `permission_matrix`: persona × item (document, ticket, code file or pay record) → allowed + reason
 - [ ] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance; "forgotten filter" tests run a raw `SELECT *` as the app role and must see only allowed rows; a request without an identity must see nothing
 - [ ] CLI: `ntk acl explain --as bob --doc hr-hiring-plan`
 

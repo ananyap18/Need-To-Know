@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: permission matrix
+- **Done:** `ntk.acl.matrix`: 41 people × (443 items + 41 pay records) = 19,844 cells, each allowed or not with a reason, honeypot cells carrying their canary; `PERSONAS` names 13 people. Shared fixtures `matrix` and `acme` (a seeded second test database, loaded once per run).
+- **Tests:** the matrix is complete and states the policy (spot cells, CEO-only notes, leaver sees nothing); RLS returns exactly the matrix's items for all 41 people; canaries readable exactly as cleared; `explain` gives each persona the matrix's answer and reason word for word for every item; the HR service matches the matrix for all 1,681 pay lookups and every listing. Suite went from 29 s to 10 s after seeding once. 165 tests green.
+- **Decision D-020:** the matrix as the single table of truth.
+- **Next:** the remaining tests task (Hypothesis checks for group cycles and inheritance; any forgotten-filter gaps), then `ntk acl explain`.
+
 ## 2026-12-18 — Chapter 1: permission resolver
 - **Done:** `ntk.acl.resolver`: `principals_of(conn, user)` returns the user and every group, nested included, each with its shortest membership chain (cycle-safe by id); `explain(conn, user, slug)` returns allowed or not, the access list, and a readable reason such as `chen → platform (on the access list)`.
 - **Tests:** for all 41 people the resolver matches the org file and the database's own `ntk_current_principals()`; every chain is a shortest path of real memberships; for every person and honeypot, `explain` agrees with what RLS actually returns; reasons, unshared documents, cycles, unknown users (including a group name) and unknown documents. 137 tests green.
