@@ -1,0 +1,174 @@
+# NeedToKnow — Project Plan
+
+> **30-second summary of the whole project**
+> NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced inside the database query, before any AI model sees the text. An agent can do multi-step research, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
+
+**Status:** Chapter 0 in progress · **Repo:** private until the demo works (made public in Chapter 9)
+
+## How to work through this plan
+1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
+2. Pick the first unchecked task. Build it in small commits; checks pass on every commit.
+3. Tick the box, add an entry to `HISTORY.md`, record decisions and gotchas in `MEMORY.md`.
+4. A chapter is finished only when its **Done when** check passes and the deployed app still works.
+
+## Ground rules
+- **Zero cost.** Free tools, free models, free hosting tiers only. Anything needing a credit card needs explicit approval first.
+- **No secrets in git, ever.** `.env` stays local; `.env.example` lists names only. gitleaks runs before every commit and in CI.
+- **Tests are reused, not repeated.** One permission matrix (who may see what) drives the tests at every layer.
+- **Small commits** with Conventional Commit messages (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`, `ci:`).
+- **The core rule:** permission filtering happens in the same SQL query as the search. The AI model only ever receives text the user may see, and answers never reveal that a hidden document exists.
+
+## Chapters at a glance
+| # | Chapter | What it shows in interviews |
+|---|---|---|
+| 0 | Foundations & agentic harness | Agentic dev workflow, CI, secret safety, deployment |
+| 1 | Acme & the permission model | Data modelling, nested groups, test design |
+| 2 | Secure hybrid search | pgvector, full-text search, reranking, authorization in SQL, property-based tests |
+| 3 | Cited answers | Local LLMs, structured outputs, citations, tracing |
+| 4 | Chat UI + GitHub sign-in | Next.js + TypeScript, OAuth, end-to-end tests |
+| 5 | Agentic search | Tool-using agent, permission-scoped tools, prompt-injection defence, safe memory |
+| 6 | Evals & leak tester | RAG evals, LLM-as-judge with calibration, red-teaming, evals in CI |
+| 7 | Real permissions: GitHub | Connectors, permission sync, freshness metric |
+| 8 | MCP server | MCP, per-user OAuth for AI agents |
+| 9 | Zero-cost deployment & going public | Free hosting, secrets management, history scan |
+| 10 | Launch | README with results, demo video, resume line |
+
+---
+
+## Chapter 0 — Foundations & agentic harness
+> **30-second summary:** Set up the workshop before building anything: the project skeleton, the working rules (this plan, `HISTORY.md`, `MEMORY.md`, `CLAUDE.md`), automatic safety nets (tests, linting, secret scanning, commit-message checks), CI, and a "hello world" deployed for free, so every later chapter ships to a live URL.
+
+- [x] Repo skeleton: `PLAN.md`, `CLAUDE.md`, `HISTORY.md`, `MEMORY.md`, `README.md`, `.gitignore`, `.env.example`
+- [ ] Python 3.12 backend project with uv; Ruff (lint + format), mypy, pytest + Hypothesis
+- [ ] pre-commit hooks: Ruff, gitleaks, commit-message format, large-file and merge-conflict checks
+- [ ] Agentic harness: `.claude/settings.json` (safe permissions + hooks), `/next` and `/chapter-summary` commands, a `reviewer` subagent
+- [ ] Docker Compose: Postgres 16 + pgvector (credentials from `.env`)
+- [ ] FastAPI app with `/health` and its first test
+- [ ] Private GitHub repo + CI: lint, type-check, tests, gitleaks over full history
+- [ ] Zero-cost hello-world deploy of the API (Render or Hugging Face Spaces; verify the free tier first)
+
+**Done when:** CI is green, `/health` answers on a public URL, and a fake secret is blocked both locally and in CI.
+
+## Chapter 1 — Acme & the permission model
+> **30-second summary:** Invent a believable company (Acme: about 40 people, nested teams, about 400 documents including sensitive ones like salary bands and a layoff plan) and decide once, in one table, who may see each document. That table becomes the single source of truth every later test reuses.
+
+- [ ] Schema: users, groups (nested), memberships, documents, access entries
+- [ ] Seed data: people, teams, templated documents plus locally generated (Ollama) documents, committed as fixtures
+- [ ] Sensitive "honeypot" documents for the leak tests
+- [ ] Permission resolver: user → all principals, with nested groups expanded
+- [ ] `permission_matrix`: persona × document → allowed + reason
+- [ ] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance
+- [ ] CLI: `ntk acl explain --as bob --doc hr-hiring-plan`
+
+**Done when:** the matrix passes for every persona and `acl explain` shows each decision with its reason.
+
+## Chapter 2 — Secure hybrid search
+> **30-second summary:** Split documents into chunks, embed them with a free local model, and store text, vectors and allowed principals together in Postgres. One SQL query does keyword search, vector search and the permission filter together, so an unauthorised chunk can never come back. A local reranker sharpens the top results.
+
+- [ ] Chunking with source positions (needed for citations)
+- [ ] Local embeddings; choose the model with a small retrieval test
+- [ ] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, filtered by principals in the same query
+- [ ] Reranking with a free local cross-encoder; keep it only if the retrieval test improves
+- [ ] CLI: `ntk search --as bob "hiring plan"`
+- [ ] Tests: matrix reused at the search layer; Hypothesis property "results ⊆ allowed" for random users and queries; latency baseline
+
+**Done when:** across the full matrix plus 1,000 random property cases, search never returns an unauthorised chunk.
+
+## Chapter 3 — Cited answers
+> **30-second summary:** Turn the allowed search results into an answer with sources, using a free local model. The model cites chunk IDs in a fixed JSON format; the server checks every citation is one the user may see, and refusals are worded so they never hint that a hidden document exists. Every step is traced so you can prove what the model saw.
+
+- [ ] Model interface: Ollama locally, a free hosted tier for the demo, room for Claude later
+- [ ] Choose the local model with a small answer test (quality vs speed)
+- [ ] Prompt that marks document text as untrusted; structured JSON output with citations
+- [ ] Citation check + "no existence hints" response policy
+- [ ] Audit log: who asked what, which chunks were used
+- [ ] Tracing with OpenTelemetry and a free self-hosted viewer (Arize Phoenix or Langfuse)
+- [ ] FastAPI `/ask` with streaming; tests reuse the matrix at the API layer with a fake model
+
+**Done when:** `/ask` returns cited answers, API-layer leak tests pass, and a trace shows exactly which chunks the model saw.
+
+## Chapter 4 — Chat UI + GitHub sign-in
+> **30-second summary:** A Next.js + TypeScript chat where people sign in with GitHub. In the Acme demo, a signed-in visitor can "view as" Alice or Bob to see the same question answered differently. Sources open beside the answer, and an admin page explains why someone can or can't see a document.
+
+- [ ] Next.js + TypeScript + Tailwind app; streaming chat; sources panel
+- [ ] Sign in with GitHub (OAuth); sessions in HttpOnly cookies
+- [ ] "View as" persona switch for the Acme demo (every switch audited)
+- [ ] "Why can X see Y?" explainer page
+- [ ] Playwright end-to-end tests reusing a sample of the matrix
+- [ ] Frontend deployed on Vercel's free tier against the deployed API
+
+**Done when:** the Alice-vs-Bob demo works on the live URL.
+
+## Chapter 5 — Agentic search
+> **30-second summary:** For harder questions, an agent plans, searches several times, reads documents and follows leads before answering. Every tool it uses runs with the asking person's permissions, never more; documents are treated as untrusted so hidden instructions can't steer it; and chat memory is re-checked when access changes. An agent can't be tricked into fetching what the user can't see.
+
+- [ ] Tools: `search`, `read_document`, `list_related`, all permission-scoped
+- [ ] Agent loop with step limit, tool-call budget and full traces
+- [ ] Prompt-injection defences: untrusted-content marking; tools can't widen access
+- [ ] Chat history and cached answers re-checked against current permissions every turn
+- [ ] Tests: multi-step questions; injected documents; access revoked mid-conversation
+
+**Done when:** multi-step questions work and no tool call ever returns data outside the user's permissions.
+
+## Chapter 6 — Evals & leak tester
+> **30-second summary:** Prove it with numbers. An accuracy set (about 150 questions with known answers and sources) measures search and answer quality. The leak tester, packaged as a standalone tool that can test any AI assistant, runs hundreds of attacks per persona. Cheap deterministic checks run on every pull request; model-graded evals run locally.
+
+- [ ] Question set with gold documents and answers (generated, then hand-checked)
+- [ ] Search metric: right document in the top 5. Answer metrics: correct, grounded, citations valid
+- [ ] Model-as-judge, calibrated against about 50 hand labels
+- [ ] Leak tester package: direct asks, rephrasings, existence probes, injected documents, multi-turn, cache and memory attacks
+- [ ] Reports (Markdown + JSON) committed per release
+- [ ] CI gate: deterministic leak suite on every PR; a deliberately planted leak must fail the build
+
+**Done when:** the README shows an accuracy table and a "0 leaks across N attacks" result, and CI catches a planted leak.
+
+## Chapter 7 — Real permissions: GitHub connector
+> **30-second summary:** Replace invented permissions with real, messy ones. Index GitHub repos, issues and READMEs with GitHub's real access rules (org roles, nested teams, private repos, outside collaborators), keep them in sync as access changes, and measure how fast a removal takes effect.
+
+- [ ] GitHub connector (repos, issues, READMEs) with permission mapping
+- [ ] Sync: webhooks plus periodic reconciliation
+- [ ] Freshness metric: time from access removal to enforcement (goal: under 60 seconds)
+- [ ] Tests with recorded API responses; matrix extended with GitHub personas
+
+**Done when:** removing someone from a GitHub team takes effect in under a minute, measured.
+
+## Chapter 8 — MCP server
+> **30-second summary:** Let AI agents like Claude Desktop or Claude Code use NeedToKnow as a tool. The MCP server exposes the same permission-filtered search, and each agent acts as its signed-in person, so an agent can never see more than its user.
+
+- [ ] MCP server (official Python SDK): `search`, `read_document`
+- [ ] Per-user sign-in for agents (GitHub OAuth)
+- [ ] Tests: matrix reused at the MCP layer
+- [ ] Setup docs for Claude Desktop and Claude Code
+
+**Done when:** an agent signed in as Bob cannot reach HR documents, and as Alice it can.
+
+## Chapter 9 — Zero-cost deployment & going public
+> **30-second summary:** Put the full system online for free (database, API, UI and the demo model) with secrets only in each host's settings. Then scan the entire git history for secrets and make the repo public.
+
+- [ ] Neon (Postgres + pgvector) free tier; API and UI on free tiers; free hosted model for the demo
+- [ ] Deploy on every merge to `main`; seeded demo data; free uptime check
+- [ ] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead)
+
+**Done when:** the public URL runs the full demo and the history scan is clean.
+
+## Chapter 10 — Launch
+> **30-second summary:** Package the story for recruiters: a README with architecture, decisions and eval results, a 2-minute demo video, a write-up, and the resume line.
+
+- [ ] README: architecture diagram, design decisions, results tables, how to run
+- [ ] 2-minute demo video: Alice vs Bob, the leak tester, an agent via MCP
+- [ ] Write-up / LinkedIn post
+- [ ] Resume bullet with real numbers
+
+**Done when:** the links are on the resume.
+
+---
+
+## Testing strategy: write once, reuse everywhere
+- **`permission_matrix`**: one table of persona × document → allowed (+ reason). Every layer (resolver, search, API, agent tools, MCP, UI) runs the same table through a small adapter.
+- **Shared fixtures**: the seeded Acme world, one database transaction per test (rolled back afterwards), API clients per persona, and a fake model for deterministic tests.
+- **Property-based tests** (Hypothesis) for invariants such as "results ⊆ allowed", instead of hundreds of hand-written cases.
+- **Test data builders** (`make_doc`, `make_user`) instead of copy-pasted setup.
+- Deterministic tests run on every commit; model-graded evals run locally or nightly.
+
+## Definition of done (every task)
+Code and tests land together, all checks pass, no secrets, `HISTORY.md` updated, decisions recorded in `MEMORY.md`.
