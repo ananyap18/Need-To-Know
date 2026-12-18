@@ -90,7 +90,7 @@
 - [x] Prompt that marks document text as untrusted; structured JSON output with citations
 - [x] Citation check + "no existence hints" response policy
 - [x] Audit log: who asked what, which chunks were used
-- [ ] Tracing with OpenTelemetry and a free self-hosted viewer (Arize Phoenix or Langfuse)
+- [ ] Tracing with OpenTelemetry and a free self-hosted viewer (Arize Phoenix or Langfuse) (OpenTelemetry tracing done, ids only; the viewer waits for a faster connection)
 - [x] FastAPI `/ask` with streaming; tests reuse the matrix at the API layer with a fake model
 
 **Done when:** `/ask` returns cited answers, API-layer leak tests pass, and a trace shows exactly which chunks the model saw.

@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 3: tracing; Ollama installed
+- **Done:** OpenTelemetry tracing (D-034), approved by the user: each answer is a trace of search, model and citation steps holding chunk ids, never text. Fixed two test type errors CI caught (local checks now run plain `uv run mypy`, as CI does).
+- **Ollama:** installed with Homebrew (the formula) after a long download; runs on `127.0.0.1:11434` only. Pulling granite4:3b, qwen3:4b and phi4-mini.
+- **Next:** check model licences, run `ntk eval answers`, record the choice; then the viewer (Phoenix or Langfuse) when the connection allows.
+
 ## 2026-12-18 — Chapter 3: `/ask`, the API's login role, sign-in
 - **Done:** `POST /ask` streams a cited answer as server-sent events for the user named in a verified Keycloak token (D-032). The API reaches Postgres only as `ntk_api`, which can only act as `ntk_app` (D-031, migration 0009); `ntk_user_id()` maps usernames to ids (migration 0010). Keycloak tokens now carry the `needtoknow-api` audience (realm regenerated). `make-env.sh --add-missing` adds new names to an existing `.env`; `ntk db api-password` sets the login's password. Model settings now use `LLM_PROVIDER`, `LLM_MODEL`, `OLLAMA_BASE_URL` from `.env.example`.
 - **Tests:** tokens that are missing, forged, expired, for another service, from another issuer, refresh tokens or without a username are refused before the model is asked; identity can't be passed in the body; signed-in strangers see nothing; hidden and missing documents get the same reply; for every persona and honeypot, the API cites only allowed items and never leaks an uncleared canary; each question is audited; no database login, no model setting or a failing model give a plain 503. Token fixtures moved to `tests/conftest.py`; fake replies to `tests/fakes.py`.
