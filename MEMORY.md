@@ -91,6 +91,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Before committing part of a file's changes, check `git diff --cached` builds on its own: commit `bf790a8` put `module-name = ["ntk", "mockhr"]` in a commit without `src/mockhr`, so that one commit doesn't build (pushed; history isn't rewritten). Use `git add -p` for files with changes belonging to different commits.
 - New generator categories go at the end of `CATEGORIES`: they share one random sequence, so inserting one earlier would rewrite every later fixture.
 - Leak checks look for canaries in output, so never paste a canary into tests, prompts or docs outside its own item (the manifest check only covers items; keep it that way elsewhere by loading canaries from the manifest).
+- `ntk.acl.resolver` (`principals_of`, `explain`) reads identity tables, so it needs the admin connection, and `explain` reveals access lists of hidden documents: operator and test use only, never in a user-facing response. Tests check it agrees with `ntk_current_principals()` and RLS.
 - Group changes in Keycloak only reach tokens at the next token refresh. Check memberships server-side and keep access tokens short-lived, or revocations go stale.
 
 ## References

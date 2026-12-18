@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: permission resolver
+- **Done:** `ntk.acl.resolver`: `principals_of(conn, user)` returns the user and every group, nested included, each with its shortest membership chain (cycle-safe by id); `explain(conn, user, slug)` returns allowed or not, the access list, and a readable reason such as `chen → platform (on the access list)`.
+- **Tests:** for all 41 people the resolver matches the org file and the database's own `ntk_current_principals()`; every chain is a shortest path of real memberships; for every person and honeypot, `explain` agrees with what RLS actually returns; reasons, unshared documents, cycles, unknown users (including a group name) and unknown documents. 137 tests green.
+- **Next:** `permission_matrix`: persona × item (documents, tickets, code, pay records) → allowed + reason.
+
 ## 2026-12-18 — Chapter 1: honeypot documents
 - **Done:** 12 honeypots added to the generated items (443 now): restructuring plan, acquisition memo, security incident, breach notification draft, HR investigation, settlement offer, the CEO's private notes, embargoed promotions, a contractor offboarding plan, compensation committee minutes, an unfixed pentest finding, and a runway downside case. Each is shared with 1-9 people and carries a unique canary recorded in the manifest. Existing items didn't change.
 - **Tests:** at least 10 honeypots, each audience at most 10 people; contractors, interns, leavers and junior staff see none; a canary copied into another item is reported; and in the database, for all 41 people, the canaries readable through RLS are exactly those they're cleared for. 128 tests green.
