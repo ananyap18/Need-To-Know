@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 2: embedding evaluation set up; keyword search
+- **Embeddings (in progress):** the user chose fastembed (D-022). Added after vetting; the install stalled on a uv lock shared with a `uv run` in the user's terminal, so I stopped my own install and let theirs finish. `ntk eval retrieval` scores five candidate models (bge-small, MiniLM-L6, arctic-embed-s, jina-v2-small, bge-base) against a fake baseline on 30 Acme questions; the run is downloading models over a slow connection.
+- **Keyword search:** migration 0005 adds a weighted full-text index on chunks; `ntk.search.engine.search` runs as the app role only, with the user's identity, and fuses rankings (D-023).
+- **Tests:** fake embedder, evaluation scoring, fusion; search refuses the admin; for every persona, honeypot titles, slugs and canaries return only allowed items; each canary is found by exactly the people cleared for it; odd queries (injection-looking, operators, unterminated quotes) are safe; Hypothesis: 200 random person/query cases stay within the matrix. 273 tests green.
+- **Next:** read the evaluation results, choose the model, add the vector column and index, and fuse vector with keyword search.
+
 ## 2026-12-18 — Chapter 2: chunking with source positions
 - **Started:** PR #2 squash-merged by the user (`8386e7e`); branch `chapter-2-secure-search` from `main`.
 - **Done:** `ntk.ingest.chunking.chunk_text` and the `chunk` table (migration 0004) under the document's RLS rule; `ntk seed` writes 1,269 chunks for the 443 items.
