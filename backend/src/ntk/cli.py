@@ -46,6 +46,26 @@ def _generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _acl_explain(args: argparse.Namespace) -> int:
+    from ntk.acl.report import NOTICE, format_decision, format_principals
+    from ntk.acl.resolver import UnknownDocument, UnknownUser, explain, principals_of
+
+    try:
+        with psycopg.connect(get_settings().admin_conninfo()) as conn:
+            if args.doc:
+                report = format_decision(explain(conn, args.user, args.doc))
+            else:
+                report = format_principals(args.user, principals_of(conn, args.user))
+    except UnknownUser:
+        print(f"No user named {args.user!r}.", file=sys.stderr)
+        return 2
+    except UnknownDocument:
+        print(f"No document with slug {args.doc!r}.", file=sys.stderr)
+        return 2
+    print(f"{report}\n\n{NOTICE}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ntk", description=__doc__)
     parser.add_argument("--version", action="version", version=f"ntk {__version__}")
@@ -59,6 +79,14 @@ def build_parser() -> argparse.ArgumentParser:
         "generate", help="regenerate Acme's items and Keycloak realm from data/acme/org.toml"
     )
     gen.set_defaults(run=_generate)
+    acl = commands.add_parser("acl", help="inspect permissions (admin only)")
+    acl_commands = acl.add_subparsers(dest="acl_command", required=True)
+    exp = acl_commands.add_parser(
+        "explain", help="why a user may or may not see a document, or which groups they're in"
+    )
+    exp.add_argument("--as", dest="user", required=True, metavar="USER", help="a username")
+    exp.add_argument("--doc", metavar="SLUG", help="a document slug; omit to list groups")
+    exp.set_defaults(run=_acl_explain)
     return parser
 
 
