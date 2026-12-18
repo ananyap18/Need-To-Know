@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 2: chunking with source positions
+- **Started:** PR #2 squash-merged by the user (`8386e7e`); branch `chapter-2-secure-search` from `main`.
+- **Done:** `ntk.ingest.chunking.chunk_text` and the `chunk` table (migration 0004) under the document's RLS rule; `ntk seed` writes 1,269 chunks for the 443 items.
+- **Tests:** Hypothesis properties (exact slices, ordered, no overlap, everything non-blank covered, at most 1,200 characters, trimmed, correct lines, deterministic), checked with 5,000 examples once; headings, code, long paragraphs. Database: every chunk equals its slice of the document; per persona, chunks visible exactly for the matrix's items, even with no join; none without identity; canaries in chunks only for cleared people. New catalog test: every non-identity table forces RLS and the app role only has SELECT. 239 tests green.
+- **Decision D-021:** chunk design.
+- **Next:** local embeddings, chosen with a small retrieval test.
+
 ## 2026-12-18 — Chapter 1 complete; pull request opened
 - **Decided with the user:** the Ollama item-text task moves to Chapter 3, where Ollama gets installed anyway; templated text is enough for Chapter 2.
 - **Next:** the user reviews and merges the Chapter 1 pull request; then Chapter 2 (secure hybrid search) on a new branch.
