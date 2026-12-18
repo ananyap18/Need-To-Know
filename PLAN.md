@@ -56,7 +56,7 @@
 - [x] Schema: users, groups (nested), memberships, documents, access entries
 - [x] Row-Level Security: policies on every table holding document content; an app role that can't bypass them; the user's identity set with `SET LOCAL` inside each transaction; no identity means no rows
 - [x] Seed org: about 40 people, nested teams and reporting lines in one file (`data/acme/org.toml`), validated, and loaded into the database
-- [ ] Seed items: about 400 templated documents, tickets and code files with their access lists, generated deterministically and committed as fixtures
+- [x] Seed items: about 400 templated documents, tickets and code files with their access lists, generated deterministically and committed as fixtures
 - [ ] Richer item text generated locally with Ollama (needs Ollama and a model download; free, ask first)
 - [ ] Keycloak realm generated from the same seed (users, nested groups), so identity and data never drift
 - [ ] Mock HR system (stand-in for Workday, which has no free access): a small separate service holding each person's pay (base pay, CTC). It checks the caller's own Keycloak token and applies its own rules: you see your own pay, HR sees everyone's, managers see their direct reports'. NeedToKnow has no direct access to its data, and pay is never indexed

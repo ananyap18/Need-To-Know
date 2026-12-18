@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: seed items
+- **Done:** `ntk generate-items` writes 431 items (245 docs, 130 tickets, 56 code files) to `data/acme/` from templates: handbook, all-hands notes, runbooks, designs, postmortems, PRDs, account plans, salary bands, hiring plan, calibration notes, HR cases, budgets, legal memos, board updates, 1:1 notes, Jira-style tickets and code from seven repos. Each category decides its access list (e.g. salary bands: People ops + leadership; contractors only see some platform runbooks, tickets and the infra repo). `ntk seed` now loads items too and refuses items that don't match the org.
+- **Tests:** committed fixtures equal the generator's output; manifest agrees with org and files; persona spot checks; 1:1 notes private to the pair; and a database test that every one of the 41 people sees, through RLS with an unfiltered query, exactly the items their access allows. 71 tests green.
+- **Decision D-016:** manifest + one file per item, generated and committed.
+- **Next:** Keycloak realm generated from `org.toml`.
+
 ## 2026-12-18 — Chapter 1: seed org
 - **Plan:** split the seed task into org, items, and richer text from Ollama (Ollama isn't installed; that part waits and gets asked about first).
 - **Done:** `data/acme/org.toml`: Acme Payments, 41 people, 21 groups plus the derived `people-managers`, with reporting lines. `ntk.seed.org` validates it and answers `groups_of`, `reports` and `direct_members`; `ntk.seed.load` writes it to the database. New `ntk` CLI (argparse) with `ntk seed [--replace]`. `pydantic` declared directly (it was already in the lockfile through FastAPI).

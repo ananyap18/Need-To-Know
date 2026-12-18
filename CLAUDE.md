@@ -26,6 +26,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Tests: `cd backend && uv run pytest`
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
 - Load the Acme seed: `cd backend && uv run ntk seed` (`--replace` reloads it, deleting what's there)
+- Regenerate Acme's items after changing `ntk/seed/generate.py`: `cd backend && uv run ntk generate-items`, then commit `data/acme/`
 - Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
 - Lint and format: `uv run ruff check . && uv run ruff format .`
 - Types: `uv run mypy src`
