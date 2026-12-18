@@ -38,6 +38,18 @@ class Settings(BaseSettings):
     # applies (migration 0009). Its password is set with `ntk db api-password`.
     ntk_api_db_user: str = "ntk_api"
     ntk_api_db_password: SecretStr = SecretStr("")
+    # Sign-in: the API accepts Keycloak access tokens for this audience from this realm.
+    keycloak_url: str = "http://localhost:8080"
+    keycloak_realm: str = "acme"
+    ntk_api_audience: str = "needtoknow-api"
+
+    @property
+    def keycloak_issuer(self) -> str:
+        return f"{self.keycloak_url.rstrip('/')}/realms/{self.keycloak_realm}"
+
+    @property
+    def keycloak_jwks_url(self) -> str:
+        return f"{self.keycloak_issuer}/protocol/openid-connect/certs"
 
     def llm_spec(self) -> str:
         """The model spec for `ntk.llm.models.make_model`, e.g. "ollama:granite4:3b"."""

@@ -1,11 +1,55 @@
-"""FastAPI application. Run locally: uv run uvicorn ntk.api.app:app --reload"""
+"""FastAPI application. Run locally: uv run uvicorn ntk.api.app:app --reload
 
-from typing import Literal
+- `GET /health`: liveness only.
+- `POST /ask`: a cited answer for the signed-in user, streamed as server-sent events.
 
-from fastapi import FastAPI
-from pydantic import BaseModel
+`/ask` takes the user's identity only from a verified Keycloak access token, reaches the
+database only through the API's own login (which can only act as `ntk_app`, so Row-Level
+Security applies), and computes the whole answer before streaming it: citations must be
+checked against the complete reply before anything is shown.
+"""
+
+import json
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager
+from functools import lru_cache
+from typing import Annotated, Any, Literal, NamedTuple
+
+import psycopg
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, ConfigDict, Field
 
 import ntk
+from ntk.answer.answer import NO_ANSWER, Answer, Citation, answer
+from ntk.api.auth import InvalidToken, KeyResolver, jwks_resolver, username_from
+from ntk.api.db import DatabaseNotConfigured, connect_app
+from ntk.config import Settings, get_settings
+from ntk.ingest.embedding import Embedder, make_embedder
+from ntk.llm.models import ChatModel, ModelError, make_model
+from ntk.search.rerank import Reranker, make_reranker
+
+MAX_QUESTION = 2000  # characters
+PIECE_WORDS = 8  # words per streamed answer event
+
+Connection = psycopg.Connection[Any]
+ConnectionFactory = Callable[[], AbstractContextManager[Connection]]
+
+
+class Components(NamedTuple):
+    """What answering needs besides the database; loaded on the first question."""
+
+    model: ChatModel
+    embedder: Embedder
+    reranker: Reranker | None
+
+
+UNAUTHORIZED = HTTPException(
+    status_code=401, detail="Invalid or missing token", headers={"WWW-Authenticate": "Bearer"}
+)
+UNAVAILABLE = HTTPException(status_code=503, detail="Answers are unavailable right now")
+bearer = HTTPBearer(auto_error=False)
 
 
 class Health(BaseModel):
@@ -15,16 +59,118 @@ class Health(BaseModel):
     version: str
 
 
-def create_app() -> FastAPI:
+class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=MAX_QUESTION)
+
+
+def _event(name: str, data: object) -> str:
+    return f"event: {name}\ndata: {json.dumps(data)}\n\n"
+
+
+def _citation(c: Citation) -> dict[str, object]:
+    return {
+        "id": c.id,
+        "chunk_id": str(c.chunk_id),
+        "slug": c.slug,
+        "title": c.title,
+        "heading": c.heading,
+        "line_start": c.line_start,
+        "line_end": c.line_end,
+    }
+
+
+def answer_events(result: Answer) -> Iterator[str]:
+    """The answer as server-sent events: `answer` pieces, then `citations`, then `done`."""
+    words = result.text.split(" ")
+    for start in range(0, len(words), PIECE_WORDS):
+        piece = " ".join(words[start : start + PIECE_WORDS])
+        yield _event("answer", {"text": piece if start == 0 else " " + piece})
+    yield _event("citations", [_citation(c) for c in result.citations])
+    yield _event("done", {"found": result.found})
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    resolve_key: KeyResolver | None = None,
+    connection: ConnectionFactory | None = None,
+    components: Components | None = None,
+) -> FastAPI:
+    """The app. Tests pass fakes; by default models load on the first question, not at startup."""
+    settings = settings or get_settings()
     app = FastAPI(
         title="NeedToKnow",
         version=ntk.__version__,
         summary="Permission-aware AI search with a built-in leak tester.",
     )
 
+    @lru_cache(maxsize=1)
+    def default_resolver() -> KeyResolver:
+        return jwks_resolver(settings.keycloak_jwks_url)
+
+    @lru_cache(maxsize=1)
+    def load_components() -> Components:
+        if components is not None:
+            return components
+        return Components(
+            make_model(settings.llm_spec(), ollama_url=settings.ollama_base_url),
+            make_embedder(settings.ntk_embedding_model),
+            make_reranker(settings.ntk_reranker),
+        )
+
+    def open_connection() -> AbstractContextManager[Connection]:
+        return connection() if connection else connect_app(settings)
+
+    def caller(
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    ) -> str:
+        if credentials is None:
+            raise UNAUTHORIZED
+        try:
+            return username_from(
+                credentials.credentials,
+                resolve_key=resolve_key or default_resolver(),
+                issuer=settings.keycloak_issuer,
+                audience=settings.ntk_api_audience,
+            )
+        except InvalidToken:
+            raise UNAUTHORIZED from None
+
     @app.get("/health", tags=["ops"])
     def health() -> Health:
         return Health(status="ok", version=ntk.__version__)
+
+    @app.post("/ask", tags=["answers"])
+    def ask(body: AskRequest, username: Annotated[str, Depends(caller)]) -> StreamingResponse:
+        try:
+            chat, embed, rerank = load_components()
+        except (ValueError, ModelError):  # e.g. LLM_MODEL not set
+            raise UNAVAILABLE from None
+        try:
+            with open_connection() as conn:
+                row = conn.execute("SELECT ntk_user_id(%s)", [username]).fetchone()
+                user_id = row[0] if row else None
+                if user_id is None:
+                    # Signed in, but not an Acme user: they may see nothing. Same reply as
+                    # any other question without an answer.
+                    result = Answer(NO_ANSWER, (), False, ())
+                else:
+                    result = answer(
+                        conn,
+                        user_id,
+                        body.question,
+                        embedder=embed,
+                        model=chat,
+                        reranker=rerank,
+                    )
+        except (DatabaseNotConfigured, ModelError, psycopg.OperationalError):
+            raise UNAVAILABLE from None
+        return StreamingResponse(
+            answer_events(result),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-store"},
+        )
 
     return app
 
