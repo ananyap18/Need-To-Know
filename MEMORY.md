@@ -23,6 +23,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 | D-009 | Plan includes agentic search (Ch 5), tracing (Ch 3) and judge calibration (Ch 6); no multi-agent swarms, fine-tuning or voice | They serve the product; the others would be buzzword-chasing | 2026-12-18 |
 | D-010 | One branch per chapter (`chapter-N-<topic>`), merged into `main` through a pull request when the chapter's Done-when check passes | User choice: keeps each chapter's work together and `main` stable. Chapter 0's first tasks landed on `main` before this rule | 2026-12-18 |
 | D-011 | Personal records in a system with its own permissions (pay in Workday) are looked up live by an agent tool with the user's own token, never indexed. The demo uses a small mock HR service (rules: own pay, HR sees all, managers see direct reports') because Workday has no free access | Nothing to mirror or keep in sync, always current, no admin credential, no salaries stored in NeedToKnow. Indexing stays for searchable content (documents, tickets, code). Proposed by Claude after the user asked about pay in Workday; user agreed | 2026-12-18 |
+| D-012 | Safe packages only: every dependency, image, action and tool is vetted (widely used, maintained, expected publisher and source repo, no look-alike names) and pinned (uv lockfile, image digest, action commit hash); `pip-audit` runs in CI | User asked for safe packages only. Supply-chain attacks target exactly look-alike names and moved tags | 2026-12-18 |
 
 ## Conventions
 - Branches: one per chapter, `chapter-N-<topic>`, off `main`; never commit to `main` directly.
@@ -51,6 +52,9 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - CI minutes: private repos on GitHub Free get a monthly allowance (~2,000 Linux minutes) and are blocked, not billed, past it while no payment method is on file. Keep CI on Linux runners and keep `cancel-in-progress`.
 - CI pins actions by commit hash with the version in a comment; update hash and comment together.
 - The GitHub CLI is signed in through the macOS keychain. The user's terminal sets `GH_TOKEN`, which overrides it there; to re-authenticate use `env -u GH_TOKEN gh auth login`.
+- `httpx2` is the real successor of `httpx` (same author, `pydantic/httpx2` repo, imported by Starlette's test client), checked on 2026-12-18. Not a typosquat.
+- `pip-audit -r requirements.txt` builds a temporary venv, and `ensurepip` crashes on this Mac. Audit the installed environment instead: `uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages` (from `backend/`).
+- Updating a pinned image: change the tag and the digest together; get the multi-platform digest with `docker buildx imagetools inspect <image:tag>`.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.

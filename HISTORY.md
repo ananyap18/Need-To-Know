@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Deploy prepared; safe packages only
+- **Deploy prep:** `backend/Dockerfile` (uv 0.11.7 + Python 3.12.13 slim, locked install without dev packages, runs as an unprivileged user, honours `$PORT`) and `render.yaml` (free web service, deploys the chapter branch only after CI passes, health check `/health`). Image tested locally: `/health` answers. Hugging Face Spaces was ruled out: Docker Spaces now need a paid plan.
+- **The user asked for safe packages only (D-012):** checked `httpx2` is the genuine successor of `httpx`; pinned all four images by digest; CI now runs `pip-audit` (no known vulnerabilities); `CLAUDE.md` rule 4 and the reviewer now require vetting and pinning. The user also asked whether the repos involved were theirs: only `ananyap18/Need-To-Know`; the image registries are public downloads.
+- **Waiting on the user:** a Render account (free, sign in with GitHub) to create the service from the blueprint.
+- **Next:** deploy, then check `/health` on the public URL.
+
 ## 2026-12-18 — CI on GitHub Actions
 - **Done:** `.github/workflows/ci.yml` runs on every push: backend lint, format, types, tests and the Claude Code hook tests; then gitleaks (checksum-verified download) self-tests on a planted fake token in a throwaway repo and scans the full history. First run green in 22 s: canary caught, 23 commits clean. Actions are pinned by commit hash.
 - **Cost check:** GitHub Free includes about $12/month of Actions compute for private repos (~2,000 Linux minutes); with no payment method on file, usage is blocked at the limit, never billed. The user asked whether it was free; it is.
