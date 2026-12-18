@@ -48,6 +48,9 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - pre-commit refuses to run while `.pre-commit-config.yaml` has unstaged changes: stage it with the commit that needs it.
 - Build apps with `create_app()` and test through the shared `client` fixture; don't import the module-level `app` in tests, so each test gets fresh state.
 - pytest treats warnings as errors. Fix a deprecation when it appears; silence one only with a targeted `filterwarnings` entry and a reason.
+- CI minutes: private repos on GitHub Free get a monthly allowance (~2,000 Linux minutes) and are blocked, not billed, past it while no payment method is on file. Keep CI on Linux runners and keep `cancel-in-progress`.
+- CI pins actions by commit hash with the version in a comment; update hash and comment together.
+- The GitHub CLI is signed in through the macOS keychain. The user's terminal sets `GH_TOKEN`, which overrides it there; to re-authenticate use `env -u GH_TOKEN gh auth login`.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.

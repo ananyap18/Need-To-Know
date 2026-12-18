@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — CI on GitHub Actions
+- **Done:** `.github/workflows/ci.yml` runs on every push: backend lint, format, types, tests and the Claude Code hook tests; then gitleaks (checksum-verified download) self-tests on a planted fake token in a throwaway repo and scans the full history. First run green in 22 s: canary caught, 23 commits clean. Actions are pinned by commit hash.
+- **Cost check:** GitHub Free includes about $12/month of Actions compute for private repos (~2,000 Linux minutes); with no payment method on file, usage is blocked at the limit, never billed. The user asked whether it was free; it is.
+- **GitHub CLI:** installed with Homebrew; the user signed it in (`env -u GH_TOKEN gh auth login`, because their terminal sets `GH_TOKEN`), keeping Git's own credentials as they were.
+- **Chapter 0 Done-when:** CI green ✓, fake secret blocked locally ✓ and in CI ✓; `/health` on a public URL is left (deploy task).
+- **Next:** zero-cost hello-world deploy of the API (verify the free tier first).
+
 ## 2026-12-18 — FastAPI app with /health
 - **Done:** `ntk.api.app` builds the app with a `create_app()` factory; `GET /health` returns `{"status": "ok", "version": ...}` and checks liveness only (no database, no model, no data). A shared `client` fixture in `tests/conftest.py` gives each test a fresh app. Verified on a live uvicorn server too.
 - **Also:** tests now fail on any warning (`filterwarnings = ["error"]`); swapped `httpx` for `httpx2`, which Starlette's test client now expects.
