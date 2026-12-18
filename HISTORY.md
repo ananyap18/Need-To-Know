@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: seed org
+- **Plan:** split the seed task into org, items, and richer text from Ollama (Ollama isn't installed; that part waits and gets asked about first).
+- **Done:** `data/acme/org.toml`: Acme Payments, 41 people, 21 groups plus the derived `people-managers`, with reporting lines. `ntk.seed.org` validates it and answers `groups_of`, `reports` and `direct_members`; `ntk.seed.load` writes it to the database. New `ntk` CLI (argparse) with `ntk seed [--replace]`. `pydantic` declared directly (it was already in the lockfile through FastAPI).
+- **Tests:** persona group facts, derived managers, 12 parametrized ways an org file is refused, and a database test that the RLS resolver gives every person exactly the groups the org file says. 57 tests green.
+- **Decision D-015:** one org file as the source for database, Keycloak and HR.
+- **Next:** seed items: about 400 documents, tickets and code files with access lists.
+
 ## 2026-12-18 — Chapter 1: Row-Level Security
 - **Done:** migration `0002` adds the role `ntk_app` (no login, no superuser, no `BYPASSRLS`, owns nothing), enables and forces RLS on `document` and `document_access`, and lets the role only `SELECT` those two tables. `ntk_current_principals()` turns the transaction's `ntk.user_id` into the user plus every group they're in, through nested groups; cycles terminate. `ntk.acl.identity.as_user(conn, user_id)` sets the identity per transaction with parameterized `set_config`.
 - **Tests:** 17 new forgotten-filter tests (`tests/db/test_rls.py`, helpers in `tests/roles.py`): no identity sees nothing; direct, group and nested-group access; unfiltered `count(*)`; other people's access entries hidden; a group id or unknown id as identity sees nothing; malformed identity fails; identity ends with its block; group cycles; the app role can't read identity tables or write anything; role attributes and `FORCE` checked from the catalog. 34 tests green.

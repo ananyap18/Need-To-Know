@@ -26,6 +26,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 | D-012 | Safe packages only: every dependency, image, action and tool is vetted (widely used, maintained, expected publisher and source repo, no look-alike names) and pinned (uv lockfile, image digest, action commit hash); `pip-audit` runs in CI | User asked for safe packages only. Supply-chain attacks target exactly look-alike names and moved tags | 2026-12-18 |
 | D-013 | Database access with psycopg 3 and hand-written, parameterized SQL (no ORM); schema changes as Alembic migrations written in plain SQL; settings with pydantic-settings | Row-Level Security policies, roles and grants are SQL anyway; an ORM would hide exactly the queries the leak tests must reason about. Alembic is the standard migration tool | 2026-12-18 |
 | D-014 | Row-Level Security via a `NOLOGIN` role `ntk_app` (read-only on `document` and `document_access`, no access to identity tables). Identity is `set_config('ntk.user_id', …, true)` per transaction (`ntk.acl.identity.as_user`); a `SECURITY DEFINER` function `ntk_current_principals()` expands the user into all their groups, nested groups included. The deployed app will log in as a separate login role that is a member of `ntk_app` | No password is needed until the app actually connects to the database; tests use `SET ROLE ntk_app`. `set_config` is the parameterized form of `SET LOCAL`. Only a `user` principal can start the expansion, so a group id as identity sees nothing | 2026-12-18 |
+| D-015 | `data/acme/org.toml` is the single source for Acme's people, nested groups and reporting lines; the database seed, Keycloak realm and mock HR system are generated from it. Validated by pydantic models in `ntk.seed.org` (unknown references, cycles, duplicate names, offboarded people in groups). `people-managers` is derived from reporting lines | TOML is in the standard library and readable; one source stops identity, data and HR from drifting; deriving managers avoids a list that can go stale | 2026-12-18 |
 
 ## Conventions
 - Branches: one per chapter, `chapter-N-<topic>`, off `main`; never commit to `main` directly.
@@ -72,6 +73,8 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Read the database as the app does with `tests.roles.seen_by(db, user_id)` or `app_role(db)`; build data with the builders as the admin. Expected failures under `app_role` need their own savepoint (`with pytest.raises(...), db.transaction():`), or `RESET ROLE` hits an aborted transaction.
 - Roles are cluster-wide: migration 0002 creates `ntk_app` only if missing, and its downgrade leaves the role in place.
 - A malformed `ntk.user_id` raises an error instead of matching rows (fails closed).
+- Acme edge cases on purpose: `quinn` is a contractor outside `all-staff`; `tess` has left and is in no group; `ravi` is an intern; `layoff-planning` and `incident-responders` cut across teams. Tests rely on them.
+- `ntk seed` writes as the admin and refuses a non-empty database unless given `--replace`, which truncates every seeded table. Run migrations first.
 - Group changes in Keycloak only reach tokens at the next token refresh. Check memberships server-side and keep access tokens short-lived, or revocations go stale.
 
 ## References
