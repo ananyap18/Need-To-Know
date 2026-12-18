@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 3: answer test and audit log
+- **Answer test:** `ntk eval answers --model ollama:<tag>` asks 25 questions as their personas through the real answer path (16 answerable with facts, 4 with no answer, 4 hidden from the asker); grades facts plus citations, refusals, JSON validity and time. Fake-model tests check the question set against the items and the matrix.
+- **Audit log (D-030):** migration 0008; every answer, declined ones included, records the question, model, chunks shown and cited. The app may only append events for its own identity.
+- **Ollama:** the user approved `brew install ollama` (formula, not the self-updating app). Candidates after checking the library: granite4:3b (IBM, Apache-2.0), qwen3:4b, phi4-mini (licences to confirm with `ollama show --license`). The install is still downloading over a slow connection.
+- **Next:** run the answer test on the three models; then tracing and `/ask`.
+
 ## 2026-12-18 — Chapter 2 merged; Chapter 3 brought up to date
 - **Merged:** the user merged PR #3 with a normal merge commit (`80cf486`); recorded as the convention (D-029).
 - **Done:** merged `main` into `chapter-3-cited-answers` (a rebase would have needed a force-push), keeping both sides of the docs; answers now pass the reranker to search.

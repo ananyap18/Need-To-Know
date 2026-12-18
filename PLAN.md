@@ -89,7 +89,7 @@
 - [ ] Richer Acme item text generated locally with the chosen model (from Chapter 1); relax the fixture drift test for rewritten text
 - [x] Prompt that marks document text as untrusted; structured JSON output with citations
 - [x] Citation check + "no existence hints" response policy
-- [ ] Audit log: who asked what, which chunks were used
+- [x] Audit log: who asked what, which chunks were used
 - [ ] Tracing with OpenTelemetry and a free self-hosted viewer (Arize Phoenix or Langfuse)
 - [ ] FastAPI `/ask` with streaming; tests reuse the matrix at the API layer with a fake model
 
