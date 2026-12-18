@@ -1,0 +1,155 @@
+# Retrieval questions over Acme's items, for choosing models (embeddings now, reranker later).
+#
+# Each question is worded differently from the item that answers it, so it tests meaning, not
+# word overlap. `relevant` lists every item slug that answers it. Questions ignore permissions:
+# they measure ranking quality; permission tests live elsewhere. A test checks every slug exists.
+
+[[questions]]
+id = "pto-days"
+query = "how many vacation days do employees get each year"
+relevant = ["handbook-paid-time-off"]
+
+[[questions]]
+id = "pto-carryover"
+query = "can I keep unused holiday for next year"
+relevant = ["handbook-paid-time-off"]
+
+[[questions]]
+id = "hotel-london"
+query = "what is the nightly accommodation limit when visiting London"
+relevant = ["handbook-travel-policy"]
+
+[[questions]]
+id = "meal-allowance"
+query = "daily food budget on business trips"
+relevant = ["handbook-expenses-and-reimbursements"]
+
+[[questions]]
+id = "home-office"
+query = "money for setting up a desk at home and internet costs"
+relevant = ["handbook-remote-work"]
+
+[[questions]]
+id = "lost-laptop"
+query = "my work computer was stolen, who do I tell and how fast"
+relevant = ["handbook-laptops-and-equipment"]
+
+[[questions]]
+id = "parental-leave"
+query = "how long is maternity leave"
+relevant = ["handbook-parental-leave"]
+
+[[questions]]
+id = "training-budget"
+query = "allowance for courses and conferences"
+relevant = ["handbook-learning-budget"]
+
+[[questions]]
+id = "mfa"
+query = "do I need a security key to access production"
+relevant = ["handbook-password-and-mfa-policy"]
+
+[[questions]]
+id = "pension"
+query = "does the company match retirement contributions"
+relevant = ["handbook-benefits-overview"]
+
+[[questions]]
+id = "promotion-timing"
+query = "when do promotions become effective"
+relevant = ["handbook-promotion-process"]
+
+[[questions]]
+id = "visitors"
+query = "bringing a guest into the office"
+relevant = ["handbook-office-and-visitors"]
+
+[[questions]]
+id = "incident-comms"
+query = "how quickly must an outage be announced internally"
+relevant = ["handbook-incident-communication"]
+
+[[questions]]
+id = "anonymous-report"
+query = "report fraud without giving my name"
+relevant = ["handbook-whistleblowing", "handbook-code-of-conduct"]
+
+[[questions]]
+id = "db-failover"
+query = "primary database went down, what are the recovery steps"
+relevant = ["runbook-postgres-failover"]
+
+[[questions]]
+id = "expired-cert"
+query = "TLS certificate about to expire"
+relevant = ["runbook-certificate-renewal", "platform-infra-scripts-rotate-certs-sh"]
+
+[[questions]]
+id = "duplicate-charges"
+query = "customers charged twice when a request is retried"
+relevant = ["design-idempotency-keys-for-the-payments-api"]
+
+[[questions]]
+id = "leaked-secret"
+query = "an API key was accidentally made public, what now"
+relevant = ["runbook-leaked-credential-response"]
+
+[[questions]]
+id = "fraud-model-revert"
+query = "the new fraud scoring model misbehaves, go back to the old one"
+relevant = ["runbook-fraud-model-rollback"]
+
+[[questions]]
+id = "discount-approval"
+query = "who signs off on a big price reduction for a customer"
+relevant = ["pricing-playbook"]
+
+[[questions]]
+id = "liability-bluefin"
+query = "maximum liability in our contract with Bluefin Coffee"
+relevant = ["msa-bluefin-coffee"]
+
+[[questions]]
+id = "vela-renewal"
+query = "plan for growing the Vela Airlines account"
+relevant = ["account-plan-vela-airlines"]
+
+[[questions]]
+id = "instant-payouts-why"
+query = "why are we building instant payouts"
+relevant = ["prd-instant-payouts"]
+
+[[questions]]
+id = "contractor-access"
+query = "what systems can external contractors use"
+relevant = ["contractor-onboarding"]
+
+[[questions]]
+id = "intern-demo"
+query = "when do interns present their final project"
+relevant = ["intern-program-2026"]
+
+[[questions]]
+id = "eng-levels"
+query = "what is expected of engineers at each seniority level"
+relevant = ["career-framework-engineering"]
+
+[[questions]]
+id = "refund-code"
+query = "source code that processes refunds"
+relevant = ["payments-service-src-payments-refunds-py", "payments-service-tests-test-refunds-py"]
+
+[[questions]]
+id = "pii-masking"
+query = "how personal data is hidden in analytics pipelines"
+relevant = ["data-pipelines-transforms-pii-masking-py", "design-pii-minimisation-in-analytics"]
+
+[[questions]]
+id = "active-merchants-sql"
+query = "query counting merchants with settled payments per day"
+relevant = ["data-pipelines-sql-active-merchants-sql", "data-pipelines-sql-revenue-by-day-sql"]
+
+[[questions]]
+id = "zero-trust"
+query = "replacing the VPN with identity-aware access"
+relevant = ["design-zero-trust-access-proxy"]

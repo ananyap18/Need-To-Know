@@ -69,6 +69,41 @@ def _acl_explain(args: argparse.Namespace) -> int:
     return 0
 
 
+CANDIDATE_MODELS = (
+    "BAAI/bge-small-en-v1.5",
+    "sentence-transformers/all-MiniLM-L6-v2",
+    "snowflake/snowflake-arctic-embed-s",
+    "jinaai/jina-embeddings-v2-small-en",
+    "BAAI/bge-base-en-v1.5",
+)
+
+
+def _eval_retrieval(args: argparse.Namespace) -> int:
+    from ntk.evals.retrieval import (
+        evaluate,
+        format_table,
+        load_questions,
+        passages,
+        save_report,
+    )
+    from ntk.ingest.embedding import Embedder, FakeEmbedder, FastEmbedder
+    from ntk.seed.items import load_manifest
+
+    corpus = passages(load_manifest())
+    questions = load_questions()
+    scores = []
+    for name in ["fake", *(args.model or CANDIDATE_MODELS)]:
+        print(f"Evaluating {name} on {len(corpus)} passages...", flush=True)
+        embedder: Embedder = FakeEmbedder() if name == "fake" else FastEmbedder(name)
+        scores.append(evaluate(embedder, questions, corpus))
+    print(format_table(scores))
+    for s in scores:
+        if s.misses:
+            print(f"{s.model} missed: {', '.join(s.misses)}")
+    print(f"Report: {save_report(scores, len(corpus))}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ntk", description=__doc__)
     parser.add_argument("--version", action="version", version=f"ntk {__version__}")
@@ -82,6 +117,12 @@ def build_parser() -> argparse.ArgumentParser:
         "generate", help="regenerate Acme's items and Keycloak realm from data/acme/org.toml"
     )
     gen.set_defaults(run=_generate)
+    ev = commands.add_parser("eval", help="run an evaluation")
+    ev_commands = ev.add_subparsers(dest="eval_command", required=True)
+    ret = ev_commands.add_parser("retrieval", help="compare embedding models on Acme questions")
+    ret.add_argument("--model", action="append", help="a fastembed model (repeatable)")
+    ret.set_defaults(run=_eval_retrieval)
+
     acl = commands.add_parser("acl", help="inspect permissions (admin only)")
     acl_commands = acl.add_subparsers(dest="acl_command", required=True)
     exp = acl_commands.add_parser(
