@@ -23,6 +23,7 @@ from ntk.answer.prompt import SCHEMA, build_messages, source_id
 from ntk.ingest.embedding import Embedder
 from ntk.llm.models import ChatModel
 from ntk.search.engine import Hit, search
+from ntk.search.rerank import Reranker
 
 NO_ANSWER = "I couldn't find an answer to that in the documents available to you."
 SOURCES = 8  # search hits given to the model
@@ -106,10 +107,13 @@ def answer(
     *,
     embedder: Embedder,
     model: ChatModel,
+    reranker: Reranker | None = None,
     sources: int = SOURCES,
 ) -> Answer:
     """Answer `question` for `user_id`. `conn` must act as the app role (search checks)."""
-    hits = tuple(search(conn, user_id, question, embedder=embedder, limit=sources))
+    hits = tuple(
+        search(conn, user_id, question, embedder=embedder, reranker=reranker, limit=sources)
+    )
     if not hits:
         return Answer(NO_ANSWER, (), False, hits)
     raw = model.complete(build_messages(question, hits), schema=SCHEMA)

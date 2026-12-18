@@ -17,6 +17,7 @@ from ntk.answer.answer import NO_ANSWER, Answer, answer, check_citations
 from ntk.ingest.embedding import make_embedder
 from ntk.llm.models import FakeModel, Message
 from ntk.search.engine import Hit
+from ntk.search.rerank import FakeReranker
 from tests.builders import Conn
 from tests.roles import app_role
 
@@ -30,7 +31,9 @@ def _reply(found: bool, text: str, citations: Sequence[str]) -> str:
 def _ask(conn: Conn, person: str, question: str, model: FakeModel) -> Answer:
     user_id: UUID = principals_of(conn, person)[person].id
     with app_role(conn):
-        return answer(conn, user_id, question, embedder=EMBEDDER, model=model)
+        return answer(
+            conn, user_id, question, embedder=EMBEDDER, model=model, reranker=FakeReranker()
+        )
 
 
 def _cite_everything(messages: Sequence[Message]) -> str:
