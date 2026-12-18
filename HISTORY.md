@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: `ntk acl explain`
+- **Done:** `ntk acl explain --as USER --doc SLUG` prints ALLOWED or DENIED, who the item is shared with, and the membership chains (or the reason it's denied); without `--doc` it lists the user's groups with chains. Unknown users and documents exit with code 2. Output ends with an admin-only notice, since it reveals access lists of hidden items. Formatting lives in `ntk.acl.report`.
+- **Tests:** run as a real command against the seeded Acme database: every persona × honeypot matches the matrix's verdict and reason; the PLAN example prints exactly as expected; group listings match the matrix's chains; unknown user, group-as-user and unknown document are errors. 217 tests green.
+- **Chapter 1 Done-when:** matrix passes for every persona ✓; a raw `SELECT *` as the app role returns only allowed rows ✓; `acl explain` shows each decision with its reason ✓; each persona gets from the mock HR system only the pay its rules allow ✓.
+- **Next:** the optional Ollama task (richer item text) needs the user's go-ahead; otherwise open the Chapter 1 pull request.
+
 ## 2026-12-18 — Chapter 1: property and bypass tests
 - **Done:** Hypothesis builds random small orgs (nesting and loops allowed) and checks that RLS, the resolver and a plain reference agree for every user, that no identity sees nothing, and that adding a membership never removes access. A deliberately broken reference was caught, so the test can fail. Bypass tests as the app role: `SELECT *` per persona equals the matrix; turning row security off is refused; column statistics reveal nothing; no creating functions or temp tables; no role memberships; a leaky function in WHERE sees only allowed rows. Migration `0003` revokes TEMP from PUBLIC (defence in depth). 187 tests green.
 - **Next:** `ntk acl explain --as <user> --doc <slug>`.

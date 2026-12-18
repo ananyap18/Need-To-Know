@@ -24,6 +24,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 
 ## Commands (available once the Chapter 0 tooling task lands)
 - Tests: `cd backend && uv run pytest`
+- Explain a permission decision (admin only): `cd backend && uv run ntk acl explain --as bob --doc hr-hiring-plan` (omit `--doc` to list the user's groups)
 - Run the mock HR service locally: `cd backend && uv run uvicorn mockhr.app:app --port 8100` (needs Keycloak for real tokens)
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
 - Load the Acme seed: `cd backend && uv run ntk seed` (`--replace` reloads it, deleting what's there)
