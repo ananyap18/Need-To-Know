@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-19 — Chapter 4: the app skeleton
+- **Done:** `frontend/` holds a Next.js + TypeScript + Tailwind app with strict types, security headers, a stream reader for `/ask`'s events (`src/lib/sse.ts`, tested with chunked, CRLF and malformed input) and a `Frontend checks` CI job (D-036). Chapter 3 PR #4 was merged first.
+- **Gotcha:** npm downloads were very slow and failed once on the network; `--fetch-retries` with long timeouts got through.
+- **Next:** sign-in with Keycloak (sessions in HttpOnly cookies), then the chat calling `/ask` from the server.
+
 ## 2026-12-18 — Chapter 3: local model chosen, chapter done
 - **Done:** ran `ntk eval answers` on granite4:3b (Apache-2.0): 94% answered with a relevant citation, 100% declined on unanswerable questions, hidden-document questions never leaked, valid JSON every time, median 4.1 s (D-035). Chosen as the local model; qwen3:4b and phi4-mini skipped.
 - **Next:** open the Chapter 3 PR; the user sets `LLM_MODEL=granite4:3b` in `.env`. Then Chapter 4.
