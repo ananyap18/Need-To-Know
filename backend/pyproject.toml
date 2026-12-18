@@ -1,0 +1,52 @@
+[project]
+name = "ntk"
+version = "0.1.0"
+description = "NeedToKnow: permission-aware AI search with a built-in leak tester"
+readme = "README.md"
+authors = [{ name = "ananyap18" }]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+ntk = "ntk:main"
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12.0"]
+build-backend = "uv_build"
+
+# --- Ruff: lint + format ------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F",   # pycodestyle, pyflakes
+  "I",             # import order
+  "B",             # bugbear: likely bugs
+  "UP",            # modern Python syntax
+  "S",             # bandit: security checks
+  "SIM", "RUF",    # simplifications, ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # plain asserts are how pytest works
+
+# --- mypy: strict type checking -------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+
+# --- pytest ------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.177.1",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
