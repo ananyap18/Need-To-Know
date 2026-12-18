@@ -3,7 +3,7 @@
 The handbook: decisions and why, rules that must never break, conventions, gotchas. Update it whenever something is decided or learned. (`HISTORY.md` is the diary of what happened when.)
 
 ## Core invariants (never break)
-1. Permission filtering happens in the same SQL query as the search. The AI model only ever receives chunks the user may see.
+1. Postgres Row-Level Security enforces permissions on every table holding document content (documents, chunks, cached answers, chat memory). The AI model only ever receives chunks the user may see.
 2. Answers, refusals, citations, caches and chat memory never reveal that a hidden document exists.
 3. Agent tools run with the asking user's permissions, never more.
 4. No secrets in the repo, ever.
@@ -13,7 +13,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 |---|---|---|---|
 | D-001 | Zero cost: only free tools, models and hosting tiers | User requirement | 2026-12-18 |
 | D-002 | Backend in Python 3.12 + FastAPI, managed with uv | AI tooling is Python-first; typed requests and automatic API docs; system Python (3.9) is too old | 2026-12-18 |
-| D-003 | Postgres + pgvector + full-text search; access lists (principals) stored on every chunk | The permission check runs inside the search query; one system to secure and test | 2026-12-18 |
+| D-003 | Postgres + pgvector + full-text search; access lists (principals) on every chunk, enforced by Row-Level Security policies | The database itself enforces permissions, so even a query that forgets to filter can't leak; one system to secure and test | 2026-12-18 |
 | D-004 | AI model: local open model via Ollama for building and evals; free hosted tier only for the public demo; provider interface keeps Claude possible later | Zero cost, unlimited eval runs, data stays local | 2026-12-18 |
 | D-005 | Frontend: Next.js + TypeScript + Tailwind, hosted on Vercel's free tier | Most-requested frontend stack; free hosting | 2026-12-18 |
 | D-006 | Sign in with GitHub is the only login. The Acme demo uses an audited "view as" persona switch for signed-in visitors. Keycloak/LDAP dropped | User choice: one simple login method | 2026-12-18 |
@@ -29,6 +29,10 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 ## Gotchas
 - This Mac's system Python is 3.9. Always use the uv-managed 3.12 (`uv run ...`).
 - Docker Desktop must be running for the local database.
+- Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
+- Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.
+- RLS stops forgotten filters, not SQL injection (injected SQL could set its own identity). Keep every query parameterized.
+- Postgres evaluates RLS conditions before non-leakproof query conditions, which can change index use. Check `EXPLAIN ANALYZE` after search changes.
 
 ## Glossary
 - **Principal:** a user or group that can be granted access.

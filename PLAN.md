@@ -1,7 +1,7 @@
 # NeedToKnow — Project Plan
 
 > **30-second summary of the whole project**
-> NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced inside the database query, before any AI model sees the text. An agent can do multi-step research, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
+> NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
 **Status:** Chapter 0 in progress · **Repo:** private until the demo works (made public in Chapter 9)
 
@@ -16,14 +16,14 @@
 - **No secrets in git, ever.** `.env` stays local; `.env.example` lists names only. gitleaks runs before every commit and in CI.
 - **Tests are reused, not repeated.** One permission matrix (who may see what) drives the tests at every layer.
 - **Small commits** with Conventional Commit messages (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`, `ci:`).
-- **The core rule:** permission filtering happens in the same SQL query as the search. The AI model only ever receives text the user may see, and answers never reveal that a hidden document exists.
+- **The core rule:** Postgres Row-Level Security filters every row of document content by the user's permissions, so even a query that forgets to filter can't return restricted text. The AI model only ever receives text the user may see, and answers never reveal that a hidden document exists.
 
 ## Chapters at a glance
 | # | Chapter | What it shows in interviews |
 |---|---|---|
 | 0 | Foundations & agentic harness | Agentic dev workflow, CI, secret safety, deployment |
-| 1 | Acme & the permission model | Data modelling, nested groups, test design |
-| 2 | Secure hybrid search | pgvector, full-text search, reranking, authorization in SQL, property-based tests |
+| 1 | Acme & the permission model | Data modelling, nested groups, Postgres Row-Level Security, test design |
+| 2 | Secure hybrid search | pgvector, full-text search, reranking, search under Row-Level Security, query-plan checks, property-based tests |
 | 3 | Cited answers | Local LLMs, structured outputs, citations, tracing |
 | 4 | Chat UI + GitHub sign-in | Next.js + TypeScript, OAuth, end-to-end tests |
 | 5 | Agentic search | Tool-using agent, permission-scoped tools, prompt-injection defence, safe memory |
@@ -50,24 +50,26 @@
 **Done when:** CI is green, `/health` answers on a public URL, and a fake secret is blocked both locally and in CI.
 
 ## Chapter 1 — Acme & the permission model
-> **30-second summary:** Invent a believable company (Acme: about 40 people, nested teams, about 400 documents including sensitive ones like salary bands and a layoff plan) and decide once, in one table, who may see each document. That table becomes the single source of truth every later test reuses.
+> **30-second summary:** Invent a believable company (Acme: about 40 people, nested teams, about 400 documents, tickets and code files, including sensitive ones like salary bands and a layoff plan) and decide once, in one table, who may see each item. That table becomes the single source of truth every later test reuses. Postgres Row-Level Security then enforces it inside the database: the app connects as a role that can't bypass it, and a request without an identity sees nothing.
 
 - [ ] Schema: users, groups (nested), memberships, documents, access entries
-- [ ] Seed data: people, teams, templated documents plus locally generated (Ollama) documents, committed as fixtures
+- [ ] Row-Level Security: policies on every table holding document content; an app role that can't bypass them; the user's identity set with `SET LOCAL` inside each transaction; no identity means no rows
+- [ ] Seed data: people, teams, and mock documents, tickets and code (templated plus locally generated with Ollama), committed as fixtures
 - [ ] Sensitive "honeypot" documents for the leak tests
 - [ ] Permission resolver: user → all principals, with nested groups expanded
 - [ ] `permission_matrix`: persona × document → allowed + reason
-- [ ] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance
+- [ ] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance; "forgotten filter" tests run a raw `SELECT *` as the app role and must see only allowed rows; a request without an identity must see nothing
 - [ ] CLI: `ntk acl explain --as bob --doc hr-hiring-plan`
 
-**Done when:** the matrix passes for every persona and `acl explain` shows each decision with its reason.
+**Done when:** the matrix passes for every persona, a raw `SELECT *` as the app role returns only allowed rows, and `acl explain` shows each decision with its reason.
 
 ## Chapter 2 — Secure hybrid search
-> **30-second summary:** Split documents into chunks, embed them with a free local model, and store text, vectors and allowed principals together in Postgres. One SQL query does keyword search, vector search and the permission filter together, so an unauthorised chunk can never come back. A local reranker sharpens the top results.
+> **30-second summary:** Split documents into chunks, embed them with a free local model, and store text, vectors and allowed principals together in Postgres. One SQL query does keyword and vector search while Row-Level Security filters it by permission inside the database, so an unauthorised chunk can never come back. A local reranker sharpens the top results.
 
 - [ ] Chunking with source positions (needed for citations)
 - [ ] Local embeddings; choose the model with a small retrieval test
-- [ ] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, filtered by principals in the same query
+- [ ] Hybrid search: pgvector + full-text, merged with reciprocal rank fusion, running under Row-Level Security
+- [ ] Query plans checked with `EXPLAIN ANALYZE` with Row-Level Security on: indexes still used; latency measured with and without it
 - [ ] Reranking with a free local cross-encoder; keep it only if the retrieval test improves
 - [ ] CLI: `ntk search --as bob "hiring plan"`
 - [ ] Tests: matrix reused at the search layer; Hypothesis property "results ⊆ allowed" for random users and queries; latency baseline
