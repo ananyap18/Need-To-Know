@@ -53,7 +53,7 @@
 ## Chapter 1 — Acme & the permission model
 > **30-second summary:** Invent a believable company (Acme: about 40 people, nested teams, about 400 documents, tickets and code files, including sensitive ones like salary bands and a layoff plan) and decide once, in one table, who may see each item. That table becomes the single source of truth every later test reuses. Postgres Row-Level Security then enforces it inside the database: the app connects as a role that can't bypass it, and a request without an identity sees nothing. Pay lives apart, in a small mock HR system (a stand-in for Workday) that enforces its own rules.
 
-- [ ] Schema: users, groups (nested), memberships, documents, access entries
+- [x] Schema: users, groups (nested), memberships, documents, access entries
 - [ ] Row-Level Security: policies on every table holding document content; an app role that can't bypass them; the user's identity set with `SET LOCAL` inside each transaction; no identity means no rows
 - [ ] Seed data: people, teams, and mock documents, tickets and code (templated plus locally generated with Ollama), committed as fixtures
 - [ ] Keycloak realm generated from the same seed (users, nested groups), so identity and data never drift

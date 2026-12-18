@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: schema
+- **Done:** migration `0001` creates `principal` (users and groups), `app_user`, `app_group`, `group_member` (nested groups), `document` and `document_access`. Constraints keep the data well-formed regardless of the writer: user and group rows must point at the right kind of principal, only groups have members, no group contains itself, names and slugs are lowercase-dash, access entries cascade with their document. Settings (`ntk.config`) keep the password secret.
+- **Tests:** shared fixtures (throwaway migrated database, per-test rollback) and builders (`make_user`, `make_group`, `add_member`, `make_doc`, `grant`); 13 schema tests including a migration upgrade/downgrade round trip. CI now has a Postgres service; 17 tests green there.
+- **Decision D-013:** psycopg + plain parameterized SQL, Alembic migrations in SQL, no ORM.
+- **Next:** Row-Level Security: an app role that can't bypass it, identity via `SET LOCAL`, no identity means no rows.
+
 ## 2026-12-18 — Chapter 0 merged; Chapter 1 started
 - **Merged:** PR #1 (`chapter-0-foundations` → `main`, merge commit `676353d`) by the user; CI green on `main`. The user also switched the Render Blueprint to `main`; the live API now deploys from `main`.
 - **Started:** branch `chapter-1-acme-permissions`; `render.yaml` now names `main` too (it changes on `main` only when this chapter merges, so Render won't switch back in between).

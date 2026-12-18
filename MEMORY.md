@@ -24,6 +24,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 | D-010 | One branch per chapter (`chapter-N-<topic>`), merged into `main` through a pull request when the chapter's Done-when check passes | User choice: keeps each chapter's work together and `main` stable. Chapter 0's first tasks landed on `main` before this rule | 2026-12-18 |
 | D-011 | Personal records in a system with its own permissions (pay in Workday) are looked up live by an agent tool with the user's own token, never indexed. The demo uses a small mock HR service (rules: own pay, HR sees all, managers see direct reports') because Workday has no free access | Nothing to mirror or keep in sync, always current, no admin credential, no salaries stored in NeedToKnow. Indexing stays for searchable content (documents, tickets, code). Proposed by Claude after the user asked about pay in Workday; user agreed | 2026-12-18 |
 | D-012 | Safe packages only: every dependency, image, action and tool is vetted (widely used, maintained, expected publisher and source repo, no look-alike names) and pinned (uv lockfile, image digest, action commit hash); `pip-audit` runs in CI | User asked for safe packages only. Supply-chain attacks target exactly look-alike names and moved tags | 2026-12-18 |
+| D-013 | Database access with psycopg 3 and hand-written, parameterized SQL (no ORM); schema changes as Alembic migrations written in plain SQL; settings with pydantic-settings | Row-Level Security policies, roles and grants are SQL anyway; an ORM would hide exactly the queries the leak tests must reason about. Alembic is the standard migration tool | 2026-12-18 |
 
 ## Conventions
 - Branches: one per chapter, `chapter-N-<topic>`, off `main`; never commit to `main` directly.
@@ -56,6 +57,11 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - `pip-audit -r requirements.txt` builds a temporary venv, and `ensurepip` crashes on this Mac. Audit the installed environment instead: `uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages` (from `backend/`).
 - Updating a pinned image: change the tag and the digest together; get the multi-platform digest with `docker buildx imagetools inspect <image:tag>`.
 - The Render service deploys whatever branch the Blueprint is linked to; `branch:` in `render.yaml` and the Blueprint's branch in the Render dashboard must move to `main` together after a chapter merges. `HEAD /health` returns 405 (GET only); point uptime checks at GET.
+- Database tests need Postgres: locally `docker compose up -d db` (settings from `.env`), in CI a service container with trust auth (no password in the workflow). They run in a throwaway database `ntk_test`, recreated per test session.
+- The `db` fixture wraps each test in a transaction that is always rolled back. Inside a test, wrap statements that should fail in `with db.transaction():` (a savepoint), or the connection is unusable afterwards.
+- `Settings.admin_conninfo()` returns a connection string that contains the password: pass it straight to `psycopg.connect`, never log it. `admin_url()` is safe to print (SQLAlchemy masks the password).
+- Alembic needs `path_separator = os` in `alembic.ini`, or it raises a DeprecationWarning, which our tests treat as an error.
+- `tests/` is a package (`__init__.py` files) and pytest puts `backend/` on the path, so helpers import as `tests.builders`; without that, mypy sees the file twice.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.
