@@ -1,0 +1,4 @@
+# platform-infra/ci/build.yml. Maintainer: Chen Wei.
+name: build
+steps:
+  - run: make build

@@ -10,18 +10,36 @@ from ntk.config import get_settings
 
 
 def _seed(args: argparse.Namespace) -> int:
+    from ntk.seed.items import load_manifest, problems, write_items
     from ntk.seed.load import clear, is_empty, write_org
     from ntk.seed.org import load_org
 
     org = load_org()
+    manifest = load_manifest()
+    found = problems(manifest, org)
+    if found:
+        print("The items don't match the org:\n- " + "\n- ".join(found))
+        return 1
     with psycopg.connect(get_settings().admin_conninfo()) as conn, conn.transaction():
         if not is_empty(conn):
             if not args.replace:
                 print("The database already has data; pass --replace to reload the seed.")
                 return 1
             clear(conn)
-        write_org(conn, org)
-    print(f"Seeded {len(org.people)} people and {len(org.group)} groups.")
+        write_items(conn, manifest, write_org(conn, org))
+    print(
+        f"Seeded {len(org.people)} people, {len(org.group)} groups and {len(manifest.items)} items."
+    )
+    return 0
+
+
+def _generate_items(args: argparse.Namespace) -> int:
+    from ntk.seed.generate import generate, write
+    from ntk.seed.org import load_org
+
+    specs = generate(load_org())
+    write(specs)
+    print(f"Wrote {len(specs)} items to data/acme/.")
     return 0
 
 
@@ -33,6 +51,9 @@ def build_parser() -> argparse.ArgumentParser:
     seed = commands.add_parser("seed", help="load the Acme seed into the local database")
     seed.add_argument("--replace", action="store_true", help="delete existing data first")
     seed.set_defaults(run=_seed)
+
+    gen = commands.add_parser("generate-items", help="regenerate data/acme/items from templates")
+    gen.set_defaults(run=_generate_items)
     return parser
 
 

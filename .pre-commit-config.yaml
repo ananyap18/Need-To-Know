@@ -32,11 +32,13 @@ repos:
         entry: uv run --locked --project backend ruff check --force-exclude --fix
         language: system
         types_or: [python, pyi]
+        exclude: ^data/acme/items/  # generated fixtures: `ntk generate-items` owns them
       - id: ruff-format
         name: ruff format
         entry: uv run --locked --project backend ruff format --force-exclude
         language: system
         types_or: [python, pyi]
+        exclude: ^data/acme/items/  # generated fixtures: `ntk generate-items` owns them
 
   # --- Commit messages: Conventional Commits, first line at most 72 chars ---
   - repo: local

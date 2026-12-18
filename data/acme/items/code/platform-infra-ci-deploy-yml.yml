@@ -1,0 +1,4 @@
+# platform-infra/ci/deploy.yml. Maintainer: Bob Tanaka.
+name: deploy
+steps:
+  - run: make deploy
