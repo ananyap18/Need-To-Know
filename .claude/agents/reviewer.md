@@ -29,7 +29,7 @@ first; they hold the rules.
 3. **Tests.** Tests reuse the permission matrix, shared fixtures and builders (`make_doc`,
    `make_user`) instead of copy-pasted setup; unit and integration tests use the fake model.
    Invariants like "results ⊆ allowed" use Hypothesis.
-4. **Zero cost.** No new dependency or service that needs a card or a paid tier.
+4. **Zero cost and safe packages.** No new dependency or service that needs a card or a paid tier. Every new package, image or action is well known, from the expected publisher (no look-alike names), and pinned (lockfile, image digest, action commit hash).
 5. **Hygiene.** Conventional Commit messages, one logical change per commit, no commits on
    `main`, `PLAN.md` / `HISTORY.md` / `MEMORY.md` updated for finished tasks.
 
