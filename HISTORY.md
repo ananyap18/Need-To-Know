@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Plan updated: pay is looked up live in a mock HR system
+- **Question from the user:** if pay lives in Workday, does an employee get their own CTC but not their manager's?
+- **Decision (D-011):** personal records in a system with its own permissions are looked up live with the user's own sign-in, never indexed. The source system enforces its rules, so NeedToKnow has nothing to mirror, no admin credential and no stored salaries. Indexing stays for searchable content.
+- **Plan:** Chapter 1 adds a mock HR service (own pay, HR sees all, managers see direct reports') and pay records in the permission matrix; Chapter 5 adds the `get_compensation` tool (denied looks like not found, never cached, audited without figures); Chapter 6 adds pay attacks; Chapter 9 deploys the mock too.
+- **Also:** put the decisions table back in order (D-010 had landed above D-009).
+- **Next:** Chapter 0: Docker Compose.
+
 ## 2026-12-18 — Branch per chapter, GitHub remote, agentic harness
 - **GitHub:** repo `ananyap18/Need-To-Know` created by the user; it started public, so it was made private before the first push (D-007). `main` and `chapter-0-foundations` are pushed.
 - **Branches:** one branch per chapter, merged into `main` by pull request when the chapter is done (D-010). A pre-commit hook blocks direct commits to `main`.

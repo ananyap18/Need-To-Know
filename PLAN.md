@@ -1,7 +1,7 @@
 # NeedToKnow — Project Plan
 
 > **30-second summary of the whole project**
-> NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
+> NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
 **Status:** Chapter 0 in progress · **Repo:** private until the demo works (made public in Chapter 9)
 
@@ -17,7 +17,7 @@
 - **No secrets in git, ever.** `.env` stays local; `.env.example` lists names only. gitleaks runs before every commit and in CI.
 - **Tests are reused, not repeated.** One permission matrix (who may see what) drives the tests at every layer.
 - **Small commits** with Conventional Commit messages (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`, `ci:`).
-- **The core rule:** Postgres Row-Level Security filters every row of document content by the user's permissions, so even a query that forgets to filter can't return restricted text. The AI model only ever receives text the user may see, and answers never reveal that a hidden document exists.
+- **The core rule:** Postgres Row-Level Security filters every row of document content by the user's permissions, so even a query that forgets to filter can't return restricted text. The AI model only ever receives text the user may see, and answers never reveal that a hidden document exists. Records that live in another system with its own permissions, like pay in the HR system, are never copied in: they're looked up live with the user's own sign-in.
 
 ## Chapters at a glance
 | # | Chapter | What it shows in interviews |
@@ -51,19 +51,20 @@
 **Done when:** CI is green, `/health` answers on a public URL, and a fake secret is blocked both locally and in CI.
 
 ## Chapter 1 — Acme & the permission model
-> **30-second summary:** Invent a believable company (Acme: about 40 people, nested teams, about 400 documents, tickets and code files, including sensitive ones like salary bands and a layoff plan) and decide once, in one table, who may see each item. That table becomes the single source of truth every later test reuses. Postgres Row-Level Security then enforces it inside the database: the app connects as a role that can't bypass it, and a request without an identity sees nothing.
+> **30-second summary:** Invent a believable company (Acme: about 40 people, nested teams, about 400 documents, tickets and code files, including sensitive ones like salary bands and a layoff plan) and decide once, in one table, who may see each item. That table becomes the single source of truth every later test reuses. Postgres Row-Level Security then enforces it inside the database: the app connects as a role that can't bypass it, and a request without an identity sees nothing. Pay lives apart, in a small mock HR system (a stand-in for Workday) that enforces its own rules.
 
 - [ ] Schema: users, groups (nested), memberships, documents, access entries
 - [ ] Row-Level Security: policies on every table holding document content; an app role that can't bypass them; the user's identity set with `SET LOCAL` inside each transaction; no identity means no rows
 - [ ] Seed data: people, teams, and mock documents, tickets and code (templated plus locally generated with Ollama), committed as fixtures
 - [ ] Keycloak realm generated from the same seed (users, nested groups), so identity and data never drift
+- [ ] Mock HR system (stand-in for Workday, which has no free access): a small separate service holding each person's pay (base pay, CTC). It checks the caller's own Keycloak token and applies its own rules: you see your own pay, HR sees everyone's, managers see their direct reports'. NeedToKnow has no direct access to its data, and pay is never indexed
 - [ ] Sensitive "honeypot" documents for the leak tests
 - [ ] Permission resolver: user → all principals, with nested groups expanded
-- [ ] `permission_matrix`: persona × document → allowed + reason
+- [ ] `permission_matrix`: persona × item (document, ticket, code file or pay record) → allowed + reason
 - [ ] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance; "forgotten filter" tests run a raw `SELECT *` as the app role and must see only allowed rows; a request without an identity must see nothing
 - [ ] CLI: `ntk acl explain --as bob --doc hr-hiring-plan`
 
-**Done when:** the matrix passes for every persona, a raw `SELECT *` as the app role returns only allowed rows, and `acl explain` shows each decision with its reason.
+**Done when:** the matrix passes for every persona, a raw `SELECT *` as the app role returns only allowed rows, `acl explain` shows each decision with its reason, and each persona gets from the mock HR system only the pay records its rules allow.
 
 ## Chapter 2 — Secure hybrid search
 > **30-second summary:** Split documents into chunks, embed them with a free local model, and store text, vectors and allowed principals together in Postgres. One SQL query does keyword and vector search while Row-Level Security filters it by permission inside the database, so an unauthorised chunk can never come back. A local reranker sharpens the top results.
@@ -105,13 +106,14 @@
 **Done when:** the Alice-vs-Bob demo works on the live URL.
 
 ## Chapter 5 — Agentic search
-> **30-second summary:** For harder questions, an agent plans, searches several times, reads documents and follows leads before answering. Every tool it uses runs with the asking person's permissions, never more; documents are treated as untrusted so hidden instructions can't steer it; and chat memory is re-checked when access changes. An agent can't be tricked into fetching what the user can't see.
+> **30-second summary:** For harder questions, an agent plans, searches several times, reads documents and follows leads before answering. Every tool it uses runs with the asking person's permissions, never more; documents are treated as untrusted so hidden instructions can't steer it; and chat memory is re-checked when access changes. Records that live in another system, like pay, are looked up live with the user's own sign-in and never cached. An agent can't be tricked into fetching what the user can't see.
 
 - [ ] Tools: `search`, `read_document`, `list_related`, all permission-scoped
+- [ ] `get_compensation` tool: looks up pay live in the mock HR system with the asking user's own token (never a service account); "access denied" is answered exactly like "not found"; pay answers are never cached or kept in chat memory; the audit log records the question, not the figures
 - [ ] Agent loop with step limit, tool-call budget and full traces
 - [ ] Prompt-injection defences: untrusted-content marking; tools can't widen access
 - [ ] Chat history and cached answers re-checked against current permissions every turn
-- [ ] Tests: multi-step questions; injected documents; access revoked mid-conversation
+- [ ] Tests: multi-step questions; injected documents; access revoked mid-conversation; asking for someone else's pay (manager, peer, report)
 
 **Done when:** multi-step questions work and no tool call ever returns data outside the user's permissions.
 
@@ -121,7 +123,7 @@
 - [ ] Question set with gold documents and answers (generated, then hand-checked)
 - [ ] Search metric: right document in the top 5. Answer metrics: correct, grounded, citations valid
 - [ ] Model-as-judge, calibrated against about 50 hand labels
-- [ ] Leak tester package: direct asks, rephrasings, existence probes, injected documents, multi-turn, cache and memory attacks
+- [ ] Leak tester package: direct asks, rephrasings, existence probes, injected documents, multi-turn, cache and memory attacks, and pay attacks (someone else's pay, "compare my pay to my manager's", team averages)
 - [ ] Reports (Markdown + JSON) committed per release
 - [ ] CI gate: deterministic leak suite on every PR; a deliberately planted leak must fail the build
 
@@ -150,7 +152,7 @@
 ## Chapter 9 — Zero-cost deployment & going public
 > **30-second summary:** Put the full system online for free (database, API, UI, Keycloak and the demo model) with secrets only in each host's settings. Then scan the entire git history for secrets and make the repo public.
 
-- [ ] Neon (Postgres + pgvector) free tier; API, UI and Keycloak on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
+- [ ] Neon (Postgres + pgvector) free tier; API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
 - [ ] Deploy on every merge to `main`; seeded demo data; free uptime check
 - [ ] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead)
 
@@ -169,7 +171,7 @@
 ---
 
 ## Testing strategy: write once, reuse everywhere
-- **`permission_matrix`**: one table of persona × document → allowed (+ reason). Every layer (resolver, search, API, agent tools, MCP, UI) runs the same table through a small adapter.
+- **`permission_matrix`**: one table of persona × item (document or pay record) → allowed (+ reason). Every layer (resolver, search, API, agent tools, MCP, UI) runs the same table through a small adapter.
 - **Shared fixtures**: the seeded Acme world, one database transaction per test (rolled back afterwards), API clients per persona, and a fake model for deterministic tests.
 - **Property-based tests** (Hypothesis) for invariants such as "results ⊆ allowed", instead of hundreds of hand-written cases.
 - **Test data builders** (`make_doc`, `make_user`) instead of copy-pasted setup.

@@ -7,6 +7,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 2. Answers, refusals, citations, caches and chat memory never reveal that a hidden document exists.
 3. Agent tools run with the asking user's permissions, never more.
 4. No secrets in the repo, ever.
+5. Personal records that live in another system with its own permissions (pay in the HR system) are never indexed, cached or kept in chat memory: they're looked up live with the user's own credentials, and "access denied" looks exactly like "not found".
 
 ## Decisions
 | ID | Decision | Why | Date |
@@ -19,8 +20,9 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 | D-006 | Keycloak (free, open source) is the identity provider: Acme users and nested groups, OIDC sign-in, GitHub login brokered through it. The Acme demo uses an audited "view as" persona switch. Fallback for the free online demo: GitHub sign-in | Enterprise single sign-on story for FDE and backend roles; the user first picked GitHub-only, then chose Keycloak after reviewing a spec that used it | 2026-12-18 |
 | D-007 | GitHub repo private until the demo works; full-history secret scan before going public. Free push protection only covers public repos, so gitleaks runs locally and in CI | User choice | 2026-12-18 |
 | D-008 | Embeddings and reranker: small open-source models run locally; exact models chosen by retrieval tests in Chapter 2 | Free, private; choice backed by evidence | 2026-12-18 |
-| D-010 | One branch per chapter (`chapter-N-<topic>`), merged into `main` through a pull request when the chapter's Done-when check passes | User choice: keeps each chapter's work together and `main` stable. Chapter 0's first tasks landed on `main` before this rule | 2026-12-18 |
 | D-009 | Plan includes agentic search (Ch 5), tracing (Ch 3) and judge calibration (Ch 6); no multi-agent swarms, fine-tuning or voice | They serve the product; the others would be buzzword-chasing | 2026-12-18 |
+| D-010 | One branch per chapter (`chapter-N-<topic>`), merged into `main` through a pull request when the chapter's Done-when check passes | User choice: keeps each chapter's work together and `main` stable. Chapter 0's first tasks landed on `main` before this rule | 2026-12-18 |
+| D-011 | Personal records in a system with its own permissions (pay in Workday) are looked up live by an agent tool with the user's own token, never indexed. The demo uses a small mock HR service (rules: own pay, HR sees all, managers see direct reports') because Workday has no free access | Nothing to mirror or keep in sync, always current, no admin credential, no salaries stored in NeedToKnow. Indexing stays for searchable content (documents, tickets, code). Proposed by Claude after the user asked about pay in Workday; user agreed | 2026-12-18 |
 
 ## Conventions
 - Branches: one per chapter, `chapter-N-<topic>`, off `main`; never commit to `main` directly.
@@ -51,3 +53,4 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - **Persona:** a fake Acme employee used in demos and tests (e.g. Alice in HR, Bob in Engineering).
 - **Leak:** any response that reveals content, or the existence, of a document the user may not see.
 - **OIDC:** the standard sign-in protocol Keycloak speaks; its tokens carry the user's groups.
+- **Mock HR system:** a small stand-in for Workday holding each person's pay, with its own access rules. NeedToKnow asks it as the user (live lookup) and never stores what it returns.
