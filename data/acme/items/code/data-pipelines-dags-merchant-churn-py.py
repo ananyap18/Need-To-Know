@@ -1,6 +1,6 @@
-"""Merchant churn for data-pipelines. Maintainer: Noor Siddiqui."""
+"""Merchant churn for data-pipelines. Maintainer: Pia Schneider."""
 
-MAX_ATTEMPTS = 8
+MAX_ATTEMPTS = 2
 
 
 def merchant_churn(request: dict[str, object]) -> dict[str, object]:

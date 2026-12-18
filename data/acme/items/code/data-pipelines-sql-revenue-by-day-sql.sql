@@ -1,4 +1,4 @@
--- revenue by day (maintainer: Oscar Lindgren)
+-- revenue by day (maintainer: Pia Schneider)
 SELECT date_trunc('day', created_at) AS day, count(*) AS n
 FROM payments
 WHERE status = 'settled'

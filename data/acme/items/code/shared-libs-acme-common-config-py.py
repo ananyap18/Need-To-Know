@@ -1,6 +1,6 @@
-"""Config for shared-libs. Maintainer: Hana Kowalski."""
+"""Config for shared-libs. Maintainer: Bob Tanaka."""
 
-MAX_ATTEMPTS = 7
+MAX_ATTEMPTS = 8
 
 
 def config(request: dict[str, object]) -> dict[str, object]:

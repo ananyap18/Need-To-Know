@@ -1,6 +1,6 @@
-"""Webhooks for payments-service. Maintainer: Hana Kowalski."""
+"""Webhooks for payments-service. Maintainer: Victor Alvarez."""
 
-MAX_ATTEMPTS = 7
+MAX_ATTEMPTS = 2
 
 
 def webhooks(request: dict[str, object]) -> dict[str, object]:

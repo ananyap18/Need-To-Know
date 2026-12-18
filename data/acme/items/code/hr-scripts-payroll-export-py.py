@@ -1,6 +1,6 @@
 """Payroll export for hr-scripts. Maintainer: Alice Brennan."""
 
-MAX_ATTEMPTS = 8
+MAX_ATTEMPTS = 3
 
 
 def payroll_export(request: dict[str, object]) -> dict[str, object]:

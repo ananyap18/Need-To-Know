@@ -1,4 +1,4 @@
-"""Test pii masking for data-pipelines. Maintainer: Pia Schneider."""
+"""Test pii masking for data-pipelines. Maintainer: Ravi Iyer."""
 
 MAX_ATTEMPTS = 3
 

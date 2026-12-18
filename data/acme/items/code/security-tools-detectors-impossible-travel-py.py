@@ -1,6 +1,6 @@
 """Impossible travel for security-tools. Maintainer: Lucia Ferreira."""
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 5
 
 
 def impossible_travel(request: dict[str, object]) -> dict[str, object]:

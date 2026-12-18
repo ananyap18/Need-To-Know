@@ -1,4 +1,4 @@
-# platform-infra: kubernetes resources. Maintainer: Gabriel Souza.
+# platform-infra: kubernetes resources. Maintainer: Chen Wei.
 resource "acme_kubernetes" "main" {
   region   = "eu-west-1"
   replicas = 2

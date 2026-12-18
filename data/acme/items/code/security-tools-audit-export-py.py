@@ -1,4 +1,4 @@
-"""Audit export for security-tools. Maintainer: Lucia Ferreira."""
+"""Audit export for security-tools. Maintainer: Mateo Rossi."""
 
 MAX_ATTEMPTS = 7
 

@@ -1,3 +1,3 @@
 # merchant-dashboard
 
-README.md: maintained by Gabriel Souza. See the team wiki for setup.
+README.md: maintained by Mateo Rossi. See the team wiki for setup.

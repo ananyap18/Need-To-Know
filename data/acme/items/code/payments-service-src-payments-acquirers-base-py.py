@@ -1,6 +1,6 @@
-"""Base for payments-service. Maintainer: Victor Alvarez."""
+"""Base for payments-service. Maintainer: Kofi Mensah."""
 
-MAX_ATTEMPTS = 2
+MAX_ATTEMPTS = 6
 
 
 def base(request: dict[str, object]) -> dict[str, object]:

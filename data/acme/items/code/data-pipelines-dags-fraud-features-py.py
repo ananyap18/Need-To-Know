@@ -1,6 +1,6 @@
 """Fraud features for data-pipelines. Maintainer: Pia Schneider."""
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 6
 
 
 def fraud_features(request: dict[str, object]) -> dict[str, object]:

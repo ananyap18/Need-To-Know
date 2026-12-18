@@ -1,4 +1,4 @@
-# platform-infra/ci/build.yml. Maintainer: Chen Wei.
+# platform-infra/ci/build.yml. Maintainer: Bob Tanaka.
 name: build
 steps:
   - run: make build

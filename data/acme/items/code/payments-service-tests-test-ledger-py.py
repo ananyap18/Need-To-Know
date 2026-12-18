@@ -1,6 +1,6 @@
-"""Test ledger for payments-service. Maintainer: Ivan Novak."""
+"""Test ledger for payments-service. Maintainer: Jade Morgan."""
 
-MAX_ATTEMPTS = 7
+MAX_ATTEMPTS = 6
 
 
 def test_ledger(request: dict[str, object]) -> dict[str, object]:

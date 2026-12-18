@@ -1,6 +1,6 @@
-"""Disputes for payments-service. Maintainer: Jade Morgan."""
+"""Disputes for payments-service. Maintainer: Hana Kowalski."""
 
-MAX_ATTEMPTS = 6
+MAX_ATTEMPTS = 5
 
 
 def disputes(request: dict[str, object]) -> dict[str, object]:

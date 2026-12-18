@@ -1,6 +1,6 @@
-"""Idempotency for payments-service. Maintainer: Hana Kowalski."""
+"""Idempotency for payments-service. Maintainer: Kofi Mensah."""
 
-MAX_ATTEMPTS = 6
+MAX_ATTEMPTS = 8
 
 
 def idempotency(request: dict[str, object]) -> dict[str, object]:

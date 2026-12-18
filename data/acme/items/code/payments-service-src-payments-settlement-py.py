@@ -1,6 +1,6 @@
-"""Settlement for payments-service. Maintainer: Ivan Novak."""
+"""Settlement for payments-service. Maintainer: Hana Kowalski."""
 
-MAX_ATTEMPTS = 4
+MAX_ATTEMPTS = 7
 
 
 def settlement(request: dict[str, object]) -> dict[str, object]:

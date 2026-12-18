@@ -1,6 +1,6 @@
-"""Daily revenue for data-pipelines. Maintainer: Pia Schneider."""
+"""Daily revenue for data-pipelines. Maintainer: Noor Siddiqui."""
 
-MAX_ATTEMPTS = 6
+MAX_ATTEMPTS = 7
 
 
 def daily_revenue(request: dict[str, object]) -> dict[str, object]:

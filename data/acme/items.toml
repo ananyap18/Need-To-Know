@@ -2876,10 +2876,10 @@ access = ["people-ops", "ivan"]
 [[items]]
 slug = "hr-105"
 kind = "ticket"
-title = "HR-105: Request an employment letter"
+title = "HR-105: Change of address"
 source_uri = "acme://jira/hr/hr-105"
 file = "items/tickets/hr-105.md"
-access = ["people-ops", "nina"]
+access = ["people-ops", "lucia"]
 
 [[items]]
 slug = "hr-106"
@@ -2887,15 +2887,15 @@ kind = "ticket"
 title = "HR-106: Change of address"
 source_uri = "acme://jira/hr/hr-106"
 file = "items/tickets/hr-106.md"
-access = ["people-ops", "omar"]
+access = ["people-ops", "felix"]
 
 [[items]]
 slug = "hr-107"
 kind = "ticket"
-title = "HR-107: Sabbatical request"
+title = "HR-107: Change of address"
 source_uri = "acme://jira/hr/hr-107"
 file = "items/tickets/hr-107.md"
-access = ["people-ops", "omar"]
+access = ["people-ops", "dana"]
 
 [[items]]
 slug = "hr-108"
@@ -2911,7 +2911,7 @@ kind = "ticket"
 title = "HR-109: Change of address"
 source_uri = "acme://jira/hr/hr-109"
 file = "items/tickets/hr-109.md"
-access = ["people-ops", "omar"]
+access = ["people-ops", "olivia"]
 
 [[items]]
 slug = "hr-110"
@@ -2919,55 +2919,55 @@ kind = "ticket"
 title = "HR-110: Update my bank details"
 source_uri = "acme://jira/hr/hr-110"
 file = "items/tickets/hr-110.md"
-access = ["people-ops", "ben"]
+access = ["people-ops", "jade"]
 
 [[items]]
 slug = "it-101"
 kind = "ticket"
-title = "IT-101: Laptop battery swelling"
+title = "IT-101: Replace broken headset"
 source_uri = "acme://jira/it/it-101"
 file = "items/tickets/it-101.md"
-access = ["workplace", "olivia"]
+access = ["workplace", "marcus"]
 
 [[items]]
 slug = "it-102"
 kind = "ticket"
-title = "IT-102: Replace broken headset"
+title = "IT-102: Desk move request"
 source_uri = "acme://jira/it/it-102"
 file = "items/tickets/it-102.md"
-access = ["workplace", "isla"]
+access = ["workplace", "alice"]
 
 [[items]]
 slug = "it-103"
 kind = "ticket"
-title = "IT-103: Desk move request"
+title = "IT-103: Access badge not working"
 source_uri = "acme://jira/it/it-103"
 file = "items/tickets/it-103.md"
-access = ["workplace", "ben"]
+access = ["workplace", "bob"]
 
 [[items]]
 slug = "it-104"
 kind = "ticket"
-title = "IT-104: Access badge not working"
+title = "IT-104: Replace broken headset"
 source_uri = "acme://jira/it/it-104"
 file = "items/tickets/it-104.md"
-access = ["workplace", "kofi"]
+access = ["workplace", "gabriel"]
 
 [[items]]
 slug = "it-105"
 kind = "ticket"
-title = "IT-105: Replace broken headset"
+title = "IT-105: Laptop battery swelling"
 source_uri = "acme://jira/it/it-105"
 file = "items/tickets/it-105.md"
-access = ["workplace", "jonas"]
+access = ["workplace", "omar"]
 
 [[items]]
 slug = "it-106"
 kind = "ticket"
-title = "IT-106: Replace broken headset"
+title = "IT-106: Laptop battery swelling"
 source_uri = "acme://jira/it/it-106"
 file = "items/tickets/it-106.md"
-access = ["workplace", "nina"]
+access = ["workplace", "dana"]
 
 [[items]]
 slug = "it-107"
@@ -2975,7 +2975,7 @@ kind = "ticket"
 title = "IT-107: Laptop battery swelling"
 source_uri = "acme://jira/it/it-107"
 file = "items/tickets/it-107.md"
-access = ["workplace", "gina"]
+access = ["workplace", "omar"]
 
 [[items]]
 slug = "it-108"
@@ -2988,7 +2988,7 @@ access = ["workplace", "uma"]
 [[items]]
 slug = "it-109"
 kind = "ticket"
-title = "IT-109: Replace broken headset"
+title = "IT-109: Laptop battery swelling"
 source_uri = "acme://jira/it/it-109"
 file = "items/tickets/it-109.md"
 access = ["workplace", "felix"]
@@ -2999,7 +2999,7 @@ kind = "ticket"
 title = "IT-110: Desk move request"
 source_uri = "acme://jira/it/it-110"
 file = "items/tickets/it-110.md"
-access = ["workplace", "oscar"]
+access = ["workplace", "nina"]
 
 [[items]]
 slug = "payments-service-src-payments-refunds-py"

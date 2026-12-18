@@ -1,6 +1,6 @@
-"""Http for shared-libs. Maintainer: Ivan Novak."""
+"""Http for shared-libs. Maintainer: Ravi Iyer."""
 
-MAX_ATTEMPTS = 6
+MAX_ATTEMPTS = 8
 
 
 def http(request: dict[str, object]) -> dict[str, object]:

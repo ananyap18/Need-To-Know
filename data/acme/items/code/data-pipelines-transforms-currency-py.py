@@ -1,6 +1,6 @@
 """Currency for data-pipelines. Maintainer: Noor Siddiqui."""
 
-MAX_ATTEMPTS = 8
+MAX_ATTEMPTS = 7
 
 
 def currency(request: dict[str, object]) -> dict[str, object]:

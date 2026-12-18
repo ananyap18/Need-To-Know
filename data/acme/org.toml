@@ -133,7 +133,7 @@ name = "grace"
 display_name = "Grace Okafor"
 title = "Chief People Officer"
 manager = "dana"
-groups = ["leadership", "people", "layoff-planning"]
+groups = ["leadership", "people-ops", "layoff-planning"]
 
 [[people]]
 name = "leo"

@@ -1,6 +1,6 @@
-"""Retry for payments-service. Maintainer: Victor Alvarez."""
+"""Retry for payments-service. Maintainer: Hana Kowalski."""
 
-MAX_ATTEMPTS = 4
+MAX_ATTEMPTS = 6
 
 
 def retry(request: dict[str, object]) -> dict[str, object]:

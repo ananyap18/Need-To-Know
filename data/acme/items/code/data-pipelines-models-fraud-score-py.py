@@ -1,6 +1,6 @@
-"""Fraud score for data-pipelines. Maintainer: Oscar Lindgren."""
+"""Fraud score for data-pipelines. Maintainer: Noor Siddiqui."""
 
-MAX_ATTEMPTS = 5
+MAX_ATTEMPTS = 8
 
 
 def fraud_score(request: dict[str, object]) -> dict[str, object]:

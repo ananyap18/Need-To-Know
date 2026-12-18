@@ -1,6 +1,6 @@
-"""Refunds for payments-service. Maintainer: Ivan Novak."""
+"""Refunds for payments-service. Maintainer: Hana Kowalski."""
 
-MAX_ATTEMPTS = 4
+MAX_ATTEMPTS = 2
 
 
 def refunds(request: dict[str, object]) -> dict[str, object]:

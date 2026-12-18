@@ -38,6 +38,17 @@
       },
       "protocolMappers": [
         {
+          "name": "audience-mock-hr",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "mock-hr",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
           "name": "groups",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-group-membership-mapper",
@@ -307,7 +318,7 @@
       "enabled": true,
       "groups": [
         "/all-staff/leadership",
-        "/all-staff/people",
+        "/all-staff/people/people-ops",
         "/layoff-planning",
         "/people-managers"
       ]

@@ -1,4 +1,4 @@
-"""Access review for security-tools. Maintainer: Mateo Rossi."""
+"""Access review for security-tools. Maintainer: Lucia Ferreira."""
 
 MAX_ATTEMPTS = 7
 

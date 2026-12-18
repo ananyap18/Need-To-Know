@@ -1,6 +1,6 @@
-"""Tracing for shared-libs. Maintainer: Mateo Rossi."""
+"""Tracing for shared-libs. Maintainer: Victor Alvarez."""
 
-MAX_ATTEMPTS = 6
+MAX_ATTEMPTS = 8
 
 
 def tracing(request: dict[str, object]) -> dict[str, object]:

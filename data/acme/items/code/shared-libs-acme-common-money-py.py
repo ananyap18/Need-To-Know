@@ -1,6 +1,6 @@
-"""Money for shared-libs. Maintainer: Gabriel Souza."""
+"""Money for shared-libs. Maintainer: Pia Schneider."""
 
-MAX_ATTEMPTS = 7
+MAX_ATTEMPTS = 4
 
 
 def money(request: dict[str, object]) -> dict[str, object]:

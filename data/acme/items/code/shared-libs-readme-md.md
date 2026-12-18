@@ -1,3 +1,3 @@
 # shared-libs
 
-README.md: maintained by Fatima Zahra. See the team wiki for setup.
+README.md: maintained by Ivan Novak. See the team wiki for setup.

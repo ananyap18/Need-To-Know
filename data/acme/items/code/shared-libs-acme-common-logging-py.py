@@ -1,6 +1,6 @@
-"""Logging for shared-libs. Maintainer: Kofi Mensah."""
+"""Logging for shared-libs. Maintainer: Victor Alvarez."""
 
-MAX_ATTEMPTS = 8
+MAX_ATTEMPTS = 5
 
 
 def logging(request: dict[str, object]) -> dict[str, object]:

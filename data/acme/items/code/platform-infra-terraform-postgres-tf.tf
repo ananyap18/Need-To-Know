@@ -1,6 +1,6 @@
-# platform-infra: postgres resources. Maintainer: Chen Wei.
+# platform-infra: postgres resources. Maintainer: Gabriel Souza.
 resource "acme_postgres" "main" {
-  region   = "eu-west-1"
-  replicas = 2
+  region   = "eu-west-2"
+  replicas = 3
   tags     = { team = "platform" }
 }

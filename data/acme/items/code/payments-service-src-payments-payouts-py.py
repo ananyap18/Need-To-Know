@@ -1,6 +1,6 @@
-"""Payouts for payments-service. Maintainer: Kofi Mensah."""
+"""Payouts for payments-service. Maintainer: Ivan Novak."""
 
-MAX_ATTEMPTS = 8
+MAX_ATTEMPTS = 3
 
 
 def payouts(request: dict[str, object]) -> dict[str, object]:

@@ -1,6 +1,6 @@
-"""Errors for shared-libs. Maintainer: Gabriel Souza."""
+"""Errors for shared-libs. Maintainer: Hana Kowalski."""
 
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 7
 
 
 def errors(request: dict[str, object]) -> dict[str, object]:

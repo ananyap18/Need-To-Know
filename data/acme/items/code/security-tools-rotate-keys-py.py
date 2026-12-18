@@ -1,6 +1,6 @@
-"""Rotate keys for security-tools. Maintainer: Mateo Rossi."""
+"""Rotate keys for security-tools. Maintainer: Lucia Ferreira."""
 
-MAX_ATTEMPTS = 2
+MAX_ATTEMPTS = 3
 
 
 def rotate_keys(request: dict[str, object]) -> dict[str, object]:

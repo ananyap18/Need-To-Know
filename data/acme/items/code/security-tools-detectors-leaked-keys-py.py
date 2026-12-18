@@ -1,6 +1,6 @@
 """Leaked keys for security-tools. Maintainer: Lucia Ferreira."""
 
-MAX_ATTEMPTS = 7
+MAX_ATTEMPTS = 6
 
 
 def leaked_keys(request: dict[str, object]) -> dict[str, object]:

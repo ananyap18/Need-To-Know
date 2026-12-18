@@ -1,6 +1,6 @@
-"""Pii masking for data-pipelines. Maintainer: Oscar Lindgren."""
+"""Pii masking for data-pipelines. Maintainer: Ravi Iyer."""
 
-MAX_ATTEMPTS = 5
+MAX_ATTEMPTS = 3
 
 
 def pii_masking(request: dict[str, object]) -> dict[str, object]:
