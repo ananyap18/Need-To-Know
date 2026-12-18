@@ -8,6 +8,12 @@ The project diary: newest entry first, one entry per working session. (`MEMORY.m
 - **Tests:** prompt delimiters can't be broken from source text or the question; invented, missing or hidden citations are dropped; unusable replies (bad JSON, `found: false`, no valid citation) all give the same message; for every persona and honeypot, the model is shown and cites only allowed items, and uncleared people's prompts never contain the canary; a hidden document and a missing one get identical replies. Mutation checks: removing the RLS re-check or the marker clean-up each fails a test.
 - **Next:** install Ollama (needs the user's go-ahead) to choose the local model; meanwhile the audit log and `/ask`.
 
+## 2026-12-18 — Chapter 2 complete: reranking
+- **Evaluation:** four small cross-encoders after jina on the 30 questions. MiniLM-L-6 lifts MRR@10 from 0.72 to 0.79; L-12 is about the same at twice the cost; the jina rerankers made ranking worse. Kept MiniLM-L-6 (D-028).
+- **Done:** `search(..., reranker=...)` re-scores the top 30 fused hits; `ntk search` and `ntk eval latency` use the configured reranker. A whole search now takes ~140 ms (from ~14 ms).
+- **Tests:** the reranker only reorders already-fetched hits; the 1,000-case Hypothesis subset property runs with and without it.
+- **Next:** the user reviews and merges the Chapter 2 pull request; Chapter 3 continues on its stacked branch.
+
 ## 2026-12-18 — Chapter 2: embeddings chosen; hybrid search
 - **Evaluation:** five fastembed models on 30 Acme questions. Chose jina-embeddings-v2-small-en (D-025): best top-5 recall (0.87), fast, 124 MB, reads whole chunks; bge-base scored a little higher on MRR but is 12× slower and too big for a free host.
 - **Done:** migration 0007 adds `chunk.embedding vector(512)` with an HNSW index; `ntk seed` embeds chunks (title + text); `search` runs keyword and vector candidates under the user's identity (iterative HNSW scans) and fuses them with RRF. `NTK_EMBEDDING_MODEL` picks the model (`fake` in tests). `ntk eval latency` now also times vector queries.

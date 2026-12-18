@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ntk.ingest.chunking import chunk_text
 from ntk.ingest.embedding import Embedder, Vector
 from ntk.ingest.store import passage_text
+from ntk.search.engine import RERANK_DEPTH
 from ntk.search.rerank import Reranker
 from ntk.seed.items import ITEMS_DIR, Manifest
 from ntk.seed.org import REPO_ROOT
@@ -60,9 +61,6 @@ def passages(manifest: Manifest, root: Path = ITEMS_DIR) -> list[Passage]:
 def _cosine(a: Vector, b: Vector) -> float:
     dot = sum(x * y for x, y in zip(a, b, strict=True))
     return dot / ((math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))) or 1.0)
-
-
-RERANK_DEPTH = 30  # chunks a reranker re-scores per question
 
 
 def rank_chunks(query: Vector, corpus: Sequence[tuple[str, Vector]]) -> list[tuple[int, float]]:

@@ -1,4 +1,4 @@
-"""Permission-safe hybrid search: keyword and vector search, fused by rank.
+"""Permission-safe hybrid search: keyword and vector search, fused by rank, then reranked.
 
 Every query runs as the app role with the user's identity, so Row-Level Security filters chunks
 inside the database: an unauthorised chunk can't come back, whatever the query. As a guard,
@@ -7,7 +7,7 @@ superuser, and superusers bypass Row-Level Security).
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from uuid import UUID
 
@@ -15,11 +15,14 @@ import psycopg
 
 from ntk.acl.identity import as_user
 from ntk.ingest.embedding import Embedder, to_pgvector
+from ntk.ingest.store import passage_text
+from ntk.search.rerank import Reranker
 
 APP_ROLE = "ntk_app"
 RRF_K = 60  # the usual reciprocal rank fusion constant
 DEFAULT_LIMIT = 10
 CANDIDATES = 50  # how many results each method contributes before fusion
+RERANK_DEPTH = 30  # fused hits a reranker re-scores (as in the retrieval test)
 
 
 class NotAppRole(RuntimeError):
@@ -35,7 +38,7 @@ class Hit:
     text: str
     line_start: int
     line_end: int
-    score: float  # fused score: higher is better
+    score: float  # higher is better: the reranker's score, or the fused score without one
 
 
 KEYWORD_SQL = """
@@ -86,9 +89,14 @@ def search(
     query: str,
     *,
     embedder: Embedder,
+    reranker: Reranker | None = None,
     limit: int = DEFAULT_LIMIT,
 ) -> list[Hit]:
-    """The chunks that best match `query` among those `user_id` may see, best first."""
+    """The chunks that best match `query` among those `user_id` may see, best first.
+
+    With a reranker, the top `RERANK_DEPTH` fused hits are re-scored and reordered. It only
+    reorders hits already fetched under the user's identity: it can't add any.
+    """
     _require_app_role(conn)
     if not query.strip():
         return []
@@ -99,10 +107,10 @@ def search(
         conn.execute(VECTOR_SETTINGS_SQL)
         vector_params = {"vector": vector, "limit": CANDIDATES}
         nearest = [r[0] for r in conn.execute(VECTOR_SQL, vector_params).fetchall()]
-        fused = fuse([keyword, nearest])[:limit]
+        fused = fuse([keyword, nearest])[: max(limit, RERANK_DEPTH) if reranker else limit]
         rows = conn.execute(HITS_SQL, {"ids": [chunk_id for chunk_id, _ in fused]}).fetchall()
     by_id = {r[0]: r for r in rows}
-    return [
+    hits = [
         Hit(
             chunk_id=chunk_id,
             slug=by_id[chunk_id][1],
@@ -116,3 +124,8 @@ def search(
         for chunk_id, score in fused
         if chunk_id in by_id
     ]
+    if reranker is None or not hits:
+        return hits[:limit]
+    scores = reranker.score(query, [passage_text(h.title, h.text) for h in hits])
+    reranked = sorted(zip(scores, hits, strict=True), key=lambda pair: -pair[0])  # stable
+    return [replace(h, score=s) for s, h in reranked[:limit]]

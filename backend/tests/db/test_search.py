@@ -11,14 +11,17 @@ from ntk.acl.identity import as_user
 from ntk.acl.matrix import PERSONAS, Matrix, load_matrix
 from ntk.acl.resolver import principals_of
 from ntk.ingest.embedding import make_embedder, to_pgvector
+from ntk.ingest.store import passage_text
 from ntk.search.engine import (
     KEYWORD_SQL,
+    RERANK_DEPTH,
     VECTOR_SETTINGS_SQL,
     VECTOR_SQL,
     Hit,
     NotAppRole,
     search,
 )
+from ntk.search.rerank import FakeReranker, Reranker
 from tests.builders import Conn
 from tests.roles import app_role
 
@@ -34,14 +37,16 @@ CANARIES = sorted(c.canary for c in MATRIX.manifest.items if c.canary)
 EMBEDDER = make_embedder("fake")
 
 
-def _hits(conn: Conn, person: str, query: str, limit: int = 50) -> list[Hit]:
+def _hits(
+    conn: Conn, person: str, query: str, limit: int = 50, reranker: Reranker | None = None
+) -> list[Hit]:
     user_id: UUID = principals_of(conn, person)[person].id
     with app_role(conn):
-        return search(conn, user_id, query, embedder=EMBEDDER, limit=limit)
+        return search(conn, user_id, query, embedder=EMBEDDER, reranker=reranker, limit=limit)
 
 
-def _search(conn: Conn, person: str, query: str) -> set[str]:
-    return {hit.slug for hit in _hits(conn, person, query)}
+def _search(conn: Conn, person: str, query: str, reranker: Reranker | None = None) -> set[str]:
+    return {hit.slug for hit in _hits(conn, person, query, reranker=reranker)}
 
 
 def test_search_refuses_to_run_as_the_admin(acme: Conn) -> None:
@@ -155,8 +160,23 @@ def test_odd_queries_are_safe(acme: Conn, matrix: Matrix, query: str) -> None:
     person=st.sampled_from(PEOPLE),
     words=st.lists(st.sampled_from(VOCABULARY + CANARIES), min_size=1, max_size=4),
     operator=st.sampled_from([" ", " or ", " -", ' "']),
+    rerank=st.booleans(),
 )
 def test_results_are_always_a_subset_of_what_the_matrix_allows(
-    acme: Conn, person: str, words: list[str], operator: str
+    acme: Conn, person: str, words: list[str], operator: str, rerank: bool
 ) -> None:
-    assert _search(acme, person, operator.join(words)) <= MATRIX.allowed(person)
+    reranker = FakeReranker() if rerank else None
+    assert _search(acme, person, operator.join(words), reranker) <= MATRIX.allowed(person)
+
+
+@pytest.mark.parametrize("person", ["grace", "bob"])
+def test_the_reranker_only_reorders_the_top_fused_hits(acme: Conn, person: str) -> None:
+    query = "hiring plan headcount budget"
+    fused = _hits(acme, person, query, limit=RERANK_DEPTH)
+    reranked = _hits(acme, person, query, limit=10, reranker=FakeReranker())
+    assert len(reranked) == min(10, len(fused))
+    assert {h.chunk_id for h in reranked} <= {h.chunk_id for h in fused}
+    scores = [h.score for h in reranked]
+    assert scores == sorted(scores, reverse=True)
+    expected = FakeReranker().score(query, [passage_text(h.title, h.text) for h in reranked])
+    assert scores == expected

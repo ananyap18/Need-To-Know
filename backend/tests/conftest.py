@@ -123,6 +123,7 @@ def ntk(
     """Run `ntk ...` against the Acme test database; returns (exit code, stdout, stderr)."""
     monkeypatch.setenv("POSTGRES_DB", acme_db)
     monkeypatch.setenv("NTK_EMBEDDING_MODEL", "fake")  # tests never load a real model
+    monkeypatch.setenv("NTK_RERANKER", "fake")
     get_settings.cache_clear()
 
     def run(*args: str) -> tuple[int, str, str]:

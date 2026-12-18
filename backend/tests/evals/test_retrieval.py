@@ -10,7 +10,7 @@ from ntk.evals.retrieval import (
     reranked_documents,
 )
 from ntk.ingest.embedding import FakeEmbedder
-from ntk.search.rerank import FakeReranker
+from ntk.search.rerank import FakeReranker, make_reranker
 from ntk.seed.items import load_manifest
 
 
@@ -78,3 +78,9 @@ def test_evaluate_scores_the_embedder_then_each_reranker() -> None:
 def test_the_fake_reranker_scores_shared_words() -> None:
     assert FakeReranker().score("Unused holiday", ["holiday", "nothing", ""]) == [0.5, 0.0, 0.0]
     assert FakeReranker().score("!!", ["anything"]) == [0.0]
+
+
+def test_reranker_specs() -> None:
+    assert make_reranker("none") is None
+    reranker = make_reranker("fake")
+    assert reranker is not None and reranker.name == "fake-reranker"

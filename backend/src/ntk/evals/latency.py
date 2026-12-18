@@ -5,7 +5,7 @@ Measurements over the same queries:
   Row-Level Security. Only a reference point: the app never searches this way.
 - `keyword, RLS` and `vector, RLS`: the same queries as the app role, for each user.
 - `search, RLS`: the whole `search()` call (embedding the query, both candidate queries,
-  fusion, fetching the hits) for each user.
+  fusion, fetching the hits, reranking) for each user.
 
 Each also records the scans its query plan uses, to show whether indexes still apply under
 Row-Level Security. Reports go to `evals/runs/` (git-ignored); numbers worth keeping go to
@@ -37,6 +37,7 @@ from ntk.search.engine import (
     VECTOR_SQL,
     search,
 )
+from ntk.search.rerank import Reranker
 
 # Short keyword-style queries, besides the natural-language retrieval questions.
 KEYWORD_QUERIES = (
@@ -119,6 +120,7 @@ def measure(
     users: Mapping[str, UUID],
     queries: Sequence[str],
     embedder: Embedder,
+    reranker: Reranker | None = None,
     *,
     repeats: int = 3,
 ) -> list[Timing]:
@@ -162,7 +164,10 @@ def measure(
         whole: list[float] = []
         for user_id in users.values():
             for q in queries:
-                whole += _time(partial(search, admin, user_id, q, embedder=embedder), repeats)
+                whole += _time(
+                    partial(search, admin, user_id, q, embedder=embedder, reranker=reranker),
+                    repeats,
+                )
         results.append(summarise("search, RLS", whole, ()))
     finally:
         admin.execute("RESET ROLE")
