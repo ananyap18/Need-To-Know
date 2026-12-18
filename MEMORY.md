@@ -87,6 +87,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - `grace` (Chief People Officer) is in `people-ops` so she can see pay; recruiting (`ben`, `devi`) is in People but not People ops, and the CEO isn't HR: both are deliberate pay-rule edge cases.
 - Contractors (`quinn`) have no pay record (paid by invoice): their manager, HR and they themselves all get 404.
 - Mock HR tests sign tokens with a key made at test time (`tests/mockhr/conftest.py`) and inject its public half; no Keycloak needed. An end-to-end check with a real Keycloak token waits for sign-in in Chapter 4.
+- Before committing part of a file's changes, check `git diff --cached` builds on its own: commit `bf790a8` put `module-name = ["ntk", "mockhr"]` in a commit without `src/mockhr`, so that one commit doesn't build (pushed; history isn't rewritten). Use `git add -p` for files with changes belonging to different commits.
 - Group changes in Keycloak only reach tokens at the next token refresh. Check memberships server-side and keep access tokens short-lived, or revocations go stale.
 
 ## References
