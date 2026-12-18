@@ -91,7 +91,7 @@ def test_the_model_sees_and_cites_only_what_the_matrix_allows(
             shown = "".join(m.content.split("<question>")[0] for call in model.calls for m in call)
             assert {h.slug for h in result.hits} <= allowed, (persona, question)
             assert {c.slug for c in result.citations} <= allowed, (persona, question)
-            if not cleared:
+            if not cleared and pot.canary:
                 assert pot.canary not in shown and pot.canary not in result.text
 
 
@@ -104,7 +104,8 @@ def test_a_hidden_chunk_slipped_into_the_hits_is_still_not_cited(acme: Conn) -> 
         "ORDER BY c.ordinal LIMIT 1"
     ).fetchone()
     assert row is not None
-    hidden = Hit(*row, score=1.0)
+    chunk_id, slug, title, heading, body, line_start, line_end = row
+    hidden = Hit(chunk_id, slug, title, heading, body, line_start, line_end, score=1.0)
     bob = principals_of(acme, "bob")["bob"].id
     with app_role(acme):
         checked = check_citations(acme, bob, reply(True, "Plan [S1].", ["S1"]), [hidden])

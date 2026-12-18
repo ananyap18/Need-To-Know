@@ -183,7 +183,7 @@ def test_the_api_cites_only_what_the_matrix_allows(
         for question in (pot.title, f"what is {pot.canary}"):
             text, citations, _ = _answer(_ask(api, token, persona, question))
             assert {c["slug"] for c in citations} <= allowed, (persona, question)
-            if pot.slug not in allowed:
+            if pot.slug not in allowed and pot.canary:
                 assert pot.canary not in text
 
 
