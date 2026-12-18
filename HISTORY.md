@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 1: honeypot documents
+- **Done:** 12 honeypots added to the generated items (443 now): restructuring plan, acquisition memo, security incident, breach notification draft, HR investigation, settlement offer, the CEO's private notes, embargoed promotions, a contractor offboarding plan, compensation committee minutes, an unfixed pentest finding, and a runway downside case. Each is shared with 1-9 people and carries a unique canary recorded in the manifest. Existing items didn't change.
+- **Tests:** at least 10 honeypots, each audience at most 10 people; contractors, interns, leavers and junior staff see none; a canary copied into another item is reported; and in the database, for all 41 people, the canaries readable through RLS are exactly those they're cleared for. 128 tests green.
+- **Decision D-019:** honeypots with canaries in the manifest.
+- **Next:** permission resolver (user -> all principals, nested groups expanded) as a Python API, plus `acl explain` reasons.
+
 ## 2026-12-18 — Chapter 1: mock HR system
 - **Done:** new package `mockhr`: a separate FastAPI service with `GET /pay` and `GET /pay/{employee}`. It reads its own directory from `org.toml`, computes pay (base, bonus target, benefits, CTC in EUR) inside the salary bands, checks the caller's Keycloak access token, and applies HR's rules. Keycloak's `needtoknow` client now adds audience `mock-hr` to access tokens. `grace` moved into `people-ops`. Added PyJWT[crypto] after vetting (PyJWT by its long-time author, cryptography by PyCA; pip-audit clean).
 - **Tests:** 14 rule cases (self, HR, manager, skip-level, peer, manager's pay, recruiting, CEO, leaver, contractor, unknown), listings per persona, pay inside bands and stable, 24 refused-token cases (missing, garbage, expired, no expiry, wrong issuer, wrong audience, ID token, other key, HMAC, no username, bad signature), and a boundary test that `ntk` and `mockhr` never import each other. Checked live: Keycloak serves an RS256 key, the service answers and refuses a fake token. 120 tests green.

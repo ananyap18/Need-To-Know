@@ -60,7 +60,7 @@
 - [ ] Richer item text generated locally with Ollama (needs Ollama and a model download; free, ask first)
 - [x] Keycloak realm generated from the same seed (users, nested groups), so identity and data never drift
 - [x] Mock HR system (stand-in for Workday, which has no free access): a small separate service holding each person's pay (base pay, CTC). It checks the caller's own Keycloak token and applies its own rules: you see your own pay, HR sees everyone's, managers see their direct reports'. NeedToKnow has no direct access to its data, and pay is never indexed
-- [ ] Sensitive "honeypot" documents for the leak tests
+- [x] Sensitive "honeypot" documents for the leak tests
 - [ ] Permission resolver: user → all principals, with nested groups expanded
 - [ ] `permission_matrix`: persona × item (document, ticket, code file or pay record) → allowed + reason
 - [ ] Tests: resolver driven by the matrix; Hypothesis checks for group cycles and inheritance; "forgotten filter" tests run a raw `SELECT *` as the app role and must see only allowed rows; a request without an identity must see nothing
