@@ -28,6 +28,8 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 
 ## Gotchas
 - This Mac's system Python is 3.9. Always use the uv-managed 3.12 (`uv run ...`).
+- Run backend tools from `backend/` (`uv run pytest`, `uv run mypy`); mypy's `files` setting already covers `src` and `tests`, so plain `uv run mypy` checks both.
+- Ruff's `S` (bandit) rules are on; `S101` (assert) is allowed only under `tests/`.
 - Docker Desktop must be running for the local database.
 - Row-Level Security is skipped for superusers, table owners (unless `FORCE ROW LEVEL SECURITY` is set) and roles with `BYPASSRLS`. The app must connect as a separate, unprivileged role.
 - Set the user's identity with `SET LOCAL` inside a transaction, never a session-wide `SET`: pooled connections are reused across users.

@@ -39,7 +39,7 @@
 > **30-second summary:** Set up the workshop before building anything: the project skeleton, the working rules (this plan, `HISTORY.md`, `MEMORY.md`, `CLAUDE.md`), automatic safety nets (tests, linting, secret scanning, commit-message checks), CI, and a "hello world" deployed for free, so every later chapter ships to a live URL.
 
 - [x] Repo skeleton: `PLAN.md`, `CLAUDE.md`, `HISTORY.md`, `MEMORY.md`, `README.md`, `.gitignore`, `.env.example`
-- [ ] Python 3.12 backend project with uv; Ruff (lint + format), mypy, pytest + Hypothesis
+- [x] Python 3.12 backend project with uv; Ruff (lint + format), mypy, pytest + Hypothesis
 - [ ] pre-commit hooks: Ruff, gitleaks, commit-message format, large-file and merge-conflict checks
 - [ ] Agentic harness: `.claude/settings.json` (safe permissions + hooks), `/next` and `/chapter-summary` commands, a `reviewer` subagent
 - [ ] Docker Compose: Postgres 16 + pgvector, and Keycloak with the Acme realm as code (credentials from `.env`; no passwords in git)
