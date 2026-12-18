@@ -1,6 +1,7 @@
 import pytest
 
 import ntk
+from ntk.cli import main
 
 
 def test_version_is_set() -> None:
@@ -8,5 +9,7 @@ def test_version_is_set() -> None:
 
 
 def test_cli_prints_version(capsys: pytest.CaptureFixture[str]) -> None:
-    ntk.main()
+    with pytest.raises(SystemExit) as exit_info:
+        main(["--version"])
+    assert exit_info.value.code == 0
     assert capsys.readouterr().out.strip() == "ntk 0.1.0"

@@ -4,7 +4,7 @@ Each builder takes a connection and returns the new row's id. Defaults are fille
 name, so tests only spell out what they care about.
 """
 
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 import psycopg
@@ -71,3 +71,24 @@ def grant(conn: Conn, document_id: UUID, principal_id: UUID) -> None:
         "INSERT INTO document_access (document_id, principal_id) VALUES (%s, %s)",
         (document_id, principal_id),
     )
+
+
+def org_data() -> dict[str, Any]:
+    """A tiny valid org file, as parsed TOML: tests change one thing and expect a complaint."""
+    return {
+        "company": {"name": "Tiny", "email_domain": "tiny.test"},
+        "groups": [
+            {"name": "everyone", "display_name": "Everyone", "subgroups": ["team"]},
+            {"name": "team", "display_name": "Team"},
+        ],
+        "people": [
+            {"name": "boss", "display_name": "Boss", "title": "CEO", "groups": ["everyone"]},
+            {
+                "name": "worker",
+                "display_name": "Worker",
+                "title": "Engineer",
+                "manager": "boss",
+                "groups": ["team"],
+            },
+        ],
+    }

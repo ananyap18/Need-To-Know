@@ -1,0 +1,405 @@
+# Acme Payments: the fictional company NeedToKnow is demoed and tested on.
+#
+# This file is the single source for people, teams and reporting lines. The database seed, the
+# Keycloak realm and the mock HR system are all generated from it, so they can't drift apart.
+#
+# - A person lists the groups they're directly in. A group lists the groups nested in it.
+# - The group `people-managers` is derived (everyone with a direct report): don't list it.
+# - Names are lowercase words joined by dashes and unique across people and groups.
+# - All names, people and data here are invented.
+
+[company]
+name = "Acme Payments"
+email_domain = "acme.test"
+
+# --- Groups -------------------------------------------------------------------------------------
+
+[[groups]]
+name = "all-staff"
+display_name = "All staff"
+subgroups = ["leadership", "engineering", "product", "sales", "people", "finance", "legal", "workplace"]
+
+[[groups]]
+name = "leadership"
+display_name = "Leadership team"
+
+[[groups]]
+name = "engineering"
+display_name = "Engineering"
+subgroups = ["platform", "payments-eng", "security", "data"]
+
+[[groups]]
+name = "platform"
+display_name = "Platform"
+
+[[groups]]
+name = "payments-eng"
+display_name = "Payments engineering"
+
+[[groups]]
+name = "security"
+display_name = "Security"
+
+[[groups]]
+name = "data"
+display_name = "Data"
+
+[[groups]]
+name = "product"
+display_name = "Product"
+subgroups = ["design"]
+
+[[groups]]
+name = "design"
+display_name = "Design"
+
+[[groups]]
+name = "sales"
+display_name = "Sales"
+subgroups = ["customer-success"]
+
+[[groups]]
+name = "customer-success"
+display_name = "Customer success"
+
+[[groups]]
+name = "people"
+display_name = "People (HR)"
+subgroups = ["people-ops", "recruiting"]
+
+[[groups]]
+name = "people-ops"
+display_name = "People operations"
+
+[[groups]]
+name = "recruiting"
+display_name = "Recruiting"
+
+[[groups]]
+name = "finance"
+display_name = "Finance"
+
+[[groups]]
+name = "legal"
+display_name = "Legal"
+
+[[groups]]
+name = "workplace"
+display_name = "Workplace"
+
+# Outside all-staff on purpose: contractors see only what is shared with them.
+[[groups]]
+name = "contractors"
+display_name = "Contractors"
+
+[[groups]]
+name = "interns"
+display_name = "Interns"
+
+# Cross-team groups.
+[[groups]]
+name = "incident-responders"
+display_name = "Incident responders"
+
+[[groups]]
+name = "layoff-planning"
+display_name = "Restructuring working group"
+
+# --- People -------------------------------------------------------------------------------------
+
+# Leadership
+[[people]]
+name = "dana"
+display_name = "Dana Whitfield"
+title = "Chief Executive Officer"
+groups = ["leadership", "layoff-planning"]
+
+[[people]]
+name = "marcus"
+display_name = "Marcus Lindqvist"
+title = "Chief Technology Officer"
+manager = "dana"
+groups = ["leadership"]
+
+[[people]]
+name = "priya"
+display_name = "Priya Raman"
+title = "Chief Financial Officer"
+manager = "dana"
+groups = ["leadership", "finance", "layoff-planning"]
+
+[[people]]
+name = "grace"
+display_name = "Grace Okafor"
+title = "Chief People Officer"
+manager = "dana"
+groups = ["leadership", "people", "layoff-planning"]
+
+[[people]]
+name = "leo"
+display_name = "Leo Marchetti"
+title = "VP Sales"
+manager = "dana"
+groups = ["leadership", "sales"]
+
+[[people]]
+name = "nina"
+display_name = "Nina Petrova"
+title = "VP Product"
+manager = "dana"
+groups = ["leadership", "product"]
+
+[[people]]
+name = "omar"
+display_name = "Omar Haddad"
+title = "General Counsel"
+manager = "dana"
+groups = ["leadership", "legal", "layoff-planning"]
+
+# Engineering: platform
+[[people]]
+name = "bob"
+display_name = "Bob Tanaka"
+title = "Engineering Manager, Platform"
+manager = "marcus"
+groups = ["platform"]
+
+[[people]]
+name = "chen"
+display_name = "Chen Wei"
+title = "Senior Platform Engineer"
+manager = "bob"
+groups = ["platform", "incident-responders"]
+
+[[people]]
+name = "fatima"
+display_name = "Fatima Zahra"
+title = "Platform Engineer"
+manager = "bob"
+groups = ["platform"]
+
+[[people]]
+name = "gabriel"
+display_name = "Gabriel Souza"
+title = "Site Reliability Engineer"
+manager = "bob"
+groups = ["platform", "incident-responders"]
+
+[[people]]
+name = "quinn"
+display_name = "Quinn Adebayo"
+title = "Contract DevOps Engineer"
+manager = "bob"
+groups = ["contractors"]
+
+# Engineering: payments
+[[people]]
+name = "hana"
+display_name = "Hana Kowalski"
+title = "Engineering Manager, Payments"
+manager = "marcus"
+groups = ["payments-eng"]
+
+[[people]]
+name = "ivan"
+display_name = "Ivan Novak"
+title = "Senior Payments Engineer"
+manager = "hana"
+groups = ["payments-eng", "incident-responders"]
+
+[[people]]
+name = "jade"
+display_name = "Jade Morgan"
+title = "Payments Engineer"
+manager = "hana"
+groups = ["payments-eng"]
+
+[[people]]
+name = "kofi"
+display_name = "Kofi Mensah"
+title = "Payments Engineer"
+manager = "hana"
+groups = ["payments-eng"]
+
+[[people]]
+name = "victor"
+display_name = "Victor Alvarez"
+title = "Staff Engineer, Payments"
+manager = "hana"
+groups = ["payments-eng"]
+
+# Engineering: security
+[[people]]
+name = "lucia"
+display_name = "Lucia Ferreira"
+title = "Security Lead"
+manager = "marcus"
+groups = ["security", "incident-responders"]
+
+[[people]]
+name = "mateo"
+display_name = "Mateo Rossi"
+title = "Security Engineer"
+manager = "lucia"
+groups = ["security", "incident-responders"]
+
+# Engineering: data
+[[people]]
+name = "noor"
+display_name = "Noor Siddiqui"
+title = "Data Engineering Manager"
+manager = "marcus"
+groups = ["data"]
+
+[[people]]
+name = "oscar"
+display_name = "Oscar Lindgren"
+title = "Data Analyst"
+manager = "noor"
+groups = ["data"]
+
+[[people]]
+name = "pia"
+display_name = "Pia Schneider"
+title = "Machine Learning Engineer"
+manager = "noor"
+groups = ["data"]
+
+[[people]]
+name = "ravi"
+display_name = "Ravi Iyer"
+title = "Data Intern"
+manager = "noor"
+groups = ["data", "interns"]
+
+# People (HR)
+[[people]]
+name = "alice"
+display_name = "Alice Brennan"
+title = "HR Business Partner"
+manager = "grace"
+groups = ["people-ops"]
+
+[[people]]
+name = "carmen"
+display_name = "Carmen Ruiz"
+title = "Payroll Specialist"
+manager = "grace"
+groups = ["people-ops"]
+
+[[people]]
+name = "ben"
+display_name = "Ben Carter"
+title = "Recruiting Lead"
+manager = "grace"
+groups = ["recruiting"]
+
+[[people]]
+name = "devi"
+display_name = "Devi Kapoor"
+title = "Technical Recruiter"
+manager = "ben"
+groups = ["recruiting"]
+
+# Finance
+[[people]]
+name = "elena"
+display_name = "Elena Vasquez"
+title = "Financial Controller"
+manager = "priya"
+groups = ["finance"]
+
+[[people]]
+name = "felix"
+display_name = "Felix Wagner"
+title = "FP&A Analyst"
+manager = "elena"
+groups = ["finance"]
+
+# Sales and customer success
+[[people]]
+name = "gina"
+display_name = "Gina Russo"
+title = "Account Executive"
+manager = "leo"
+groups = ["sales"]
+
+[[people]]
+name = "hugo"
+display_name = "Hugo Laurent"
+title = "Account Executive"
+manager = "leo"
+groups = ["sales"]
+
+[[people]]
+name = "isla"
+display_name = "Isla Fraser"
+title = "Sales Engineer"
+manager = "leo"
+groups = ["sales"]
+
+[[people]]
+name = "jonas"
+display_name = "Jonas Becker"
+title = "Customer Success Manager"
+manager = "leo"
+groups = ["customer-success"]
+
+[[people]]
+name = "kira"
+display_name = "Kira Sato"
+title = "Customer Success Associate"
+manager = "jonas"
+groups = ["customer-success"]
+
+[[people]]
+name = "sam"
+display_name = "Sam Okonkwo"
+title = "Support Engineer"
+manager = "jonas"
+groups = ["customer-success"]
+
+# Product and design
+[[people]]
+name = "liam"
+display_name = "Liam O'Connor"
+title = "Senior Product Manager"
+manager = "nina"
+groups = ["product"]
+
+[[people]]
+name = "nico"
+display_name = "Nico Andersen"
+title = "Product Manager"
+manager = "nina"
+groups = ["product"]
+
+[[people]]
+name = "maya"
+display_name = "Maya Goldberg"
+title = "Product Designer"
+manager = "nina"
+groups = ["design"]
+
+# Legal
+[[people]]
+name = "olivia"
+display_name = "Olivia Grant"
+title = "Paralegal"
+manager = "omar"
+groups = ["legal"]
+
+# Workplace
+[[people]]
+name = "uma"
+display_name = "Uma Reddy"
+title = "Office Manager"
+manager = "grace"
+groups = ["workplace"]
+
+# Left the company: still a known account, but in no group.
+[[people]]
+name = "tess"
+display_name = "Tess Holloway"
+title = "Former Account Executive"
+status = "offboarded"
