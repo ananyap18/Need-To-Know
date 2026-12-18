@@ -26,6 +26,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Tests: `cd backend && uv run pytest`
 - Search as a user (RLS applies): `cd backend && uv run ntk search --as bob "hiring plan"`
 - Compare embedding models: `cd backend && uv run ntk eval retrieval` (downloads models once into `.cache/fastembed`; report in `evals/runs/`)
+- Time search with and without RLS: `cd backend && uv run ntk eval latency` (report in `evals/runs/`)
 - Explain a permission decision (admin only): `cd backend && uv run ntk acl explain --as bob --doc hr-hiring-plan` (omit `--doc` to list the user's groups)
 - Run the mock HR service locally: `cd backend && uv run uvicorn mockhr.app:app --port 8100` (needs Keycloak for real tokens)
 - Migrate the local database: `cd backend && uv run alembic upgrade head`

@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-18 — Chapter 2: query plans under Row-Level Security; latency baseline
+- **Found:** with `EXPLAIN ANALYZE`, a keyword search as bob took 115 ms under RLS against 0.4 ms without it: the policies called the recursive `ntk_current_principals()` once per row. Also, the full-text GIN index is never used under RLS (`@@` isn't leakproof).
+- **Done:** migration 0006 makes every policy compute the principals once per query (worst case now ~3 ms); `ntk eval latency` times keyword search with and without RLS and whole searches for several users, and lists the scans each plan uses. Baseline on Acme: keyword 0.36 ms without RLS, 2.5 ms with it; whole search 4.6 ms (medians).
+- **Decision D-024:** keep access lists only in `document_access`; copying them onto chunks gained nothing measurable.
+- **Tests:** a catalog test fails if any policy calls the function bare (checked by reverting the migration); latency measurement and CLI tests.
+- **Next:** the HNSW plan under RLS once embeddings land (with `hnsw.iterative_scan`), then this task's box can be ticked.
+
 ## 2026-12-18 — Chapter 2: `ntk search`
 - **Done:** `ntk search --as USER [--limit N] QUERY` resolves the user as the admin, then switches the session to `ntk_app` so RLS applies, and prints each hit with its heading path, slug and line range. Vector results will join automatically once embeddings land. The `ntk` command fixture moved to `tests/conftest.py`.
 - **Tests:** the PLAN example (bob doesn't get the hiring plan, grace does, first); for every persona, sensitive queries return only allowed items; a leaver gets "No results."; unknown users are errors.
