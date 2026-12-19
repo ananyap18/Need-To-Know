@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { splitAnswer } from "@/lib/answer-text";
 import { EventParser, type Citation } from "@/lib/sse";
@@ -75,6 +76,9 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
       <header className="flex items-center justify-between lg:col-span-2">
         <h1 className="text-xl font-semibold tracking-tight">NeedToKnow</h1>
         <form action="/api/auth/logout" method="post" className="flex items-center gap-3 text-sm">
+          <Link href="/admin/explain" className="text-stone-600 underline hover:text-stone-900">
+            Why can X see Y?
+          </Link>
           <span className="text-stone-600">
             Signed in as <strong>{user}</strong>
           </span>
