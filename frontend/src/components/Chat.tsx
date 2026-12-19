@@ -158,6 +158,7 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
             {sources.map((source) => (
               <li
                 key={source.id}
+                data-slug={source.slug}
                 className={`rounded border p-2 text-sm ${
                   selected === source.id ? "border-amber-400 bg-amber-50" : "border-stone-200"
                 }`}
