@@ -6,9 +6,7 @@ cleared for.
 """
 
 import json
-from collections.abc import Callable, Iterator, Sequence
-from contextlib import contextmanager
-from dataclasses import dataclass, field
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import pytest
@@ -21,63 +19,15 @@ from pydantic import SecretStr
 from ntk.acl.matrix import PERSONAS, Matrix
 from ntk.acl.resolver import principals_of
 from ntk.answer.answer import NO_ANSWER
-from ntk.api.app import Components, create_app
+from ntk.api.app import create_app
 from ntk.api.db import DatabaseNotConfigured
 from ntk.config import Settings
-from ntk.ingest.embedding import make_embedder
-from ntk.llm.models import FakeModel, Message, ModelError
-from ntk.search.rerank import FakeReranker
+from ntk.llm.models import Message, ModelError
+from tests.api.conftest import Script, make_app
 from tests.builders import Conn
 from tests.conftest import Token
-from tests.fakes import cite_everything, decline, reply
-from tests.roles import app_role, seen_by
-
-Reply = Callable[[Sequence[Message]], str]
-
-
-@dataclass
-class Script:
-    """What the fake model replies; tests swap it."""
-
-    reply: Reply = decline
-    calls: list[tuple[Message, ...]] = field(default_factory=list)
-
-    def __call__(self, messages: Sequence[Message]) -> str:
-        self.calls.append(tuple(messages))
-        return self.reply(messages)
-
-
-@pytest.fixture
-def script() -> Script:
-    return Script()
-
-
-def _app(
-    acme: Conn,
-    signing_key: rsa.RSAPrivateKey,
-    script: Script,
-    settings: Settings | None = None,
-    **overrides: Any,
-) -> Any:
-    @contextmanager
-    def connection() -> Iterator[Conn]:
-        with app_role(acme):  # as the API's login would: acting as ntk_app
-            yield acme
-
-    public = signing_key.public_key()
-    kwargs: dict[str, Any] = {
-        "resolve_key": lambda _token: public,
-        "connection": connection,
-        "components": Components(FakeModel(script), make_embedder("fake"), FakeReranker()),
-    }
-    kwargs.update(overrides)
-    return create_app(settings or Settings(), **kwargs)
-
-
-@pytest.fixture
-def api(acme: Conn, signing_key: rsa.RSAPrivateKey, script: Script) -> Iterator[TestClient]:
-    with TestClient(_app(acme, signing_key, script)) as client:
-        yield client
+from tests.fakes import cite_everything, reply
+from tests.roles import seen_by
 
 
 def _ask(api: TestClient, token: Token, person: str, question: str) -> Response:
@@ -207,7 +157,7 @@ def test_without_the_database_login_the_api_refuses(
     def unconfigured() -> Any:
         raise DatabaseNotConfigured("no password")
 
-    with TestClient(_app(acme, signing_key, script, connection=unconfigured)) as client:
+    with TestClient(make_app(acme, signing_key, script, connection=unconfigured)) as client:
         assert _ask(client, token, "grace", "hiring plan").status_code == 503
 
 
@@ -227,7 +177,7 @@ def test_a_failing_model_gives_503_not_a_partial_answer(
     def broken(messages: Sequence[Message]) -> str:
         raise ModelError("ollama: out of memory")
 
-    with TestClient(_app(acme, signing_key, Script(reply=broken))) as client:
+    with TestClient(make_app(acme, signing_key, Script(reply=broken))) as client:
         response = _ask(client, token, "grace", "hiring plan")
     assert response.status_code == 503 and "memory" not in response.text
 
@@ -315,10 +265,12 @@ def test_a_token_without_a_groups_claim_has_no_groups(
     assert "hr-hiring-plan" not in _cited(response)
 
 
-def _demo_app(
+def _demomake_app(
     acme: Conn, signing_key: rsa.RSAPrivateKey, script: Script, view_as: str
 ) -> TestClient:
-    return TestClient(_app(acme, signing_key, script, settings=Settings(ntk_demo_view_as=view_as)))
+    return TestClient(
+        make_app(acme, signing_key, script, settings=Settings(ntk_demo_view_as=view_as))
+    )
 
 
 def _view(api: TestClient, token: Token, caller: str, persona: str, question: str) -> Response:
@@ -341,7 +293,7 @@ def test_view_as_refuses_names_that_are_not_listed(
     acme: Conn, signing_key: rsa.RSAPrivateKey, token: Token, script: Script, persona: str
 ) -> None:
     script.reply = cite_everything
-    with _demo_app(acme, signing_key, script, "alice, bob") as client:
+    with _demomake_app(acme, signing_key, script, "alice, bob") as client:
         response = _view(client, token, "mallory", persona, "hiring plan")
     assert response.status_code in {403, 422} and script.calls == []
 
@@ -356,7 +308,7 @@ def test_a_visitor_viewing_as_a_persona_gets_exactly_that_persons_answers(
     persona: str,
 ) -> None:
     script.reply = cite_everything
-    with _demo_app(acme, signing_key, script, "alice,bob") as client:
+    with _demomake_app(acme, signing_key, script, "alice,bob") as client:
         for pot in (i for i in matrix.manifest.items if i.canary):
             # A stranger's token has no groups and no access of its own; the persona's rules apply.
             text, citations, _ = _answer(_view(client, token, "mallory", persona, pot.title))
@@ -374,7 +326,7 @@ def test_viewing_as_someone_with_less_access_does_not_keep_your_own(
 ) -> None:
     """Grace may see the hiring plan; viewed as Bob, nobody may."""
     script.reply = cite_everything
-    with _demo_app(acme, signing_key, script, "bob") as client:
+    with _demomake_app(acme, signing_key, script, "bob") as client:
         viewed = _view(client, token, "grace", "bob", "hiring plan headcount")
     assert "hr-hiring-plan" not in _cited(viewed)
 
@@ -383,7 +335,7 @@ def test_every_question_asked_as_someone_else_records_who_really_asked(
     acme: Conn, signing_key: rsa.RSAPrivateKey, token: Token, script: Script
 ) -> None:
     script.reply = cite_everything
-    with _demo_app(acme, signing_key, script, "alice") as client:
+    with _demomake_app(acme, signing_key, script, "alice") as client:
         _view(client, token, "mallory", "alice", "handbook")
         _ask(client, token, "mallory", "handbook")  # her own question: nothing to attribute
     rows = acme.execute("SELECT user_id, acted_by FROM audit_event ORDER BY acted_by NULLS LAST")
