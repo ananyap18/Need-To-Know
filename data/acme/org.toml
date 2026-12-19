@@ -105,6 +105,12 @@ display_name = "Incident responders"
 name = "layoff-planning"
 display_name = "Restructuring working group"
 
+# Admins of NeedToKnow itself: may ask why anyone can or can't see a document (the admin
+# explainer). It grants no documents.
+[[groups]]
+name = "search-admins"
+display_name = "Search administrators"
+
 # --- People -------------------------------------------------------------------------------------
 
 # Leadership
@@ -234,7 +240,7 @@ name = "lucia"
 display_name = "Lucia Ferreira"
 title = "Security Lead"
 manager = "marcus"
-groups = ["security", "incident-responders"]
+groups = ["security", "incident-responders", "search-admins"]
 
 [[people]]
 name = "mateo"

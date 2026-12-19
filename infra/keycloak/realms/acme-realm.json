@@ -271,6 +271,15 @@
       "subGroups": []
     },
     {
+      "name": "search-admins",
+      "attributes": {
+        "display_name": [
+          "Search administrators"
+        ]
+      },
+      "subGroups": []
+    },
+    {
       "name": "people-managers",
       "attributes": {
         "display_name": [
@@ -499,7 +508,8 @@
       "groups": [
         "/all-staff/engineering/security",
         "/incident-responders",
-        "/people-managers"
+        "/people-managers",
+        "/search-admins"
       ]
     },
     {

@@ -27,7 +27,7 @@ PERSONAS: dict[str, str] = {
     "ben": "Recruiting lead: in People but not People ops, manages one recruiter",
     "bob": "Engineering manager: platform, sees his direct reports' pay",
     "chen": "Senior engineer: platform and incident responders",
-    "lucia": "Security lead: sees security incidents and the pentest report",
+    "lucia": "Security lead: sees security incidents and the pentest report; search admin",
     "omar": "General counsel: legal and leadership",
     "kira": "Customer success associate: no engineering access",
     "maya": "Product designer: design and product",
