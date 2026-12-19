@@ -4,7 +4,9 @@ Database tests need Postgres running: locally `docker compose up -d db` (setting
 repo's .env); in CI a service container. They use a throwaway database, never the real one.
 """
 
+import hashlib
 import json
+import os
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -37,8 +39,23 @@ from tests.builders import Conn
 
 BACKEND = Path(__file__).resolve().parents[1]
 KEYCLOAK_ISSUER = "http://localhost:8080/realms/acme"  # the local realm both services trust
-TEST_DB = "ntk_test"
-ACME_DB = "ntk_test_acme"
+
+
+def throwaway_db(base: str) -> str:
+    """A throwaway database name unique to this checkout, so worktrees can test in parallel.
+
+    `NTK_TEST_DB_SUFFIX` overrides the suffix (e.g. two runs in one checkout); by default it is
+    a short hash of the checkout's path. Two runs sharing a name drop each other's databases.
+    """
+    suffix = (
+        os.environ.get("NTK_TEST_DB_SUFFIX")
+        or hashlib.sha256(str(BACKEND).encode()).hexdigest()[:8]
+    )
+    return f"{base}_{suffix}"
+
+
+TEST_DB = throwaway_db("ntk_test")
+ACME_DB = throwaway_db("ntk_test_acme")
 
 
 @pytest.fixture

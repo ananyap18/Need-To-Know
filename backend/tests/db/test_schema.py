@@ -12,11 +12,11 @@ from tests.builders import (
     make_principal,
     make_user,
 )
-from tests.conftest import drop_database, migrate, recreate_database
+from tests.conftest import drop_database, migrate, recreate_database, throwaway_db
 
 
 def test_migrations_upgrade_downgrade_and_upgrade_again() -> None:
-    name = "ntk_test_migrations"
+    name = throwaway_db("ntk_test_migrations")
     recreate_database(name)
     try:
         migrate(name)
