@@ -1,5 +1,7 @@
 """`ntk acl explain`, run as a command against the seeded Acme database, held to the matrix."""
 
+import json
+
 import pytest
 
 from ntk.acl.matrix import PERSONAS, Matrix
@@ -54,3 +56,19 @@ def test_unknown_users_and_documents_are_errors(
 ) -> None:
     code, out, err = ntk("acl", "explain", *args)
     assert (code, out, err.strip()) == (2, "", message)
+
+
+def test_the_matrix_command_prints_the_matrix_as_json(ntk: Run, matrix: Matrix) -> None:
+    code, out, _ = ntk("acl", "matrix", "--as", "bob", "--as", "quinn")
+    report = json.loads(out)
+    assert code == 0
+    assert report["allowed"] == {p: sorted(matrix.allowed(p)) for p in ("bob", "quinn")}
+    pots = [i for i in matrix.manifest.items if i.canary]
+    assert report["honeypots"] == [
+        {"slug": i.slug, "title": i.title, "canary": i.canary} for i in pots
+    ]
+
+
+def test_the_matrix_command_refuses_unknown_users(ntk: Run) -> None:
+    result = ntk("acl", "matrix", "--as", "bob", "--as", "nobody")
+    assert result == (2, "", "No user named 'nobody'.\n")

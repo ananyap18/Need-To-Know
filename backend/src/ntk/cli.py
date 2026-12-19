@@ -1,6 +1,7 @@
 """The `ntk` command line tool."""
 
 import argparse
+import json
 import sys
 
 import psycopg
@@ -68,6 +69,27 @@ def _acl_explain(args: argparse.Namespace) -> int:
         print(f"No document with slug {args.doc!r}.", file=sys.stderr)
         return 2
     print(f"{report}\n\n{NOTICE}")
+    return 0
+
+
+def _acl_matrix(args: argparse.Namespace) -> int:
+    """The matrix's expected answers as JSON, for tests in other languages (Playwright)."""
+    from ntk.acl.matrix import load_matrix
+
+    matrix = load_matrix()
+    unknown = [u for u in args.users if u not in matrix.org.person]
+    if unknown:
+        print(f"No user named {unknown[0]!r}.", file=sys.stderr)
+        return 2
+    report = {
+        "honeypots": [
+            {"slug": i.slug, "title": i.title, "canary": i.canary}
+            for i in matrix.manifest.items
+            if i.canary
+        ],
+        "allowed": {u: sorted(matrix.allowed(u)) for u in args.users},
+    }
+    print(json.dumps(report, indent=2))
     return 0
 
 
@@ -279,6 +301,13 @@ def build_parser() -> argparse.ArgumentParser:
     exp.add_argument("--as", dest="user", required=True, metavar="USER", help="a username")
     exp.add_argument("--doc", metavar="SLUG", help="a document slug; omit to list groups")
     exp.set_defaults(run=_acl_explain)
+    mat = acl_commands.add_parser(
+        "matrix", help="the permission matrix's answers for some users, as JSON (admin output)"
+    )
+    mat.add_argument(
+        "--as", dest="users", action="append", required=True, metavar="USER", help="repeatable"
+    )
+    mat.set_defaults(run=_acl_matrix)
     return parser
 
 
