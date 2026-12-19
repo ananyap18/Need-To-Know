@@ -52,6 +52,63 @@ def _generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _rewrite(args: argparse.Namespace) -> int:
+    from ntk.llm.models import ModelError, make_model
+    from ntk.seed.items import Item, load_manifest
+    from ntk.seed.org import load_org
+    from ntk.seed.rewriter import Summary, pending, rewrite_items
+    from ntk.seed.rewrites import Checks, Record, RewriteStore, expected_facts, sha256
+
+    manifest = load_manifest()
+    store = RewriteStore()
+    items = {i.slug: i for i in manifest.items}
+    unknown = [s for s in args.slug or [] if s not in items]
+    if unknown:
+        print(f"No item with slug {unknown[0]!r}.", file=sys.stderr)
+        return 2
+    if args.prune:
+        stale = [
+            slug
+            for slug, r in store.records.items()
+            if slug not in items or r.source_sha256 != sha256(store.source_text(items[slug]))
+        ]
+        for slug in stale:
+            store.drop(slug, items.get(slug))
+        print(f"Dropped {len(stale)} stale rewrite records.")
+        return 0
+    todo = pending(
+        manifest,
+        store,
+        slugs=args.slug or (),
+        kinds=[args.kind] if args.kind else ("doc", "ticket"),
+        retry_failed=args.retry_failed,
+        force=args.force,
+    )
+    if args.limit is not None:
+        todo = todo[: args.limit]
+    settings = get_settings()
+    model = make_model(args.model or "ollama:granite4:3b", ollama_url=settings.ollama_base_url)
+    sources = {i.slug: store.source_text(i) for i in manifest.items}
+    checks = Checks.build(manifest, load_org(), expected_facts(manifest, sources))
+    print(f"Rewriting {len(todo)} items with {model.name}...", flush=True)
+
+    def show(item: Item, record: Record, n: int, total: int) -> None:
+        detail = record.reason if record.status == "fallback" else f"{record.calls} model call(s)"
+        print(f"[{n}/{total}] {item.slug}: {record.status} ({detail})", flush=True)
+
+    summary = Summary()
+    try:
+        summary = rewrite_items(model, store, checks, todo, on_item=show)
+    except ModelError as e:
+        print(
+            f"{model.name} failed: {e}\nWhat finished is saved; run again to resume.",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"Rewritten {len(summary.rewritten)}, fell back {len(summary.fallback)}.")
+    return 0
+
+
 def _acl_explain(args: argparse.Namespace) -> int:
     from ntk.acl.report import NOTICE, format_decision, format_principals
     from ntk.acl.resolver import UnknownDocument, UnknownUser, explain, principals_of
@@ -262,6 +319,17 @@ def build_parser() -> argparse.ArgumentParser:
         "generate", help="regenerate Acme's items and Keycloak realm from data/acme/org.toml"
     )
     gen.set_defaults(run=_generate)
+    rw = commands.add_parser(
+        "rewrite", help="write fuller item text with the local model (data/acme/rewrites/)"
+    )
+    rw.add_argument("--model", metavar="SPEC", help="default ollama:granite4:3b")
+    rw.add_argument("--limit", type=int, help="rewrite at most this many items this run")
+    rw.add_argument("--slug", action="append", metavar="SLUG", help="only this item (repeatable)")
+    rw.add_argument("--kind", choices=("doc", "ticket"), help="only this kind")
+    rw.add_argument("--retry-failed", action="store_true", help="ask again about fallbacks")
+    rw.add_argument("--force", action="store_true", help="redo items that are up to date")
+    rw.add_argument("--prune", action="store_true", help="drop records whose source changed")
+    rw.set_defaults(run=_rewrite)
     srch = commands.add_parser("search", help="search as a user (Row-Level Security applies)")
     srch.add_argument("--as", dest="user", required=True, metavar="USER", help="a username")
     srch.add_argument("--limit", type=int, default=10, help="how many results (default 10)")
