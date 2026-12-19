@@ -46,3 +46,6 @@ evals/runs/
 
 # Written by `next dev`, not by us
 frontend/AGENTS.md
+
+# Git worktrees for parallel agents (Claude Code)
+.claude/worktrees/
