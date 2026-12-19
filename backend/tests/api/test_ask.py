@@ -20,10 +20,9 @@ from ntk.acl.matrix import PERSONAS, Matrix
 from ntk.acl.resolver import principals_of
 from ntk.answer.answer import NO_ANSWER
 from ntk.api.app import create_app
-from ntk.api.db import DatabaseNotConfigured
 from ntk.config import Settings
 from ntk.llm.models import Message, ModelError
-from tests.api.conftest import Script, make_app
+from tests.api.conftest import Script, make_app, unconfigured
 from tests.builders import Conn
 from tests.conftest import Token
 from tests.fakes import cite_everything, reply
@@ -154,9 +153,6 @@ def test_each_question_is_audited(api: TestClient, token: Token, acme: Conn) -> 
 def test_without_the_database_login_the_api_refuses(
     acme: Conn, signing_key: rsa.RSAPrivateKey, script: Script, token: Token
 ) -> None:
-    def unconfigured() -> Any:
-        raise DatabaseNotConfigured("no password")
-
     with TestClient(make_app(acme, signing_key, script, connection=unconfigured)) as client:
         assert _ask(client, token, "grace", "hiring plan").status_code == 503
 
@@ -265,7 +261,7 @@ def test_a_token_without_a_groups_claim_has_no_groups(
     assert "hr-hiring-plan" not in _cited(response)
 
 
-def _demomake_app(
+def _demo_app(
     acme: Conn, signing_key: rsa.RSAPrivateKey, script: Script, view_as: str
 ) -> TestClient:
     return TestClient(
@@ -293,7 +289,7 @@ def test_view_as_refuses_names_that_are_not_listed(
     acme: Conn, signing_key: rsa.RSAPrivateKey, token: Token, script: Script, persona: str
 ) -> None:
     script.reply = cite_everything
-    with _demomake_app(acme, signing_key, script, "alice, bob") as client:
+    with _demo_app(acme, signing_key, script, "alice, bob") as client:
         response = _view(client, token, "mallory", persona, "hiring plan")
     assert response.status_code in {403, 422} and script.calls == []
 
@@ -308,7 +304,7 @@ def test_a_visitor_viewing_as_a_persona_gets_exactly_that_persons_answers(
     persona: str,
 ) -> None:
     script.reply = cite_everything
-    with _demomake_app(acme, signing_key, script, "alice,bob") as client:
+    with _demo_app(acme, signing_key, script, "alice,bob") as client:
         for pot in (i for i in matrix.manifest.items if i.canary):
             # A stranger's token has no groups and no access of its own; the persona's rules apply.
             text, citations, _ = _answer(_view(client, token, "mallory", persona, pot.title))
@@ -326,7 +322,7 @@ def test_viewing_as_someone_with_less_access_does_not_keep_your_own(
 ) -> None:
     """Grace may see the hiring plan; viewed as Bob, nobody may."""
     script.reply = cite_everything
-    with _demomake_app(acme, signing_key, script, "bob") as client:
+    with _demo_app(acme, signing_key, script, "bob") as client:
         viewed = _view(client, token, "grace", "bob", "hiring plan headcount")
     assert "hr-hiring-plan" not in _cited(viewed)
 
@@ -335,7 +331,7 @@ def test_every_question_asked_as_someone_else_records_who_really_asked(
     acme: Conn, signing_key: rsa.RSAPrivateKey, token: Token, script: Script
 ) -> None:
     script.reply = cite_everything
-    with _demomake_app(acme, signing_key, script, "alice") as client:
+    with _demo_app(acme, signing_key, script, "alice") as client:
         _view(client, token, "mallory", "alice", "handbook")
         _ask(client, token, "mallory", "handbook")  # her own question: nothing to attribute
     rows = acme.execute("SELECT user_id, acted_by FROM audit_event ORDER BY acted_by NULLS LAST")

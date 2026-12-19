@@ -11,6 +11,7 @@ checked against the complete reply before anything is shown.
 """
 
 import json
+import logging
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager
 from functools import lru_cache
@@ -34,6 +35,7 @@ from ntk.llm.models import ChatModel, ModelError, make_model
 from ntk.search.rerank import Reranker, make_reranker
 from ntk.tracing import setup_tracing
 
+log = logging.getLogger(__name__)
 MAX_QUESTION = 2000  # characters
 PIECE_WORDS = 8  # words per streamed answer event
 
@@ -226,11 +228,14 @@ def create_app(
             with open_connection() as conn:
                 row = conn.execute("SELECT ntk_user_id(%s)", [who.username]).fetchone()
                 if row is None or row[0] is None:
-                    raise FORBIDDEN
+                    raise NotAdmin
                 decision, principals = explain_for_admin(
                     conn, row[0], body.user, body.document, who.groups
                 )
         except NotAdmin:
+            # Who probed, never what they asked or their token: the refusal itself isn't audited
+            # (its transaction rolls back), so this line is the only trace.
+            log.warning("admin explain refused for %s", who.username)
             raise FORBIDDEN from None
         except UnknownUser:
             raise HTTPException(404, f"No user named {body.user!r}") from None

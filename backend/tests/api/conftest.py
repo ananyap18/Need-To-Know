@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
 from ntk.api.app import Components, create_app
+from ntk.api.db import DatabaseNotConfigured
 from ntk.config import Settings
 from ntk.ingest.embedding import make_embedder
 from ntk.llm.models import FakeModel, Message
@@ -31,6 +32,11 @@ class Script:
     def __call__(self, messages: Sequence[Message]) -> str:
         self.calls.append(tuple(messages))
         return self.reply(messages)
+
+
+def unconfigured() -> Any:
+    """A connection factory for an API whose database login isn't set."""
+    raise DatabaseNotConfigured("no password")
 
 
 @pytest.fixture

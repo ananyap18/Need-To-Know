@@ -1,7 +1,6 @@
 """`POST /admin/explain`: admins get the matrix's decision; everyone else gets one refusal."""
 
-from collections.abc import Iterator
-from contextlib import contextmanager
+import logging
 from typing import Any
 
 import pytest
@@ -10,13 +9,12 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 
 from ntk.acl.matrix import PERSONAS, Matrix
-from ntk.api.db import DatabaseNotConfigured
 from ntk.config import Settings
-from tests.api.conftest import Script, make_app
+from tests.api.conftest import Script, make_app, unconfigured
 from tests.builders import Conn
-from tests.conftest import Token, realm_groups
+from tests.conftest import SEARCH_ADMIN, Token, realm_groups
 
-ADMIN = "lucia"
+ADMIN = SEARCH_ADMIN
 
 
 def _explain(api: TestClient, token: Token, asker: str, **body: Any) -> Response:
@@ -68,6 +66,7 @@ def test_everyone_else_gets_the_same_refusal_for_any_document(
     [
         ("someone-new", {}),  # signed in, but not an Acme user
         (ADMIN, {"groups": [g for g in realm_groups(ADMIN) if "search-admins" not in g]}),
+        ("bob", {"groups": [*realm_groups("bob"), "/search-admins"]}),  # the database says no
     ],
 )
 def test_strangers_and_admins_dropped_in_keycloak_are_refused(
@@ -79,6 +78,14 @@ def test_strangers_and_admins_dropped_in_keycloak_are_refused(
         headers={"Authorization": f"Bearer {token(asker, **claims)}"},
     )
     assert response.status_code == 403
+
+
+def test_a_refusal_is_logged_with_the_username_only(
+    api: TestClient, token: Token, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level(logging.WARNING, logger="ntk.api.app"):
+        _explain(api, token, "bob", user="grace", document="hr-hiring-plan")
+    assert [r.getMessage() for r in caplog.records] == ["admin explain refused for bob"]
 
 
 def test_without_a_token_nothing_is_explained(api: TestClient) -> None:
@@ -135,11 +142,6 @@ def test_each_explanation_is_audited_as_the_admin(
 def test_without_the_database_login_the_api_refuses(
     acme: Conn, signing_key: rsa.RSAPrivateKey, script: Script, token: Token
 ) -> None:
-    @contextmanager
-    def unconfigured() -> Iterator[Conn]:
-        raise DatabaseNotConfigured("no password")
-        yield acme  # pragma: no cover
-
     with TestClient(make_app(acme, signing_key, script, connection=unconfigured)) as client:
         response = _explain(client, token, ADMIN, user="bob", document="hr-hiring-plan")
     assert response.status_code == 503
