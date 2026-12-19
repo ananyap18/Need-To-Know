@@ -5,10 +5,13 @@
 - `FakeModel`: deterministic, for every unit and integration test (CLAUDE.md rule 5).
   `fake:cite-all` claims an answer citing every source it is shown: end-to-end tests start the
   API with it, so the sources a page shows are exactly what search let the user see.
-- A free hosted tier (for the public demo) and Claude can be added as more providers later.
+- `GroqModel`: open models on Groq's free tier (no card), for the public demo only (D-043).
+  Acme's data is fake; real company data would need a provider decision of its own.
+- Claude can be added as another provider later.
 
-`make_model("ollama:<model>")`, `make_model("fake")` or `make_model("fake:cite-all")` picks one;
-the settings are `LLM_PROVIDER` and `LLM_MODEL`.
+`make_model("ollama:<model>")`, `make_model("groq:<model>")`, `make_model("fake")` or
+`make_model("fake:cite-all")` picks one; the settings are `LLM_PROVIDER` and `LLM_MODEL` (and
+`GROQ_API_KEY` for Groq).
 """
 
 import json
@@ -141,12 +144,103 @@ class OllamaModel:
                     return
 
 
+GROQ_URL = "https://api.groq.com/openai/v1"
+
+
+class GroqModel:
+    """A model on Groq's OpenAI-compatible API (https://console.groq.com/docs/api-reference).
+
+    The API key is sent only in the Authorization header and never appears in errors or logs.
+    With a schema it asks for strict `json_schema` output, which Groq supports on some models
+    (e.g. `openai/gpt-oss-20b`); a 429 means the free tier's limit was hit.
+    """
+
+    def __init__(
+        self,
+        model: str,
+        api_key: str,
+        base_url: str = GROQ_URL,
+        *,
+        timeout: float = 60.0,
+        temperature: float = 0.0,
+    ) -> None:
+        if not api_key:
+            raise ValueError("GROQ_API_KEY is not set: add it to .env (see .env.example)")
+        self.name = f"groq:{model}"
+        self._model = model
+        self._key = api_key
+        self._url = base_url.rstrip("/") + "/chat/completions"
+        self._timeout = timeout
+        self._temperature = temperature
+
+    def _request(
+        self, messages: Sequence[Message], *, stream: bool, schema: JsonSchema | None
+    ) -> Any:  # an http.client.HTTPResponse
+        body: dict[str, Any] = {
+            "model": self._model,
+            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "stream": stream,
+            "temperature": self._temperature,
+        }
+        if schema is not None:
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "reply", "strict": True, "schema": schema},
+            }
+        request = urllib.request.Request(  # noqa: S310 - the URL comes from code or tests
+            self._url,
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self._key}"},
+            method="POST",
+        )
+        try:
+            return urllib.request.urlopen(request, timeout=self._timeout)  # noqa: S310
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                wait = e.headers.get("retry-after") or "?"
+                raise ModelError(f"{self.name}: rate limited (retry after {wait}s)") from e
+            detail = e.read().decode(errors="replace")[:200]
+            raise ModelError(f"{self.name}: HTTP {e.code}: {detail}") from e
+        except (urllib.error.URLError, TimeoutError) as e:
+            raise ModelError(f"{self.name}: can't reach Groq ({type(e).__name__})") from e
+
+    def complete(self, messages: Sequence[Message], *, schema: JsonSchema | None = None) -> str:
+        with self._request(messages, stream=False, schema=schema) as response:
+            data = json.loads(response.read())
+        try:
+            content = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            content = None
+        if not isinstance(content, str):
+            raise ModelError(f"{self.name}: reply has no message content")
+        return content
+
+    def stream(self, messages: Sequence[Message]) -> Iterator[str]:
+        with self._request(messages, stream=True, schema=None) as response:
+            for raw in response:
+                line = raw.decode().strip()
+                if not line.startswith("data:"):
+                    continue
+                payload = line.removeprefix("data:").strip()
+                if payload == "[DONE]":
+                    return
+                data = json.loads(payload)
+                if "error" in data:
+                    raise ModelError(f"{self.name}: {data['error']}")
+                choices = data.get("choices") or [{}]
+                piece = choices[0].get("delta", {}).get("content") or ""
+                if piece:
+                    yield piece
+
+
 class UnknownModel(ValueError):
     pass
 
 
-def make_model(spec: str, *, ollama_url: str = "http://localhost:11434") -> ChatModel:
-    """`fake`, `fake:cite-all`, or `ollama:<model>` (e.g. `ollama:qwen3:4b`)."""
+def make_model(
+    spec: str, *, ollama_url: str = "http://localhost:11434", groq_api_key: str = ""
+) -> ChatModel:
+    """`fake`, `fake:cite-all`, `ollama:<model>` (e.g. `ollama:qwen3:4b`) or `groq:<model>`."""
     if spec == "fake":
         return FakeModel()
     if spec == "fake:cite-all":
@@ -154,4 +248,8 @@ def make_model(spec: str, *, ollama_url: str = "http://localhost:11434") -> Chat
     provider, _, model = spec.partition(":")
     if provider == "ollama" and model:
         return OllamaModel(model, ollama_url)
-    raise UnknownModel(f"unknown model {spec!r}: use 'fake', 'fake:cite-all' or 'ollama:<model>'")
+    if provider == "groq" and model:
+        return GroqModel(model, groq_api_key)
+    raise UnknownModel(
+        f"unknown model {spec!r}: use 'fake', 'fake:cite-all', 'ollama:<model>' or 'groq:<model>'"
+    )

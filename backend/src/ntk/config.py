@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     # ("cite-all" for the fake that cites every source, used by end-to-end tests).
     llm_provider: str = "ollama"
     llm_model: str = ""
+    # Groq's API key, for LLM_PROVIDER=groq (the public demo's free hosted model, D-043).
+    groq_api_key: SecretStr = SecretStr("")
     # Where Ollama listens: this machine only (never expose it; it has no authentication).
     ollama_base_url: str = "http://localhost:11434"
     # The API's own database login: a member of ntk_app only, so Row-Level Security always

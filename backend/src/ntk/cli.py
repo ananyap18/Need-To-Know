@@ -208,7 +208,11 @@ def _eval_answers(args: argparse.Namespace) -> int:
         people = {q.person for q in questions.questions}
         users = {p: principals_of(conn, p)[p].id for p in people}
         for spec in args.model:
-            model = make_model(spec, ollama_url=settings.ollama_base_url)
+            model = make_model(
+                spec,
+                ollama_url=settings.ollama_base_url,
+                groq_api_key=settings.groq_api_key.get_secret_value(),
+            )
             print(f"Asking {model.name} {len(questions.questions)} questions...", flush=True)
             try:
                 scores.append(

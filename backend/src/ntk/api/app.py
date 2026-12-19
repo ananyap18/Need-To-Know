@@ -152,7 +152,11 @@ def create_app(
         if components is not None:
             return components
         return Components(
-            make_model(settings.llm_spec(), ollama_url=settings.ollama_base_url),
+            make_model(
+                settings.llm_spec(),
+                ollama_url=settings.ollama_base_url,
+                groq_api_key=settings.groq_api_key.get_secret_value(),
+            ),
             make_embedder(settings.ntk_embedding_model),
             make_reranker(settings.ntk_reranker),
         )

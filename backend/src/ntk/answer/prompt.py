@@ -26,7 +26,8 @@ Rules:
    about what else might exist.
 5. Reply with JSON only: {"found": true or false, "answer": "...", "citations": ["S1", ...]}."""
 
-# Structured output for providers that support a JSON schema (Ollama's `format`).
+# Structured output for providers that support a JSON schema (Ollama's `format`, Groq's strict
+# `json_schema`, which needs every property required and no others allowed).
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -35,6 +36,7 @@ SCHEMA = {
         "citations": {"type": "array", "items": {"type": "string"}},
     },
     "required": ["found", "answer", "citations"],
+    "additionalProperties": False,
 }
 
 _TAG = re.compile(r"</?\s*(source|question)\b", re.IGNORECASE)
