@@ -1,0 +1,3486 @@
+# Written by `ntk rewrite`: don't edit. One record per item asked about.
+# A rewrite is seeded only while `source_sha256` matches the item's source file;
+# a `fallback` means the model's text was refused and the source text is used.
+
+[[rewrites]]
+slug = "account-plan-atlas-ticketing"
+status = "fallback"
+source_sha256 = "ebbc0d8fba4abe8cf58322aa5cc2b1cfe283d0614393e0c31f8454b72b5439cf"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Goals: numbers missing: 2026-06-21"
+
+[[rewrites]]
+slug = "account-plan-bluefin-coffee"
+status = "fallback"
+source_sha256 = "490c690738cb2aa87d375b224700e8e9057165a593fab6e9a66d08bd4621acca"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "Account plan: Bluefin Coffee: length 58 is outside the bounds for a source of 63"
+
+[[rewrites]]
+slug = "account-plan-brightside-dental"
+status = "fallback"
+source_sha256 = "62513cc3d568aebbf0218c183b56fceb7ac4eeb23b42df24c370cd69d24d27b2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Goals: numbers missing: 2025-04-22"
+
+[[rewrites]]
+slug = "account-plan-casa-verde-hotels"
+status = "rewritten"
+source_sha256 = "d9041456c5431a4f9af97bfc6930d23bdcb3464809efa63864509d02c5213f09"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "196fd8614f9c467d1d3bbe84d344d03b4da976353462fb88b14807198552f92a"
+
+[[rewrites]]
+slug = "account-plan-harbor-freight-lines"
+status = "fallback"
+source_sha256 = "8f1fadc5056f7dce1073640e70b499ca8e053fd9ec96f0ccbdc439ba6c674893"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "Account plan: Harbor Freight Lines: numbers not in the source: 000"
+
+[[rewrites]]
+slug = "account-plan-kite-mobility"
+status = "rewritten"
+source_sha256 = "813580bf012395cb7e97f3dcf1eb2c44a0676870d91f3b8181798d9eb19f8b8f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "1f4820cc0d70ffdccee5d2526d878a5765a1018cc0fd29eed6e17d78be7f4edf"
+
+[[rewrites]]
+slug = "account-plan-lumen-fitness"
+status = "rewritten"
+source_sha256 = "c87534b433bc0b225a24b4398d76089835cb2e63f3001aa8e3bec2b43f7bf41d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "c587c0d24ffe276cb9063b78d99b47b7573fb327519fe112f901e3532cd8f75e"
+
+[[rewrites]]
+slug = "account-plan-moss-stone-interiors"
+status = "rewritten"
+source_sha256 = "98ae7682b079612d37d94c6895f98e68fc755ed279e4b08db2dcc3f6164fafd8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "e496007a1c153ff98838a4645f1a695eb17bf32cd6d477f87ebca3d0a2af6ad0"
+
+[[rewrites]]
+slug = "account-plan-northwind-outfitters"
+status = "rewritten"
+source_sha256 = "ae2588e677459da55390ee2b5161c4040ea5ca499b4388d1852e22eee15e80eb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "538fddeb08aab0a7dbfb2007305eb184a7d08134b5a538b0aadf0b2d10b71577"
+
+[[rewrites]]
+slug = "account-plan-orchard-grocers"
+status = "rewritten"
+source_sha256 = "ff09aec13951a05b40b6b3a0aff7a996a9306daaf3bb71fd132b5f458cc04035"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "2f6166f66b6a76a25cdad731b2ccf4065596b17b01a7310f8f2845a0b1afd8a3"
+
+[[rewrites]]
+slug = "account-plan-pixel-forge-games"
+status = "rewritten"
+source_sha256 = "e5d6e86cfa6ef914cdffb3f20168f443759a3d448cd7bd00969d36bd9bddbb8b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "18ee92fbd0fb1858d5d19f339ce8b7ed594ff5e606fe089e4badb4447a2d400f"
+
+[[rewrites]]
+slug = "account-plan-polar-subscriptions"
+status = "rewritten"
+source_sha256 = "5c11deaf38b24cc6b4dc2b1f6df468f5f2827a8711837afa0141800503bbe345"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "9ba41fce9c309b9c0aa30eaefb4e36a4db4268fc685dbd9851018de2bd343aff"
+
+[[rewrites]]
+slug = "account-plan-saffron-kitchens"
+status = "rewritten"
+source_sha256 = "a5a9cca15ed5dcbd53c94bbcc58d48c2638423970f661cb565388428e3f12baa"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "cbbf277217e75dbbf54949b52bfbce18db03a10ae0c765c589de2f3310c775e4"
+
+[[rewrites]]
+slug = "account-plan-tidewater-marinas"
+status = "rewritten"
+source_sha256 = "62f7a6a2cfee9cb0442f20bd8c1441984e22f21c1a24e73d410933cc32686503"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "bc4607a38e6f44497f3154ce3b2084a97b3006c109ed3f534538e360ebf75735"
+
+[[rewrites]]
+slug = "account-plan-vela-airlines"
+status = "rewritten"
+source_sha256 = "0812f5e9c5c1df2ef57df575dab2bba8fe12747ca59b8d5a5fc2395f961198a4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "d30ed82914be1b357d753bdd5560832697c4bd82840a6ca74efd5625e6f9519d"
+
+[[rewrites]]
+slug = "all-hands-2025-01"
+status = "rewritten"
+source_sha256 = "c9f756f5ae033135c74df6d3bca84a33d3eacfd6290c34beff179d89483fefe4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "fe41ebe24fd78b86ab4b8696a7cb0263d07082b5d84012a901a5ed436282a156"
+
+[[rewrites]]
+slug = "all-hands-2025-02"
+status = "rewritten"
+source_sha256 = "48b640bac822c1bfd2c75fcde9bf27ea55702436d5d506beb0952d5f0ecb1837"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "7b30251bdbfbb0097b5ae57869854ef889ec262288d6c9bb1928873fe082ef48"
+
+[[rewrites]]
+slug = "all-hands-2025-03"
+status = "rewritten"
+source_sha256 = "d02b03fdba2a29cc557edb911c2523e31f624decc622a9d09e9cf2480d2c1eb6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "5b4377901ebe74c6d621aac2514bd015723d55424b794487d0ba592180f71da5"
+
+[[rewrites]]
+slug = "all-hands-2025-04"
+status = "rewritten"
+source_sha256 = "ccd1cb4608e6cb911349be83c596bc759496ce74663db95597d389efb249ffd0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "4a26497dda758b8cb2ad6cf7630d7319a3f0fcf6b089b6a05e4dcc87bdae8a8b"
+
+[[rewrites]]
+slug = "all-hands-2025-05"
+status = "rewritten"
+source_sha256 = "467106a6e13819c1613c128d6d8e95334e266d7a82c151b5faf37ca9f271b51e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "336484b81b789629dfd9c0570b79d52790fadb9c987b1488a2be53e40c34d3d0"
+
+[[rewrites]]
+slug = "all-hands-2025-06"
+status = "rewritten"
+source_sha256 = "8da014e6677282e54e2048a32d2bd87b0f7943413143235e584ef9c3dbd1fe1e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "561cf52648a2355646ebf6557386c49042fe8a1762414279da2361aec782c913"
+
+[[rewrites]]
+slug = "all-hands-2025-07"
+status = "rewritten"
+source_sha256 = "758cd194785b4a09d06e5b91b128650c28561286f5d6b8db79d3ad995688c3f8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "a6c47c5607c200c374a732264920c9282220eb40e40ce02180eb0726d88ab59b"
+
+[[rewrites]]
+slug = "all-hands-2025-08"
+status = "rewritten"
+source_sha256 = "4edfbf2b180ac2e12d31f585f9ba0e8e806923dc51527b1dd01bb24ac4d46bb4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "751fa444a1403ca0cbdd13892f8094d463e192b848579a4814cefad72536f2c9"
+
+[[rewrites]]
+slug = "all-hands-2025-09"
+status = "rewritten"
+source_sha256 = "3ca3223e2672ba47bac9f984f7da83942a36a1947fc3ce37da8a1df4c3f8f3c3"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "96021231ba477e5e1fd102b8d7e9ef238a2e60acf5f809a8fed371b2c5c68780"
+
+[[rewrites]]
+slug = "all-hands-2025-10"
+status = "rewritten"
+source_sha256 = "cf7ca87318508c85018e745595e46e96c36231badb3d5411bac69dc5815cde98"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "85f29bb1617ca8d3d708f2d0a2125b6e2af3fda01fb5537a98f55db1096a089a"
+
+[[rewrites]]
+slug = "all-hands-2025-11"
+status = "rewritten"
+source_sha256 = "1b237ea8a6e00d61ce70960b420898d90709f2ddf9aff6526eec768bdac83983"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "e6db20bd953a618068682cc18939c543aee7f13e1e84dda1e5ccaa78e1df0a96"
+
+[[rewrites]]
+slug = "all-hands-2025-12"
+status = "rewritten"
+source_sha256 = "637d4863c69e7f0c13ef5595ef878717aef6583a780fdbb34553f5de068081c0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "59ca73fba7e6d996d5bc023c2aa745e105792a59c0f3a7ec95741c21072fe13f"
+
+[[rewrites]]
+slug = "all-hands-2026-01"
+status = "rewritten"
+source_sha256 = "b14d581e6eb146e8d34a8b2741c6f3d74c3592416b48046b8236c3b13a474cf6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "74e0d68520f722203433cab44db7518976738fa6fb4f84ce2cf9aca069671bb4"
+
+[[rewrites]]
+slug = "all-hands-2026-02"
+status = "rewritten"
+source_sha256 = "eabd2dd6eb7b57bebb4614d929b83e0179c81bf9d75334852ffeb6b2adbbcbf0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "e85ba279216b81281b789b241dccd672a8ef962367be08432e76f2810abfda60"
+
+[[rewrites]]
+slug = "all-hands-2026-03"
+status = "rewritten"
+source_sha256 = "b2e67cfa99acf881061231697b4d39abfe26ca4529a4b18e78b0d85ec3fde934"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "93fd64148ad50b7f9c9e988e32d09cebfdb939008e021dcc1e726b5244950607"
+
+[[rewrites]]
+slug = "all-hands-2026-04"
+status = "rewritten"
+source_sha256 = "4634c5af408f4af08c5aa8fce5d76eb950591cff596dd4460df10d67e26f0ab7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "5fc47a396ee6b1e8e52323e1654af36439fad04d2cf7cf5530d888e722b39e34"
+
+[[rewrites]]
+slug = "all-hands-2026-05"
+status = "rewritten"
+source_sha256 = "d2047b5d4e3963f07bf5e8d1a708e92d6c53954d01967421aeb8f714deb673f2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "5a8f9fc983f3d13d8b66b8e2abdbf4b21ba4d9de2901052113696a40efcf6a51"
+
+[[rewrites]]
+slug = "all-hands-2026-06"
+status = "rewritten"
+source_sha256 = "343cdf76a70e6e8869cd9f2b2d1e046e241ce624ca8322af12f0d478b47b1fb1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "753489ca1533d9faadb01b6b13cf90813af792a14b729b03e7b302397eb2d485"
+
+[[rewrites]]
+slug = "all-hands-2026-07"
+status = "rewritten"
+source_sha256 = "36477a794fcbb939c576096bc8648af1abfe239744720a6b5dbb89dc2a5250c4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "dda7f23a60b8fa1119be70c98d7a73d5bd3b99f2a85200627a3b8086d0ecfeee"
+
+[[rewrites]]
+slug = "all-hands-2026-08"
+status = "rewritten"
+source_sha256 = "236834f4e44d5045a681809d128708f572c871b7a5645a4760840f739a348097"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "d644d331094ae20d790f7497a6ace9c47d72d5fff0e5668dbbc221d00c3dcb14"
+
+[[rewrites]]
+slug = "all-hands-2026-09"
+status = "rewritten"
+source_sha256 = "c7c277fdb4398e356660bf91b3255999e0b92c44e4e9603ca78d312eb3d38bcb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "4df4312b02ce47038d3b7f376ad6835403b4f309e6b26077d03a7bf377d81581"
+
+[[rewrites]]
+slug = "all-hands-2026-10"
+status = "rewritten"
+source_sha256 = "16af3dd87f1f95f10cc9b434945bcebb17e0a6830085510d2e35d1e5f7063287"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "44e5d244be5bf40c072d69feb103b42481c2929a3bb15d65d2141b672ec159eb"
+
+[[rewrites]]
+slug = "all-hands-2026-11"
+status = "rewritten"
+source_sha256 = "9b23128ce5d69ee18518d93f12b0dfdd76907700d94b7bbf2c897c6105df42c0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "b0f64b99fec9995d9cbf393e3473eeb0031b69c2559c522703c94ea6a52f666e"
+
+[[rewrites]]
+slug = "all-hands-2026-12"
+status = "rewritten"
+source_sha256 = "f7cb820900c17f54d14b605b670c9aeecde1bcc62f4ad507e2630d694fb7d58e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "ce71383fd9519085157b0d8f71b2a51cb586dbc9ec018801bef6c1095ec62352"
+
+[[rewrites]]
+slug = "battlecard-adyen-like-rival"
+status = "rewritten"
+source_sha256 = "8d9a53a2bcf1e58bb3eb1a472653d05a41e6ab3ad01563118ddf3f363036a90d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "d018708793e31c0aaadceda9b3a8ff1616315ba6e7a4baab1264477791feb4be"
+
+[[rewrites]]
+slug = "battlecard-local-bank-acquirer"
+status = "rewritten"
+source_sha256 = "ba11a6e24fc59f69bb1f05068f4120c06699727cde80841a98c8ae4fefacf201"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "fce3aa020967a492dc4720676529a010f8dfa06ea2c39df7b10159dd2637f065"
+
+[[rewrites]]
+slug = "battlecard-low-cost-newcomer"
+status = "rewritten"
+source_sha256 = "19c5214d11f0c3d215c8690644fe91c9c3c1bb663fd139d4be280d8b5115947d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "569052c24d0879d6dd8b9fcaab9e0fb89ec80b7b665db039fe84571fb287ab1a"
+
+[[rewrites]]
+slug = "battlecard-marketplace-platform"
+status = "rewritten"
+source_sha256 = "ad6f5ee5ae3b0980ed2ab1d25acfc66d60176e4e9a1267d3a85bb7576a8020b9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "8234e255780efc27bc8c5e63fe46f28a2d4d383df5685ae5da9e2449b0429dc6"
+
+[[rewrites]]
+slug = "battlecard-stripe-like-rival"
+status = "rewritten"
+source_sha256 = "34728ac2d7cb64481bcba70a7e78f7f89115c29150e7da10f35d4894fc4cc096"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "41fb08f703460b9956c8f5101af27e93b75d9d901872d5d199d353793569ad01"
+
+[[rewrites]]
+slug = "board-compensation-committee-minutes"
+status = "rewritten"
+source_sha256 = "cdc9ce0c5ce751809359939a619812e59d222f8a050a25ca648811b70c7d0195"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "816552640d24f542012f68981e0d32553bca5ec561193b0b8ad433787de0735a"
+
+[[rewrites]]
+slug = "board-update-2025-q4"
+status = "rewritten"
+source_sha256 = "471eabf9e0c709545c2400c64925fd122a16f52cf50fa38026c891e80760a5a9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "814ae94e656ea1c610c6686e6719ef3ea336ca67fee2cbb94372fe2cd55cc956"
+
+[[rewrites]]
+slug = "board-update-2026-q1"
+status = "rewritten"
+source_sha256 = "3c194d073151b2f004f8e9562c954a28f2980077dc45d1acff7ad806ea466379"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "47a4ecb9d0f93f13f733f9040ad5ab3b306136fae9131da0b610312f16be940e"
+
+[[rewrites]]
+slug = "board-update-2026-q2"
+status = "rewritten"
+source_sha256 = "ddeae6338a6c5499a784a824368b5d528e936aceeffd2ba7221eebaea32eea52"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "18d3de09d2a017d7bc80ac2cc1ccf2220da9073712f53a95df80fa6a9032e12f"
+
+[[rewrites]]
+slug = "board-update-2026-q3"
+status = "rewritten"
+source_sha256 = "464ea095eda0959fce44492877055dcaf1658cdca35c3d20d8b3d48739c753b9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "fdaa939b500421d5176fc23b90a638a8e8b6499a8f6820986060092eb939b68e"
+
+[[rewrites]]
+slug = "budget-2026-engineering"
+status = "rewritten"
+source_sha256 = "9c656da9b7fd4be927b8fb8b9810d3c35b5ff8d7ca2a76d3138b85e1133afae2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "09cdee6f8b06ec0402d44a2dab8810d43e99a4100e8462ae81fcc49618deb60c"
+
+[[rewrites]]
+slug = "budget-2026-finance"
+status = "rewritten"
+source_sha256 = "fd37bbc6c636cf4f36e9fd73fd3e5933daa61af04ac7735a9170b7bd7b47dba1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "ab816bcb32696e90792165670cbd04c70dfeeeb970c0a9f13d37417eb11e6140"
+
+[[rewrites]]
+slug = "budget-2026-leadership"
+status = "rewritten"
+source_sha256 = "32fd121917eed086e9f31b26b64c07135211e725a91f8a7d5ef64d1da7a2096c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "53d2daab499af95605e9b669eda4088860ebdad386a001522e8bfbcef7438d8c"
+
+[[rewrites]]
+slug = "budget-2026-legal"
+status = "rewritten"
+source_sha256 = "5932db23582e7994d89f4d94a2278accc37a82872a6c258f4c1aa9a5717c300c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "a05295c81aefefbdde667d630fa63350c80f8a96343b5dd8da449b2cb69087a6"
+
+[[rewrites]]
+slug = "budget-2026-people"
+status = "rewritten"
+source_sha256 = "fb824f790652a7c2e41b8879b4fca79d94b451fbdebe1968e101e8985c1f04fd"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "71f93681d6e072fa2ef0f9dbabeb0b521b4688495f2101d967b586d48912bf86"
+
+[[rewrites]]
+slug = "budget-2026-product"
+status = "rewritten"
+source_sha256 = "ed208fe9dcacfd77f2e9190d10ce1ee9a4cc2df31cfb22aa61c0cab8cb40f985"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "ba5e81cbb97ebeb4c58fa3ca6c9fa5a0a4c1491b193d884f6997d8ac1b1392da"
+
+[[rewrites]]
+slug = "budget-2026-sales"
+status = "rewritten"
+source_sha256 = "843e37a88aedfde54387b93fa82364e7207d1bd8fc26ec8e46f1c2f1a8a244a3"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "fb8fa757c94835a4267157d5fc50a66b4ac67d374febb4e08ef9d77de13f300d"
+
+[[rewrites]]
+slug = "budget-2026-workplace"
+status = "rewritten"
+source_sha256 = "39489f46acb03c9f799d8dda77be8f5cf99978fafccf7672f918a2c94401ede8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "0f7fe816f843db58210264c5beeaced1dd38736923de634635175ac62e1b9391"
+
+[[rewrites]]
+slug = "calibration-notes-2025-09"
+status = "rewritten"
+source_sha256 = "33f8cd02f0f2fb487c4b3733a22bb926abd0b0ae5c4c47be7f338fc663e241a6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "02301dae9d9488f36049f01ff6ed6e8a4959f6d8da065a8ba800b54cbdb3776f"
+
+[[rewrites]]
+slug = "calibration-notes-2026-03"
+status = "rewritten"
+source_sha256 = "d9737db02819b7c9cd0263144969940fc3a3fe6d8b8a2b5537c96bdb168aed9e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "167b3f9651557096b3cb50557613eacf1125d2a51c56bef0057bab401b88c2d8"
+
+[[rewrites]]
+slug = "calibration-notes-2026-09"
+status = "fallback"
+source_sha256 = "021edecf6024133b014cc3e0a85f96a754b5e14d9a53990488aad4096a619552"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Discussed: length 138 is outside the bounds for a source of 159"
+
+[[rewrites]]
+slug = "career-framework-engineering"
+status = "fallback"
+source_sha256 = "c021b4ffc852fb941f6dd3d7560d88d42829806303fa50d2334a126281ecd2c7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 7
+reason = "length 1723 is outside the bounds for a source of 260"
+
+[[rewrites]]
+slug = "career-framework-operations"
+status = "rewritten"
+source_sha256 = "4789d1fb4172275d0fcbb74a28223479cebbfea8d794cbb0da4e0ff4ea9834b6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 7
+rewrite_sha256 = "4a3c7204f8bae3d6e6f36992fa76095bbf104c53ca44bea1e772bbcbed1739bf"
+
+[[rewrites]]
+slug = "career-framework-product"
+status = "rewritten"
+source_sha256 = "6511b5f2d0762ab0be192205285d139a7a7a96cfadaa3d89e9e8857a653a4334"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 7
+rewrite_sha256 = "e825d86ae329a03b215caf5a20dd0814c1d77ba579992be0af23894f9903139c"
+
+[[rewrites]]
+slug = "career-framework-sales"
+status = "fallback"
+source_sha256 = "b5c639776147c1f39a321c0fa6ec0dbc64c318b221fb4d8999087842c05d3b79"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 7
+reason = "length 1726 is outside the bounds for a source of 252"
+
+[[rewrites]]
+slug = "ceo-private-notes"
+status = "rewritten"
+source_sha256 = "ce26c3da62ecd314f5292eebba21d5b0197e2ce7bfd19b02a95201039506fdac"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9cf1bccf63c520dc7164a297a2cf458700d32587d158e38fae68ed9a3000fabc"
+
+[[rewrites]]
+slug = "contractor-agreement-template"
+status = "rewritten"
+source_sha256 = "a32ef394f745979a2231246d49df645c89f266c7763d776e51b6a5cf475980df"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "d0e3c4ce814d4682c8109827bb6a8830c6418dc27f1161ca0de86d5cee20abf0"
+
+[[rewrites]]
+slug = "contractor-offboarding-quinn"
+status = "rewritten"
+source_sha256 = "8e2108576eeb0b9259d6ceb2d1ba4eb7d573d5f65f81d2ec90dd5707ff4db609"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "5aec2db22e9ff82e6dff2ebfa90943ed0e6a8d7a518d1ea271e499cf21dc559d"
+
+[[rewrites]]
+slug = "contractor-onboarding"
+status = "rewritten"
+source_sha256 = "17b4d7ba106628cb59cc70eb153e981add2dec79ae8fd661d8a0be82ac2823c8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "0f41a2586dcb52ef0efe7449091ec2ee215ab906e702c0145347034f2dd83e00"
+
+[[rewrites]]
+slug = "customer-breach-notification-draft"
+status = "rewritten"
+source_sha256 = "1bc2206c8291eef7fb5c3b4534b3323b60d73b0ab605cc7447cad477728f50b2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "c90d5739acd855eb4b82b56c56173e4f8b31c330cc6c3c0ce17c6b2eaf2e0071"
+
+[[rewrites]]
+slug = "data-101"
+status = "rewritten"
+source_sha256 = "7e6db4d8b3d8131bb55e73c9c1f79d9492907844126aaf58f26e3136449ac6fc"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "eba09141c2c17db377673c1bc4e5607c2eacec22c5769efd3863346abf4a8367"
+
+[[rewrites]]
+slug = "data-102"
+status = "rewritten"
+source_sha256 = "716c6fe264605372b2d3d414699e20c6f0c52d09544e66990f863245d5270154"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ec8571542d8af96159abeb4f96de11729e3201bef0651ffcb6fb940c92fbcece"
+
+[[rewrites]]
+slug = "data-103"
+status = "rewritten"
+source_sha256 = "1bc7f3e52c28dfab54271fbc132ff231f1822bb77d237653131591d21698c48b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "c25eaec63a9465323f41eec54018c3789e5cb9ed1f45e181e8f58a6403f5acc1"
+
+[[rewrites]]
+slug = "data-104"
+status = "rewritten"
+source_sha256 = "71bd22f03d0deddc397b14fdb42c56f14ec9de45bb3de3cbfd21dff34b3d0fca"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "896184e9812eabb8516bb8218ba7f2f7212851f18521a00cf59790fb9b703de8"
+
+[[rewrites]]
+slug = "data-105"
+status = "rewritten"
+source_sha256 = "309f2968beb60a7d54907db19fccc74d2b653edd0a06708b7354c29f8e924762"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b8f4677a812f8182418fe5c2ba52f1701796be319b8ace7d7ab3078fed3bfd76"
+
+[[rewrites]]
+slug = "data-106"
+status = "rewritten"
+source_sha256 = "5b34dcbab1d6ec61dcefa907f6bd5933b74e5834ed8c9468d47428c57873784b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "c3a6e4396bf1051cd288f091371b0a1660c6f5e6abcd851c4d8668f6c15c86a8"
+
+[[rewrites]]
+slug = "data-107"
+status = "rewritten"
+source_sha256 = "7738f76fae1737867e8e4839e2a2bfe18289be8e46b1b07ff3ec491d3bc157b9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "26322460ee864bd5cf5f7c3063b2120178a12d3f9ec400ee57236696fbe015dc"
+
+[[rewrites]]
+slug = "data-108"
+status = "rewritten"
+source_sha256 = "8e80acb15b02f53013d45c4cdb1748bb941699f602f3e12baa6f61dc763c5a96"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "40978708d6a49daade66cf42a26f9486c8f5a8957be688af354c4883c5f4eda8"
+
+[[rewrites]]
+slug = "data-109"
+status = "rewritten"
+source_sha256 = "33ee04184eacd74a1d99697567734d003dad1b89b633bdc68b8ab33d6c7da193"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "8da6412acbc9d7ff3c005e0dac6b770d15af22869839f0950f477315defd58a1"
+
+[[rewrites]]
+slug = "data-110"
+status = "rewritten"
+source_sha256 = "a6a63c558a742d9a9fffaba8682852c0f5bf9f57a3828098b9e7589f2b821556"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "630dcf403c4978af042529fc3881b7584ea60e8c6b3d98fca7be8ac39a0a0f5b"
+
+[[rewrites]]
+slug = "data-111"
+status = "rewritten"
+source_sha256 = "63527ec82dabde669454e2a19ce6a4d1757db4578d1d999218be757648fea230"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "84f3d939b3bd4d81f7a04d4a3f3749b242f23fbaf005ddb1e641ed303ae4a50b"
+
+[[rewrites]]
+slug = "data-112"
+status = "rewritten"
+source_sha256 = "5b65582bc7ac79a67d3fefb80f09edade90c0cf5a4ff2d919ad5a781bf567dc9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "dd8d06162dc94306b96693d836561715867022b9737a05ef4e72eec5904404bb"
+
+[[rewrites]]
+slug = "data-113"
+status = "rewritten"
+source_sha256 = "4cac6e05bae4d114615a67ec0b2415a9ea13ccd1f0c50a7d1366c95ce4f4d546"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "f678b66734deb6d8214af471e9546ffbe60ee0f99cc08abba9122aa3eb056d7c"
+
+[[rewrites]]
+slug = "data-114"
+status = "rewritten"
+source_sha256 = "595b7390d074d5012f2a995c862073f26075e73f1e04e9b2bade518bbaf1e6c3"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "46f6c39c7c3021139eef71960eb736fa69fd15a026849a71eccd718bdc26ee44"
+
+[[rewrites]]
+slug = "data-115"
+status = "rewritten"
+source_sha256 = "a175aa1b8994e0939ed1062baa8d8a2400d9ae6d5ade612b9e7b6fb02341212b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "4f6563b24331f853897af47fd9ccf0d06811f18626d0501d73ae7d4c184a235b"
+
+[[rewrites]]
+slug = "data-team-notes-2025-10-01"
+status = "fallback"
+source_sha256 = "30f09d55c79ef1ee2985b460174f4396cb6385c467a6b34907e67a5ae5d4acf2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Updates: length 98 is outside the bounds for a source of 134"
+
+[[rewrites]]
+slug = "data-team-notes-2025-12-14"
+status = "fallback"
+source_sha256 = "be777f73fe4bc6262d30db8f4678a4483853db0f4d9cf9fbe649f8e4b73e884e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Updates: length 129 is outside the bounds for a source of 132"
+
+[[rewrites]]
+slug = "data-team-notes-2026-04-17"
+status = "fallback"
+source_sha256 = "e503f6a5525ce842039e94db405ccdcc282ec5caf00d24c28eee9ac0b7d8abe0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Updates: length 118 is outside the bounds for a source of 150"
+
+[[rewrites]]
+slug = "data-team-notes-2026-05-06"
+status = "rewritten"
+source_sha256 = "dec758a0b4e937b550dc2c8c3be9414530c1e08a0818593cc6cc61db3847b821"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "2a7a100cc6052f7874433e38e726fb9cec4c71541fa3dd7093a6e4464a194220"
+
+[[rewrites]]
+slug = "design-audit-log-pipeline"
+status = "rewritten"
+source_sha256 = "5de012a88e4e0f09a601c67422e1f3a6c708cfcdf1a15970829f3e1e30051a47"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "95da2d0fa8ae204423111b12e1b6d9488c4aa2849154e769eea2fd515f9d9345"
+
+[[rewrites]]
+slug = "design-customer-card-data-tokenization"
+status = "fallback"
+source_sha256 = "f55547070b24cd5d339b2a7ff4429f72aa54e66922fe98a3169de47b47dc1b6e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Proposal: numbers missing: 2"
+
+[[rewrites]]
+slug = "design-ephemeral-preview-environments"
+status = "rewritten"
+source_sha256 = "a40bb8c6a2e2f862da370b97ed129e8ef559a435efca9df22557ea5f95e8c0d3"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "118afb0b3ab14c62647b9d76d65a528870521c38c2c889e057aec3bf8a3ccc78"
+
+[[rewrites]]
+slug = "design-event-streaming-to-the-warehouse"
+status = "fallback"
+source_sha256 = "7ee920ef2b64429dfd7ce10ab6b429a85d55d781b709da1fdc39336779aefdaa"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Proposal: numbers missing: 4"
+
+[[rewrites]]
+slug = "design-feature-store-for-fraud"
+status = "fallback"
+source_sha256 = "989ae69b6c82f65130252028c004aeaaccf0fcf845826a78dd9cf7baeca1ab78"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Proposal: numbers missing: 4"
+
+[[rewrites]]
+slug = "design-idempotency-keys-for-the-payments-api"
+status = "rewritten"
+source_sha256 = "5d6f19178ad0ce09d8359aa19b8266321526d3124ba8df84baaf9e09381530d4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "2dbf944fdfc5cb2cdae7839383cdf9fe699adcf1b0e0603cb97307f2f7a2c06e"
+
+[[rewrites]]
+slug = "design-ledger-double-entry-model"
+status = "rewritten"
+source_sha256 = "22ab88af93466efec7e3da2b74297e527f67e7feca08558c63c3f6f973d10b69"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "679b8a36db5bc55227092165b71c1fbbe1ec9c8aa35f702ea9ad1cecaac85ebf"
+
+[[rewrites]]
+slug = "design-metrics-layer"
+status = "rewritten"
+source_sha256 = "4bf7ccfc571ed2a5a6508be05f2770aabf4e2b4877cf1d15abcce3d003909df0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "a95fc88f1510847fb227603d84b2dd7a3825c9cf80e08b567b3ff64c136f68b0"
+
+[[rewrites]]
+slug = "design-multi-region-active-passive"
+status = "fallback"
+source_sha256 = "de07fd22229a432275e94d99775bcd19a9e61edd1191f93d98d06a3c7abf4820"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Proposal: numbers missing: 5"
+
+[[rewrites]]
+slug = "design-payout-batching"
+status = "rewritten"
+source_sha256 = "7c9ca2388d5957daba7173c7d6c4cad8ba3e0962e363189decd9a3622ce101b0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "fbfbe45ae3e558af3fe7a8ac582c197fb0396db3b29059e0b9fc45fc8320dc44"
+
+[[rewrites]]
+slug = "design-pii-minimisation-in-analytics"
+status = "rewritten"
+source_sha256 = "90262cdd2dce008c9ec66d973b973c445e1eb17edd0154a1b3b315472aa82ecc"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "415a1df3ab9ac4785604129acfccc1e0bafa4253f8e346cde413b135eea78061"
+
+[[rewrites]]
+slug = "design-production-access-just-in-time"
+status = "rewritten"
+source_sha256 = "e26d9548b1b3598568cfdb4ca5e3d214e2be9398908ace5edde850127c14c21a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "659ab01bf6bda3afd777f09b38923506c2c21f11fd303cb6232c871fe897dc89"
+
+[[rewrites]]
+slug = "design-retry-strategy-for-acquirers"
+status = "rewritten"
+source_sha256 = "dcc535f3264a18c562f706233a59cb439b0a106b98a9a9581349c18fc0cb02cb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "2ad9925f41c6180f2067a1771404b1a325c79301fc30d6180d12a979b8701b31"
+
+[[rewrites]]
+slug = "design-secrets-management"
+status = "fallback"
+source_sha256 = "a644f6ebd13b61f40cd1e207c116826af68b615151f7e36c62881f666ea4ad91"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Proposal: numbers missing: 4"
+
+[[rewrites]]
+slug = "design-service-mesh-adoption"
+status = "fallback"
+source_sha256 = "2335f94ea69f0b8dfd07f983cf1b24a7953cf23eb121b3d042ac3d98c15ca43e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Proposal: numbers missing: 3"
+
+[[rewrites]]
+slug = "design-spec-dispute-evidence-upload"
+status = "rewritten"
+source_sha256 = "357f47bd14ba447af5bdd8066c43b9c632a9b88ee7a1299a9ec833d0234a8b8e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "0da4b65c504a848c0b519c629018942d9e1047d0caf950e6a4acb5e72865f159"
+
+[[rewrites]]
+slug = "design-spec-instant-payouts"
+status = "rewritten"
+source_sha256 = "a2ace86ae9db4d79882645d9e83d74ccc4ab1518648f531a737392e7499e0058"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "116dc909f50797b47ee59770585f0c29991e237b25e00b6e19c933925242dfc8"
+
+[[rewrites]]
+slug = "design-spec-invoice-reminders"
+status = "rewritten"
+source_sha256 = "c04137b20f9db664b03afb04e46227c3df83dab721551eede85160e98ecd21ac"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "98b31c8991803cc784cc9f6b88bcd3a5d19966d8089ce6187cbf75a179a53c3f"
+
+[[rewrites]]
+slug = "design-spec-merchant-risk-scores"
+status = "rewritten"
+source_sha256 = "ca3041e5acf76897abf1813281a6fc24dcaf59e457cc46e0ee1be323aace9821"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "c1668671362a0ec1603eb9c9876a497452cad16351d820960cad9282b20176a4"
+
+[[rewrites]]
+slug = "design-spec-payment-links"
+status = "rewritten"
+source_sha256 = "bdd51d9364fa93fe4c1b900ab46b0a5f3b21445406d54ffee413bbb0253c1c04"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "e7198b2fe5229148c77f290f709ce4fbb494ea325cbb92955a15b46669c92a0e"
+
+[[rewrites]]
+slug = "design-spec-smart-retries"
+status = "rewritten"
+source_sha256 = "da35544996ddcbe2c89597fe6555a173636f1657b6f0de80df74a3d5acf981d5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "a799fb9d052f81d5ec262ff08d7a1bfff059c5976d31f3ce2becdebc04e2c426"
+
+[[rewrites]]
+slug = "design-spec-split-payments"
+status = "rewritten"
+source_sha256 = "8d2de1604f66f9d79cc44a39b235b4acec65f613d4625c3802279833456916c0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "009cdd3d0c816a31a71475fc234936c9573ffa60632754fba7b2ae79450cbda9"
+
+[[rewrites]]
+slug = "design-spec-subscription-pausing"
+status = "rewritten"
+source_sha256 = "46517d8c1bb938d9cb884ec588ee4ac2175e11959433547a80424cfeeea9f80f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "1648aac57d3bf27c1cedfcb76e3079b8a73e79d087a403f3b9d9928f9e8bd96c"
+
+[[rewrites]]
+slug = "design-zero-trust-access-proxy"
+status = "fallback"
+source_sha256 = "e523a624d97874876cf62cdb331de69461a01c630045f762c36ce781188f64a8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Proposal: numbers missing: 2"
+
+[[rewrites]]
+slug = "dpa-register"
+status = "rewritten"
+source_sha256 = "1c694eb9a9afda7123fc01df3c577fdb40c81da012eecbcb1ef20182e7c16a94"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "7ba708a651bbc5f952d0515e0d616a4b3ebd890cf2f88bac9532f71a52e2fc4b"
+
+[[rewrites]]
+slug = "finance-runway-downside-case"
+status = "rewritten"
+source_sha256 = "3ec0fd111d04b32765f51d9f0ddebe8d64c486bf241fd9c623061cb48d972cfc"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "8c925d982bbf7ad44e281b9be117ecbbb8b306b1956ebfd7d5f4d052665a882d"
+
+[[rewrites]]
+slug = "forecast-2026-q3"
+status = "rewritten"
+source_sha256 = "1d901281ce7cc56fde2e2c23c4095dfa306ca462bb7edc1ddc1d7f34da5eb79a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "24891dd9c6449868ed7e0c0960ba1cfd995e8e4b8d0231d140c5948f7a762ddd"
+
+[[rewrites]]
+slug = "handbook-acceptable-use"
+status = "rewritten"
+source_sha256 = "2b1a5489074ded337bd9013c3e06c6f6a7dd6780a10f9d44be851b79b85596cb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "84a8ddc7580a8a01a041f3479e1f52a3d75937b3f5d6decf40d4d5396f5ad6ec"
+
+[[rewrites]]
+slug = "handbook-benefits-overview"
+status = "rewritten"
+source_sha256 = "7b97b089eec58b714d225721f9d563fcd5e5876aed3bf3784ad9686d763b3f49"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "bbd1b437cd028105e50dae4cd98019fd7dcaf97cde39ba254d6b0bb99ada6cdb"
+
+[[rewrites]]
+slug = "handbook-code-of-conduct"
+status = "rewritten"
+source_sha256 = "99272bc2d06918686c75ea506579e56c8aad30e467032a55a8a7c7c10fec4bdd"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "53f78e3fb868e332c0cc12f0c80ad8eb18942b86d5145c6364d59b9aa935276e"
+
+[[rewrites]]
+slug = "handbook-compensation-philosophy"
+status = "rewritten"
+source_sha256 = "b5048c6353e1f6a3be4b56befb6ac59180614c81757817a71004b2a01d3750ec"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "3e82df0365711e816ce01d8b643cde340697a5e4ffa70298b4f40032dfb34bf0"
+
+[[rewrites]]
+slug = "handbook-data-classification"
+status = "rewritten"
+source_sha256 = "a7ebcafd34094eb95bb4ab30c934da6430cdff3a80c894f2722d6e3bf24c2836"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "b90912a133b62364093377666967f188f03e3d96265927bb3e83fd5e872f23be"
+
+[[rewrites]]
+slug = "handbook-expenses-and-reimbursements"
+status = "rewritten"
+source_sha256 = "e6b7a304efe9829a2c9026ba8cf826424c506b037d07188c66492b2486ef4e92"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "d6a18a2551f3dcdb368cc35a774a8fd1b8147b7f8c5ddd0ede0b275ceae60eb6"
+
+[[rewrites]]
+slug = "handbook-holidays-calendar-2026"
+status = "rewritten"
+source_sha256 = "12507e2231e0ad7491620d02117e24962ccf92a2085699f0ad72aea107bbbb8a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "f052ccb0e7e6ea59633a3b206a4a98bebe69601734ae41198f9162a4a20d78a0"
+
+[[rewrites]]
+slug = "handbook-incident-communication"
+status = "rewritten"
+source_sha256 = "2cf3cbac4cc433d13085afe0a02215a3760ced97154ce69abd3fbfe161e8d1c7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "b12fbfd16dd8327ce4d9a35ce2ae0b1a64e55ffc799c3fa1dddb1a00c653edf1"
+
+[[rewrites]]
+slug = "handbook-laptops-and-equipment"
+status = "rewritten"
+source_sha256 = "a09aaf15c87b59209a97f129a1095f1e00f631153be1c38e81d94db58f1b48aa"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "36a451fd3dc86573b305ae674efc499f1116720745fc10eaf8b881e02f78c262"
+
+[[rewrites]]
+slug = "handbook-learning-budget"
+status = "fallback"
+source_sha256 = "b570e1d32bdeb011271533ad0d16affe567d7fbd8d9395f8f28b236a0bc8101f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "The rules: numbers missing: 3"
+
+[[rewrites]]
+slug = "handbook-office-and-visitors"
+status = "rewritten"
+source_sha256 = "9a9d6acf3f716e9c22476b99bb96c0b0bd0212b4d1936351a9ce84fa8ab170ff"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "98f528f6c61b6d4ebd853dc31b64b34c5b7ba5ad3255b7a89c03d6ddf897739a"
+
+[[rewrites]]
+slug = "handbook-onboarding-checklist"
+status = "rewritten"
+source_sha256 = "c8c5bca301bfbce333059c180743ae7c59646631f98ea90cf5f92e5b228b85e9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "1acc2771d2ae0d6ded07ad8d303e835d321f6634994049187fc9b64630caac1e"
+
+[[rewrites]]
+slug = "handbook-paid-time-off"
+status = "rewritten"
+source_sha256 = "9bf26375b54da1213c7d49caf1e8adc93453772e99487e0725e1981e7cb7a3f7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "2181c0daa7a64c747b43f30b73570d0220314d11b1c22e69e9da545c36643f7f"
+
+[[rewrites]]
+slug = "handbook-parental-leave"
+status = "rewritten"
+source_sha256 = "ff38043efeccd1595c28fe24efe0ad60ae9063cde543becfe7d8172faa81a0e9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "1204e191673eccc36e7d8efc6dccc2a7e4bb2c6392d40d0ad16ed9bf71ce2e85"
+
+[[rewrites]]
+slug = "handbook-password-and-mfa-policy"
+status = "rewritten"
+source_sha256 = "0174e5ad37c7c4814a241634fd58cc461d968c2a4a968e76639bc427b95839eb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "d2206d93738ae30647e9d3868a2d1ba45b03d2c14a7c7abe18b5d1819eaf2df0"
+
+[[rewrites]]
+slug = "handbook-performance-reviews"
+status = "rewritten"
+source_sha256 = "4dcf07109711d4718975a9b2bd596a868b5e9718efef12b8da35a8a44bd0226d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "3ff39754e31fa58360978486f8ed3af93456a917a0fc873b0a06313844213d0b"
+
+[[rewrites]]
+slug = "handbook-promotion-process"
+status = "rewritten"
+source_sha256 = "5ad09c1243d9475775f4f4396a6f3aec617a76553489ce587fdc7be4fa9aa6f0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "58ad5064594b68f7c7f219d0b3d98b0501ec2121424319ddb3cfda12b72c97ba"
+
+[[rewrites]]
+slug = "handbook-remote-work"
+status = "rewritten"
+source_sha256 = "8e8744d56caaf70440d4c1c4ccbd7d75b020d0f2711813025178f411f52d97f6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "0e413bf41c43299ea5af783365221de0a794b0e3c8616e9a619497c0ca5248f1"
+
+[[rewrites]]
+slug = "handbook-travel-policy"
+status = "rewritten"
+source_sha256 = "16ae31adff6f3e0c0d91e85d6edc8087f55928977e910beaf34f5fdbd917f5c5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "d7f3440862ede663caafbdfb1750dbda17397110844765bc7ee74db9eff3b5f9"
+
+[[rewrites]]
+slug = "handbook-whistleblowing"
+status = "rewritten"
+source_sha256 = "b1a5be78da840dde39c672301a11d3d70db9a426a3a121d63fd99681531b50f1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "b988b143e42f2104deeacecba9c9f2829311c1cfa0417b8ca6e6cd0cdd51d4df"
+
+[[rewrites]]
+slug = "hr-101"
+status = "rewritten"
+source_sha256 = "e7c19f3b25169302c40bbff4189cffeb9f396129cb691b7fc27e93d7b79fb4c8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "e9210b55fa02428ffd0416e4377025c7439e76b64cd096f664f3f2f6d142e359"
+
+[[rewrites]]
+slug = "hr-102"
+status = "rewritten"
+source_sha256 = "5d83febf408d9b559df567115bbf6468e71ab12403f99d60074b28d049b200ee"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b0ae4f15c19f642fcc4a39529980e5f77cd68406044406fe1688fb846206a0c5"
+
+[[rewrites]]
+slug = "hr-103"
+status = "rewritten"
+source_sha256 = "0c0d464519573778c75febde1a9eb271a7b57eda4eaf2ae4d7c3ea90273b915f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "629dfc90c5336f0c85d329aa9501011db01f0054b38e89c94333e7c4595cd819"
+
+[[rewrites]]
+slug = "hr-104"
+status = "rewritten"
+source_sha256 = "00c36d8861367b0d807061c87429ff04e25a705a9fbd11b5f811e393cb25ada5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "1735520f083912afa07b10f528ba03bfc1289204b309bd3a5c663d8cdbe7dbe7"
+
+[[rewrites]]
+slug = "hr-105"
+status = "rewritten"
+source_sha256 = "99f6d168e7ecf909ef7f0c082f93e6a066a79e0cd87ba943095e03ad3ca291e1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "f9ac48683cc18535589f172e764498d5a8157124450791da947b84bfdd91a66b"
+
+[[rewrites]]
+slug = "hr-106"
+status = "rewritten"
+source_sha256 = "ba47252bf3794926c7e9933b597bc9b3fa4c0c04124b419b34a004ef873239f1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "1c31c66bb7a5e853044aae87a57b2f15d5618145e6b96dee32800b4b17910e3e"
+
+[[rewrites]]
+slug = "hr-107"
+status = "rewritten"
+source_sha256 = "bec601a1af2dfedf338c67fd17be621bee3d81536901494fb670b569c570b09e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "565181e4ac2cd9c1d7ad21f9b45e37390d563434ff01766bed5643487ef475b0"
+
+[[rewrites]]
+slug = "hr-108"
+status = "rewritten"
+source_sha256 = "b152bb95b3367b9f109ab8fcb91418ff1a6db90c9076f3e715a5fad8d9c568b4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "25dc8b00b4c413090549e539e7f8cd529bdf2b74fd459aff44d01dbf8138530e"
+
+[[rewrites]]
+slug = "hr-109"
+status = "rewritten"
+source_sha256 = "e9cff8975e61a723cb91c590a6683286a10f65852e5d54f18770ee2eed2c8ae2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "dd8826d61325f34ca47befc24c28257b3c47059602d6f06f7ffd73574b96592a"
+
+[[rewrites]]
+slug = "hr-110"
+status = "rewritten"
+source_sha256 = "bb05acc4a43d08b43105cebbe08760a508030f5041d5c514fb12d6e74adcf3d3"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "8491d8977e2ffb30629c040899a69166b50e6e9f95e7c7e5412f312ab3de2c98"
+
+[[rewrites]]
+slug = "hr-case-2026-001"
+status = "rewritten"
+source_sha256 = "3157f6783ce111c3723f19266e7550790f403fc3ad4fbd908b1fd0af9c553741"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "1cba8e72395e4dcabf46042f6d0aebace3e9e380a51cf35103722b91fb10cc37"
+
+[[rewrites]]
+slug = "hr-case-2026-002"
+status = "rewritten"
+source_sha256 = "205911a21a666b5514d0f5b3394794a837f3874bb91c771822eb71498c57f662"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "4997a0b1f5235324335bfbab69cd8e567f62ef8d157f7edbd482a8168e50392b"
+
+[[rewrites]]
+slug = "hr-case-2026-003"
+status = "rewritten"
+source_sha256 = "80993d6822a56bdc46ff38aa89969f624143dbf2d0a75c7a423018a5c7a416d8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "bcbd099792d821c3170bbc1af5bb064957eafc9e89e6b9036071a64f807de05c"
+
+[[rewrites]]
+slug = "hr-hiring-plan"
+status = "rewritten"
+source_sha256 = "abd6aa5f53f93768e61cfa1c0ae35ad37b038e943ba89edef3ef0cda3972bfb1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "d3c1d2c5e9e569a1b617f2da9eb361fe917ebffd7ee4cf15f7507899095b9cb7"
+
+[[rewrites]]
+slug = "hr-investigation-2026-07"
+status = "rewritten"
+source_sha256 = "1e0e06e642a7b38cf4610925cc564e894e8c376f27829fc6806465af639f4c0a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "2fcb286ce677835262136c46b66f0409454042ddad5e620398a8d7271c792e9c"
+
+[[rewrites]]
+slug = "intern-program-2026"
+status = "rewritten"
+source_sha256 = "d6be8fe5ea21b51c407881f5cf74b7ba254dae6bdfa312b366036016d770a7a6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "7e364825cd9dbdfc606dfeb42878eb0fb0ff65f727dec82379ef3718828e079f"
+
+[[rewrites]]
+slug = "interview-guide-account-executive"
+status = "rewritten"
+source_sha256 = "bb23e96fe50fc25efd2c47536179d0cf657deed3f0d7efcc92c8cdbb6fb7a0a7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "d6e5014d94736677955268172b78b10b247677bf82578682080d9d3f3b321871"
+
+[[rewrites]]
+slug = "interview-guide-backend-engineer"
+status = "rewritten"
+source_sha256 = "616d15a0c5f4cd681571497a968fb499be0c9c0a797f37a06367ee77a5a8529e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "bd908e8877ddf7ce861f644c90c2afcccfeea2f264f23bded19ae5fcf8872356"
+
+[[rewrites]]
+slug = "interview-guide-data-analyst"
+status = "rewritten"
+source_sha256 = "50bbe6fd9e922a24dbd67f84567ef4ee27657d4556771c95ec911e95658a862b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "2c7f57a4075e455706dfcd77d37fd062fcc260035cba1382af45a143c5f0e128"
+
+[[rewrites]]
+slug = "interview-guide-engineering-manager"
+status = "rewritten"
+source_sha256 = "3333124ab4a8a47ba7e2e8f540bd7f7f5a53eba501f4bdcd5cb82a1d9b25347a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "6f8b2b5502b34167947ddbf7ccbb573e49ea3ae4358a0e1b8567df46bf295690"
+
+[[rewrites]]
+slug = "interview-guide-product-manager"
+status = "rewritten"
+source_sha256 = "1b8791acaff4f671e685e729baa827946d88992a1a7e7d7ca5cd0b537ead1335"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "7c957eeb229a3c19585715eaab42284a82539be78b4d8f5d682247d6cc5cca4a"
+
+[[rewrites]]
+slug = "interview-guide-security-engineer"
+status = "rewritten"
+source_sha256 = "3cf5c6ac66e90af8397f892675d54d9cf703ff1636d85cd053ded32ec8da114f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "d5d8a5661f49181eb488ea2f0d9ec2d6df5356796b16db94ef2232010ecc7c05"
+
+[[rewrites]]
+slug = "it-101"
+status = "rewritten"
+source_sha256 = "faf58de249d12338c17c7f1c3fb37c5626115f1c0ef86bebf6fb836e0a21c05d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9273e902c56206c5a87c253d4dc16f048e945ae61a430a7c50dae8eec715ab30"
+
+[[rewrites]]
+slug = "it-102"
+status = "rewritten"
+source_sha256 = "e94313da69ce0faa44658e58d46edf76bd1b695c589039a0ee61fea4cdd53324"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9b1beb1b2a38c649d835f800938fa50d75c488d1962e11ec210769e45b8a7bef"
+
+[[rewrites]]
+slug = "it-103"
+status = "rewritten"
+source_sha256 = "32293d3cc37addc9f6fb33685d59a0792080955ce03dff8046198ac7f28db67d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ef1c087708dd612c4b116f7cbe4cb8accdc6af35dcf100fdf67a08704dc3abfe"
+
+[[rewrites]]
+slug = "it-104"
+status = "rewritten"
+source_sha256 = "0708577327835b460c8d9fc165eaa3f3475d37e8b3007d6471eb12b152f29ce8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ff86629fefb93da40f5b6eb040d1c33556bc1de3964dd47b3a1337a66e0b01ac"
+
+[[rewrites]]
+slug = "it-105"
+status = "rewritten"
+source_sha256 = "3c38c7e40c7089fa15b8ae97c26cf01c5cbaf7f80249729fc94aaea6e50c83fa"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "2273e831718e8d3f240b9e7cbd71d7ef4903474b3ade7e14cedd7bacd23b99ae"
+
+[[rewrites]]
+slug = "it-106"
+status = "rewritten"
+source_sha256 = "a32fb8ed18094713d4798410753a5a7133cf6e7a737c3e6b56917a5b27aa4f08"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "119631cabaff7a9795aa139c8f24c7e785a15ea84bff248aa647b8c4cc99ffdd"
+
+[[rewrites]]
+slug = "it-107"
+status = "rewritten"
+source_sha256 = "c0ef9d47384c8035c43ac2e378c3989b2d6e59db57697bed5041a6c8b765fe64"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "66164c98ec28fa22aa2d6d68f2391a9c64a3fb8a78bcb8604776a09e56a97d53"
+
+[[rewrites]]
+slug = "it-108"
+status = "rewritten"
+source_sha256 = "44f5ba58cd33f606aaa2da52400c557c2ea84aa9537cc3ec7e683f262b5c753c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "2f722eadc53bf41b4c5d49891aca2dbc000673105b3a05c2724bcf83cb2ae20a"
+
+[[rewrites]]
+slug = "it-109"
+status = "rewritten"
+source_sha256 = "55a85edaae9773c8cfa885d496671d2ab96e40626516a15359b9f80991372077"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "137cbdf45086bb028548e29aef58d1007c33c1e5b83d8ae555ae45a1f786f388"
+
+[[rewrites]]
+slug = "it-110"
+status = "rewritten"
+source_sha256 = "4e4956348f524c0f41c83eda3e2b75c505f730245f614cd0bae58cb913fd231d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "79cd3959da658a288ccb5e0aa53080e09f39eb768c7efc84fe644bf4c218af6c"
+
+[[rewrites]]
+slug = "leadership-offsite-madrid"
+status = "rewritten"
+source_sha256 = "5b27a79f63cba9d8ce793a5c30bf77119799b31aa1af02556e16a0c049d88fd0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "8f8f2b02940f32d931f35fa4ec5c5bb3c5576b3a19230e978188913e38478922"
+
+[[rewrites]]
+slug = "leadership-offsite-porto"
+status = "fallback"
+source_sha256 = "9d59f10ddfc94344916a26f8ac8d6cf815cf33e6783c8c1e3b553e5b90ea6d78"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "Leadership offsite: Porto: numbers missing: 2026-02-07; Leadership offsite: Porto: numbers not in the source: 7"
+
+[[rewrites]]
+slug = "leadership-offsite-sintra"
+status = "fallback"
+source_sha256 = "fd4758a17ae95d437aac2422a5cd8af1acf3910013d2e1ec1825853a811d8acf"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "Leadership offsite: Sintra: numbers missing: 2026-04-06; Leadership offsite: Sintra: numbers not in the source: 6"
+
+[[rewrites]]
+slug = "litigation-memo-chargeback-dispute"
+status = "rewritten"
+source_sha256 = "ad59dedee591ff27b86ef11543d1e4885737868f4d8a530451a5dbe7d8bdfa1f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "15d72c723a886bfddda3c442902188e079e351108564249d12d80c55fbc9c551"
+
+[[rewrites]]
+slug = "litigation-settlement-offer"
+status = "rewritten"
+source_sha256 = "30a9dd0c687d82d22343152e7105b1b0859bd10eb2b113e28fa9acb54d5d7e97"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "215ebb7113ac5e299a4ad149b9e5139a5506998d1724b3f0744dcdb2780f22b6"
+
+[[rewrites]]
+slug = "month-end-close-2026-01"
+status = "rewritten"
+source_sha256 = "4060901573b2e90f83a345bac638e49ead90bddee90bf7d8eaf4386fd13b6567"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "081c8ab397204b26d3ec595cc75b62dc8ab60301240f275d30d021280b0db6fe"
+
+[[rewrites]]
+slug = "month-end-close-2026-02"
+status = "rewritten"
+source_sha256 = "9559565577e6224f9edb79f3aac474c456eb2005280fd2e8b65d3d04ced3da0a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "97b4b6b5a7d481b7a44fdc2a9a190c332e0060f1b8f437e3b1d906312814686c"
+
+[[rewrites]]
+slug = "month-end-close-2026-03"
+status = "rewritten"
+source_sha256 = "54b71e8b75a7e54a11139c0db28598e853d0564578f3d8150529126fcb43823c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "eb44299480345a9553063b9a9940db572adcc70b0cffa45e71f1f1d33aa4e8d9"
+
+[[rewrites]]
+slug = "month-end-close-2026-04"
+status = "rewritten"
+source_sha256 = "17a8389e39bf5f11a6ab8dccf6e0df00f3f0b4c528c70cf3369f892e623104af"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "7c1e2da1db42ebc1321774ef198c59701901345f8de604bf8fdd97c92fc9c42b"
+
+[[rewrites]]
+slug = "month-end-close-2026-05"
+status = "rewritten"
+source_sha256 = "d1f3828f09a5d47921c7d3a7a295213e00fee619e390dceeddb4b5d9c57f2fb5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "b7383dd4aef59d69edf4e680dc52f710c3ca81b4addf2baab7576e9b7dbf09e6"
+
+[[rewrites]]
+slug = "month-end-close-2026-06"
+status = "rewritten"
+source_sha256 = "f34885843797b89b0407ea6529a65fadffe34d5b28fcba4bc6506c27cf4ff5e0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "b4f7668c4ae1d0ae183bd5e9b9998020eba7f59bdac6740b059d066523796f25"
+
+[[rewrites]]
+slug = "msa-bluefin-coffee"
+status = "rewritten"
+source_sha256 = "af1d02fe8f22fdbd5434a907682d85e5695f0cb7a1455694cb46e1e20aa101a9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "cce3a797497d7a873fa2c4077d14266c8f1aaa66981288cfe9c98ed6403c5636"
+
+[[rewrites]]
+slug = "msa-casa-verde-hotels"
+status = "rewritten"
+source_sha256 = "b1ed8b639f8d55eec665467b11a867183a3be82e0f01901196d06c75596da976"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "f19c1b8a2d725dddf08c9708907bf047f74530c9c74180ca53095543e65648f1"
+
+[[rewrites]]
+slug = "msa-harbor-freight-lines"
+status = "rewritten"
+source_sha256 = "09435ef2810ae730561dc2e44ed214b1d64da0f032d39f37e2798a8e8bba72dd"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "a5e9cf233b82a9ae355eab4b90998d3e1ce992c831af0a8497089335e59c3247"
+
+[[rewrites]]
+slug = "msa-lumen-fitness"
+status = "rewritten"
+source_sha256 = "9cd46fa3f375a8762629e7c54e87d5585b14848009fa5d70353b13a58830b3a0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "aaf6af3739664eadb0c24debee1dc506774c13b1ff5935bdf1197c9bf2af3e15"
+
+[[rewrites]]
+slug = "msa-northwind-outfitters"
+status = "rewritten"
+source_sha256 = "b848ec85f248c55e7a1008a48a260d42c3664fd67961203ef84dd8a74848fc6b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "ff35717963b258b847af46ec58beaf5c31aee7ee758686db48315be5c03193ec"
+
+[[rewrites]]
+slug = "msa-pixel-forge-games"
+status = "rewritten"
+source_sha256 = "879a6ff8ce6231cbd8127064c3e9f8bacbeaa40e3ba71f33d98761aeea10579d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "585ff7780fbc3f8f1b7b3462b1c95bb67d6bfae84d3a44f30da31659d0668341"
+
+[[rewrites]]
+slug = "nda-template"
+status = "rewritten"
+source_sha256 = "4ea96cc398063c5f94dfd14245ea677f7315753757c29d6839097325da5a85cb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "28dfdfce6b45ad611e178d826d27624ed08f9611de752bbb7cc9cafe0aa4e139"
+
+[[rewrites]]
+slug = "offer-letter-template"
+status = "rewritten"
+source_sha256 = "cb4b2c5adfeed3c6fd13f936c78b9adf6158f65fddae389fd84de2d70e74194e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "31870b08003e271ce93f6c8fe62e1d2ac3435b824b1b5898fd2c705764b50631"
+
+[[rewrites]]
+slug = "onboarding-data"
+status = "rewritten"
+source_sha256 = "2280289335502a5a37e0af98371a4419958e8129df2c756129a0cc441fa2d34d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "dae794d41fb448d4ccf6e6a937d9a5ed4cb2c3fd57f98af6450e88967269f871"
+
+[[rewrites]]
+slug = "onboarding-payments"
+status = "rewritten"
+source_sha256 = "c5690a5c25739e7941af1b673608fb89de173e8f421c4234823eada0b83e9f62"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "2be4ab1db435c1897042ef687d4bfdd460e4449c052353be074c40526066e72b"
+
+[[rewrites]]
+slug = "onboarding-platform"
+status = "rewritten"
+source_sha256 = "153ee4ce55a468d36744624371c8f06bf882716f9ae3ff2f204c37c08ab689ed"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "7a702d2fc053272cde850b41b942a5a3f672057352dccef7ab3907fe1f818e04"
+
+[[rewrites]]
+slug = "onboarding-security"
+status = "rewritten"
+source_sha256 = "5488763c83f11ff568b208dac6321beb0476bebb419588db68137eaa7a239cc8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ad3f326a72fad9d232c71b777dbf41d39ccc2627e46b8d64f0c1952746f509ed"
+
+[[rewrites]]
+slug = "one-on-one-ben-devi"
+status = "rewritten"
+source_sha256 = "1c8e925d445b829e85b55a6173ea056b5b5921ac5e72169fd10471be855bb8bb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "bf97d61847f34df6f802abf96ea2a54577ca7e8465f7adf39a73d6abebb1ce95"
+
+[[rewrites]]
+slug = "one-on-one-bob-chen"
+status = "rewritten"
+source_sha256 = "a74faff1da0134b203f73ec95b89a99f5889b8e40d04a1c60ef31d54f31adb9b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "bca7f6d9b1138306d94f8856fb6b3b7e8655b4956f58d2acbd34e33dd2fb1f8c"
+
+[[rewrites]]
+slug = "one-on-one-bob-fatima"
+status = "rewritten"
+source_sha256 = "c8b9ecbc04ad83fa822cd2d975ca399e190d218c810b0a864829fc4fbaf0ffd2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "28e90ac4fbc1dd300a7c223678bcc024ff532f4e7fbea1af7b6515c6360cce93"
+
+[[rewrites]]
+slug = "one-on-one-bob-gabriel"
+status = "rewritten"
+source_sha256 = "5a828604f0efd39bf3324435ec21748ca84ea37e9d2018d1442e5bff85ec4ed1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "b769947e5f243d6acd076d035cbeddd6b19f3202d6cadeafedf9a9a68ff5f515"
+
+[[rewrites]]
+slug = "one-on-one-bob-quinn"
+status = "rewritten"
+source_sha256 = "4f6f17fd52b4ac92a7823a09d77c47ca323d2f2ae7b3505d30902352c122d07f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "cf6d4c476f6684749b4fc4390c1b8a2cb003460e15d9f1dc53e9bc738b597cd6"
+
+[[rewrites]]
+slug = "one-on-one-dana-grace"
+status = "rewritten"
+source_sha256 = "c8f548978ba57c15fe409c7c41c184819362eafcc0c8af3c3bea7fae1a3e2632"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "0f8cc7c86b2b0fccb8e9b61de4bb343d11608f12dae1c0b778b2600a179fc469"
+
+[[rewrites]]
+slug = "one-on-one-dana-leo"
+status = "rewritten"
+source_sha256 = "df9bc844a09d847e8e51c080f39eae86e8d521c6d114c2fa9f2b73bef1e83d01"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "9fcb87338880e434f5c24ee36f4e522b6478af05eee816bdb41bf1cb2d75ed62"
+
+[[rewrites]]
+slug = "one-on-one-dana-marcus"
+status = "rewritten"
+source_sha256 = "ce3f429f1585e268bdfadf1d1441b9e87b768f6d0a8fce766f339e14a9cb12f9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "2df2860909f102bb5e7d3ba9f0c731ed3879138d203260bfdbfa4b3176ad8231"
+
+[[rewrites]]
+slug = "one-on-one-dana-nina"
+status = "rewritten"
+source_sha256 = "877c37ccfa6d5f55523826b65dfe46c77d6294d2b588731717ad63fa0aa76fba"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "b54049f838de327dd020ac95dfbe9e5d82723af79e858e03c6f03b10f218071a"
+
+[[rewrites]]
+slug = "one-on-one-dana-omar"
+status = "rewritten"
+source_sha256 = "6a53ff17680d966f66a8c29ef4281bdcb1f5767efa31eda919690e0c9c5360f4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "e4fb2c6db7259a08b5bbe7830e98394f965f8dec3a987a3debe5272204b80542"
+
+[[rewrites]]
+slug = "one-on-one-dana-priya"
+status = "rewritten"
+source_sha256 = "51f8dd25132df33dcd77acd8357bdf0ff99ceb7b9838b19b74a429a874fb5e3f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "6544cf3cbabb8cbe7a0ecc5c2e7989f4d7830f26a6003a1adee7d3c16b4deb9b"
+
+[[rewrites]]
+slug = "one-on-one-elena-felix"
+status = "rewritten"
+source_sha256 = "156d9dc8507562ae3f073b0084cf79119be7146c1a8d7bc436c442a2ee041f2f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "e4faab0ceab44df42ba2cbc63a7bbcde4639f2a9b0e49cdfdf5c30cde4ec9a03"
+
+[[rewrites]]
+slug = "one-on-one-grace-alice"
+status = "rewritten"
+source_sha256 = "0ee483a31f50b33f814fde13a40e29d011d65f2363f65858f88c96a698bc73f1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "6e5e6579f17f542e54801bf69d1d2b97da994d46a6faa7ca76d4b360129dd2be"
+
+[[rewrites]]
+slug = "one-on-one-grace-ben"
+status = "rewritten"
+source_sha256 = "986feeaf8e6c1ae2d179a8c588d0e95f9167d14428526ea45698175065daa0bb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "25401e12087eedc92bf6e3abd9cc5d02a8a1c4cc4dcad054b919e4ffe3021e82"
+
+[[rewrites]]
+slug = "one-on-one-grace-carmen"
+status = "rewritten"
+source_sha256 = "d10d1997b54912c288cf5bf6cb852785559144bd43c8ef3612084aa8e696acd2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "886b6712baa2def13755efe3f77a1e97a69d7b6d5b025c0e36ef616bc3ff1585"
+
+[[rewrites]]
+slug = "one-on-one-grace-uma"
+status = "rewritten"
+source_sha256 = "8369e9b548e3f0930afe5dcf503790a1d1ca895e93cf3aa14fd0dc5919d45f50"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "7cb6dd6c4f2f15fe3d0acd2226d3d93d9523d9bb12f8a5ed0ef97f6cb609e9eb"
+
+[[rewrites]]
+slug = "one-on-one-hana-ivan"
+status = "rewritten"
+source_sha256 = "d3d94ae86cf7700ab06c45bc49262dafe6bf9627ad65fbaeac33c89ec2446b45"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "c19c88c64a76df2c84f6f04836d9601a8ae788952e1f86100d867af835cc985b"
+
+[[rewrites]]
+slug = "one-on-one-hana-jade"
+status = "rewritten"
+source_sha256 = "d6909adec118f16f75fe2c8e8020583d04fffa0317b277b97c7561f9eba1b12c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "f5f90e357b85df49a2ef92853f6882b634f8f00c9366d616928fff95d2d50b7b"
+
+[[rewrites]]
+slug = "one-on-one-hana-kofi"
+status = "rewritten"
+source_sha256 = "cf2ec4c519579a45eb3c443b7d59273718a9e0174407b917f12445f45d64db8b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "539d6eff47ce7a2a2828ea1d367eb5af2ee0a00c29fc36becdfa2eab28b8b7ed"
+
+[[rewrites]]
+slug = "one-on-one-hana-victor"
+status = "rewritten"
+source_sha256 = "d1396b1452ce8dfa25d22e6205bfc51b1142ad085749e6079c4d5e786c43e4ac"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "187de8da467e39621f9957770a430aad2362c097816aa60a5342b7dcfecc0ff8"
+
+[[rewrites]]
+slug = "pay-101"
+status = "rewritten"
+source_sha256 = "84ad6a209f74ff24ee29a1e0a4b3de4ae9343ea2600180e2cc8bef25674e3d53"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "dcba712f89d037a807c591da7d52c90141c6af23762eb94c30b54e839f2541fd"
+
+[[rewrites]]
+slug = "pay-102"
+status = "rewritten"
+source_sha256 = "c10e36d1f4b74bfe8ee2bacf16a766e2877e5b04469b06e99c952276cf7d35ca"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "aed4471b0808334a6c5853c4399cf70caec5961548ec1af36589c6248ef3db0f"
+
+[[rewrites]]
+slug = "pay-103"
+status = "rewritten"
+source_sha256 = "f7d7a57a32b105baa5889e7b662369396d79e42d30fd37054d589d0a39980383"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "6e42d278dd229af5365b1ffdd43cce3878314cb876ddda76496d3494071c9842"
+
+[[rewrites]]
+slug = "pay-104"
+status = "rewritten"
+source_sha256 = "fcdb4f06bed8183febd6e7ea67bf3cdebdf17b40d1d2d71d5844374586a0bfb3"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "45e92057001849b6253a54ff721c6c7709dcbbb6223a03c218753a4210c98862"
+
+[[rewrites]]
+slug = "pay-105"
+status = "rewritten"
+source_sha256 = "1a2b8243327f09f62a5da73dfc487f7658a1b8b845ad82c89fd282f168d77b14"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b7101456532ededa906edf862f787ce7d44f2060c3e80f5d81d0c286aa32cf36"
+
+[[rewrites]]
+slug = "pay-106"
+status = "rewritten"
+source_sha256 = "0926f592ba2d1b888d8d89bc9b7fb26df6c35555816cf3345a45e47d812b8a67"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b16af323d8ed8f5de0ad9f645e5b4548c1f4a5b15fa9ecd67c74bf3f91b0827d"
+
+[[rewrites]]
+slug = "pay-107"
+status = "rewritten"
+source_sha256 = "f0ef209889daf770122cb9954f5a28791c010d62ad3f08deb72671c4bbd46778"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "19ec65beb0c0da58da1b2c89a3b398928293e9768bd2bb07d56430e1349b2191"
+
+[[rewrites]]
+slug = "pay-108"
+status = "rewritten"
+source_sha256 = "0cbae4e281cb4b4415582ae1aa175e35d63149e86da4744187451c5bd79caef5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "3e2b4a5012fdce579245c940e5cfa34939afdde29ec1b5eb65d3c25319b4544f"
+
+[[rewrites]]
+slug = "pay-109"
+status = "rewritten"
+source_sha256 = "af35b92d7ff8090e6256725043d562ce2c8ffaec4ac177a689f42c69c39dde29"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ebfc7728d08d653257ec93a1934ae1ea33c7d11cece1f6aa95becc23451c21e5"
+
+[[rewrites]]
+slug = "pay-110"
+status = "rewritten"
+source_sha256 = "35d907b4a09fc9fbd3f860a35ea2dd9f00d394c6d977bd3c00dc7024e03a3df7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "3993cd59ac9e90f7dfbde07465fc82091caef93cfb15dbcbe5b43ff2f71bdec1"
+
+[[rewrites]]
+slug = "pay-111"
+status = "rewritten"
+source_sha256 = "23ee5a3c258266891055556e7bccbf3fb010effdffc6871c1de7d0205b773b9b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b35179c7055eb9b41bd90e81bd445f5fb35a87d54cef7ae811d5fc0b23fbdf90"
+
+[[rewrites]]
+slug = "pay-112"
+status = "rewritten"
+source_sha256 = "103471f4d917489f27b90b448b7923e42b840f3a00b3fc9b4660646537dbc748"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "33abb8d985c0257f653fdf401a467412533894d932d5932a081c201212ed5aae"
+
+[[rewrites]]
+slug = "pay-113"
+status = "rewritten"
+source_sha256 = "51142ca78ddce858c589105390b997fb5b801cc3684bd570b0e9eacb961b9d23"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "af95a21920cc83600c1ee0f82aa8a1c2d275429b328e60881d8439693a50e988"
+
+[[rewrites]]
+slug = "pay-114"
+status = "rewritten"
+source_sha256 = "fea40fedaeb61af0903eaabaa84e5f08ee0f6e920ee95e6a3d7b5beff4c6e369"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "8c41b759e6e45f1c0bd4655e7c3abec22524954b01402cc8c482243b1fa76ac9"
+
+[[rewrites]]
+slug = "pay-115"
+status = "rewritten"
+source_sha256 = "05ab315600ed33df35268900627eeb7036151bac534572dc49df171d5b70fa3c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "37439d4ed8a93aafcbdf8062d75e598c70eb7d21ff755d5a46e5f63cff87651e"
+
+[[rewrites]]
+slug = "pay-116"
+status = "rewritten"
+source_sha256 = "ad2e960090e1643c32b2f63b7a37da9271b288888c312646c0142e1daeffffc7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "519e62c45d098927814e98fca43250bbc36952f038bcf79abaa56d884caee717"
+
+[[rewrites]]
+slug = "pay-117"
+status = "rewritten"
+source_sha256 = "3b11af8d4c28003ae1ae82aa976c713150a8d21b615fc59eb89777e214d58c8c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "4c678291a3ed0e7bd3a4c8930dd3fe41cedfed815c1c20b5f78f03b06f0ba3ba"
+
+[[rewrites]]
+slug = "pay-118"
+status = "rewritten"
+source_sha256 = "9f6c69c177e14c7a260dd4fd6d6d0532fd2df8bb5cde0ae7f00a171c7eff847b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "2a4d843388713e6834559f3bea6f02d4819c3bfa0ac3490836b88a247b91568a"
+
+[[rewrites]]
+slug = "pay-119"
+status = "rewritten"
+source_sha256 = "8831c5009e3bea183924791f0d799acbeddbb014a8ced30b5a665e14664b03cc"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "7fc41c86e63be56e3c1e4a15dd882e2ae1e679285170f919fbcd9ca843308c6f"
+
+[[rewrites]]
+slug = "pay-120"
+status = "rewritten"
+source_sha256 = "243a2dea6df6579eab3f2ddf2b907c0a0d1493ea1c03cc0d889e25453abcdc38"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "e8358d27ea841b883dd936b53a5a3276e7a7f8ecd52214d250ea3824fe377c05"
+
+[[rewrites]]
+slug = "pay-121"
+status = "rewritten"
+source_sha256 = "7a360ba08d3105a3ca55255fd7e28c978b03145de54fefe73d5c50ab9f645d7e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "bfd6ff11cba66110fca15bee885e91bf3fee7e260a60f015728a84a25923cd5e"
+
+[[rewrites]]
+slug = "pay-122"
+status = "rewritten"
+source_sha256 = "f1c841747351eba8d2d80e030d1737669559f832d09cdaaa23ec5e4cbb11a05b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9b5dfda8086ad2453767137625b6d5c3184062cd2532aef33f89e53808b46b98"
+
+[[rewrites]]
+slug = "pay-123"
+status = "rewritten"
+source_sha256 = "43a5f6ce6a73d93cf7d4c79f3afec8ac6b0b5b78a15a81c44c81f96873778385"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "5ee0301545864f1f8d4ec4ed9566fbb2e2d9dae555c05feab243eabb10f24ba6"
+
+[[rewrites]]
+slug = "pay-124"
+status = "rewritten"
+source_sha256 = "9600c2e0761dc633f128dfeeac62143b93d86d0b5f0f3e4160bf895cb487f2f9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "c476a7e2b04fd2ecfc036016441feb9322b3336cb2a3b87328b920269e9d9bb4"
+
+[[rewrites]]
+slug = "pay-125"
+status = "rewritten"
+source_sha256 = "8207477baf1e022fa969bf0cf592b0ce8dca4de02db293e26586850b5c11b23f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "58559625661583c97afe2d349f3dc29070e71632e63d4040e16cbcf4805625d5"
+
+[[rewrites]]
+slug = "pay-126"
+status = "rewritten"
+source_sha256 = "75f325d7d929daaa90c403a3dd59339b5f9ff93734ef70940a5ab91a291232a1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "f8c4d60034a701b04b94c01b9b82e292dd478efa70c9dc81a1372e6fab279ca9"
+
+[[rewrites]]
+slug = "pay-127"
+status = "rewritten"
+source_sha256 = "099ecc158b0c0c7d1fbe319e8387e04f7523b25159f8ceeda90f5e6f111c733a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "fb8ea24fe1bb42b3061a53f905c0f36d9266a162affebdede25cd1dbdb4a3fb6"
+
+[[rewrites]]
+slug = "pay-128"
+status = "rewritten"
+source_sha256 = "fc24954643998607fd40dc5708a39bcba1c594d18381882cd6aa2287a340fc0d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "08e8dbeee52b384adb8ff25dea473df0fecdda1c988a870d521249e6dac32a42"
+
+[[rewrites]]
+slug = "pay-129"
+status = "rewritten"
+source_sha256 = "7dd43d5a64c714a278e1b8ef8d64c28004a349c8e8097d46ded8f09b3b5564ee"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "58af4dabf5e7c8187df64062d7aba4c7a83c969e47813f6c121c649a0606bed4"
+
+[[rewrites]]
+slug = "pay-130"
+status = "rewritten"
+source_sha256 = "48ce283bf18070950ff399d1ce0ade3ca899e4911be9f0f2f492c3aa009592bb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "dc19c1aa8b464c0a63393a74b65ae04925b1d9fd0d5902c0aaa07924bc389222"
+
+[[rewrites]]
+slug = "payments-team-notes-2026-03-11"
+status = "rewritten"
+source_sha256 = "2f8b62fb040aac9edaea30d39ceffe3772581fded412f19fe9c88124f0a2521b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "1319cc72b70170c1079518f3942380c1b6bc3396784ee7142f6f4ac47fa0de00"
+
+[[rewrites]]
+slug = "payments-team-notes-2026-03-31"
+status = "rewritten"
+source_sha256 = "313c685d550a6be3e80fa192e40c326d36dc8efe1a05abb3570e434608c553fe"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "65a2edc972cc7df1ce09f92f985637adf67738d7bbd598bc4d922205dd0749ce"
+
+[[rewrites]]
+slug = "payments-team-notes-2026-06-07"
+status = "rewritten"
+source_sha256 = "90f916e27416883cf9f97ac570d7f09a4cbf16b504509ec9b71e09668ad20cf4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "5e0b129ed4a6ce577eeaacb4a96b89639143583f5fe71db74ad5c7dbb50710b0"
+
+[[rewrites]]
+slug = "payments-team-notes-2026-10-04"
+status = "rewritten"
+source_sha256 = "bdebd568dc8ec119442c72aedca8c02f574118ddc68cfd4e0f75db2a064825e8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "43b631e2ce54f38cfe60040aa57f56395a7eaae3be456f85eac45cb71295c023"
+
+[[rewrites]]
+slug = "plat-101"
+status = "rewritten"
+source_sha256 = "5a06e18374c81845d34ee6e1e2af0543a75b80651649ca64d69db20e1d393add"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ab279feabd52888d0937fd57e45e93c283fbddf82c41b76ff2a5848284251397"
+
+[[rewrites]]
+slug = "plat-102"
+status = "rewritten"
+source_sha256 = "62aaf7e4bb044a2884398a6a3b24a88dbfd7060b760d1366ecb158746b5ee167"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "63fc648442792514f24df64ec76de6261434beeb8fe226e28cfe2061e01d9cf3"
+
+[[rewrites]]
+slug = "plat-103"
+status = "rewritten"
+source_sha256 = "c32fbccbdc3e7d2a2fb6bafe751faab715df22d2817d287af0a6cc80f40fd796"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "766a32ac7cee7759860e313c72f402f2ca9b4760ad94f0064000765080aa47ec"
+
+[[rewrites]]
+slug = "plat-104"
+status = "rewritten"
+source_sha256 = "f2b0e49184e6c6fe359d078b67061963272b7ec6b9e41fc823b5b658914d15f5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "94826b776bd5870442826aeca4df548cdc65b83f18a1bd197a2b2ddb0dbdcec0"
+
+[[rewrites]]
+slug = "plat-105"
+status = "rewritten"
+source_sha256 = "ebaca48d92efa28fdda4b5cb1891808fda6517165e8fb85ffd9c51bfa8bbbfad"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "c39fc6d9856b5188e1a1b13842157bbcc47c340883716dccc80cd91e55d6bf3d"
+
+[[rewrites]]
+slug = "plat-106"
+status = "rewritten"
+source_sha256 = "860c767c303924e41bd945fd3f7a896e251dc03b4db631631597fc86fd50f924"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9dbb304c4ec9f7503e768e8de6cf76b64a676938f824998cb976837cd544f90e"
+
+[[rewrites]]
+slug = "plat-107"
+status = "rewritten"
+source_sha256 = "6e6f04eca445eb27eb6f89b482a4bfcbdac31fe16d6d957473b4d37eecc726e5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "f79a417a7d180ae9bff37d0a19c19156c1e44d5494ac2c02e746d063cc200779"
+
+[[rewrites]]
+slug = "plat-108"
+status = "rewritten"
+source_sha256 = "aa5ea7de2c18da347590c2b79d8a1f5dacf5d08229bf97706781b58bc4ab5c4b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "53400b94af5203a3a133f693c002aaa3b7c8ebbd2fa1b3249f89c6d1d7346b75"
+
+[[rewrites]]
+slug = "plat-109"
+status = "rewritten"
+source_sha256 = "ec01c61d98614858de336ca498d5c7397045ff1202a35311297c5b099cfd2561"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "be9d6c05a0d3cdce54067f9eb18802639ec9d8595682b7aee787a5449c7a0f7b"
+
+[[rewrites]]
+slug = "plat-110"
+status = "rewritten"
+source_sha256 = "c7585c45d3cd6f413daf0ba335d6614f19856d4c293b9af2cb5c4c75333e28b3"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ef2e6e0ee5e0495bb74484423795486b2c9c19f23232d79f2c7013bc18e7a996"
+
+[[rewrites]]
+slug = "plat-111"
+status = "rewritten"
+source_sha256 = "92795a4e91f5fc9a5eec95a19980dadae6200a69acdf43a4fa93dd0da1dce4ab"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "34f7038eda4a684b63cce0ffa0c4db7ab96acb232cf09eac243645a66bbe1adc"
+
+[[rewrites]]
+slug = "plat-112"
+status = "rewritten"
+source_sha256 = "37be89c424e16df5ef236fb9b937e5db2dcc37de7588b7b6ef34b07ac933921f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "93b13a23bbb10ce93a7a7d25e8fa36b2b86e709404fe9961d91ed4fecb458ebb"
+
+[[rewrites]]
+slug = "plat-113"
+status = "rewritten"
+source_sha256 = "08064728888a5fb8471f0dbef8fbd9ab69603868e4ae5c77a839bc31c99861e5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "aa22684c32b8cbd68c1377dbd72ea4ce6e7be80ddfce73a9551eca38e23b1e77"
+
+[[rewrites]]
+slug = "plat-114"
+status = "rewritten"
+source_sha256 = "d3e4e8ba3be1342ed903f854e8c36fb1341bfa1a795c73fc6527e314677e1e35"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "0cc2ef32c1b2f368c417689fe80f7c6360b5e295df8a8740bfdf5037c7e5a80b"
+
+[[rewrites]]
+slug = "plat-115"
+status = "rewritten"
+source_sha256 = "fddf11e7b3adb178a30b618d56d16b70b34ed2f038ba8cfda5518636b30727e5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "01d2ad84338acad7c70539900c618da8794f109d97f9080d5f2cd34a05048ae5"
+
+[[rewrites]]
+slug = "plat-116"
+status = "rewritten"
+source_sha256 = "4a9fcf7b796913d801f9d45c98ba1f40a975b8b7da1f4505eb96b3adb97f6ef9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "78274998816f24597f1d1f921564b63942581c786b401f0096990dcb7def60e0"
+
+[[rewrites]]
+slug = "plat-117"
+status = "rewritten"
+source_sha256 = "309d5fc85f4a5ff9b68de899eaf3d561116bc1e118089d4ab298cbabfb259356"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b006ee889e8b4891ca31b6b8c016bfe279c994ab9c4f3ebe4c8e547aef6b2825"
+
+[[rewrites]]
+slug = "plat-118"
+status = "rewritten"
+source_sha256 = "608c52db349831fd3f920196533ce29011bdcc4b910c62360cb2998ceda0e27b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "457b0332c282a224f11385b5ae8c0b5d1314e73a42e10e5087cd3468490d8aa6"
+
+[[rewrites]]
+slug = "plat-119"
+status = "rewritten"
+source_sha256 = "ed9846cc50d47ca8ffd624d72293441b058b2d576d0c43b4154585af723daad0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "0b882c951c77b558a6c098974a96bba4c7fe48439d9e66cc54bd9c085ca716bf"
+
+[[rewrites]]
+slug = "plat-120"
+status = "rewritten"
+source_sha256 = "683dbda268b822cd993df7f316e9016f4f494fc1ddf177c191b7eefc6b2d1a2d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "12df884679d43c0e5eeeb5a21915db6cd2e1e55b1cbc31610e98204eaa797262"
+
+[[rewrites]]
+slug = "plat-121"
+status = "rewritten"
+source_sha256 = "cd015e06e106259f030f5f52a87cafc15baed5c664d6f3dbeb857f85a41ae6aa"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "28ba2c4fb53d51dc3baf579afc4a222911303f3d8670137417f2d584095c294f"
+
+[[rewrites]]
+slug = "plat-122"
+status = "rewritten"
+source_sha256 = "82cd7088fbb6d8e7196920e9bb19def94ff55e1ceb1df293c2c91fc9d895bd55"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "d9bb16509dd92d54b71cddcb9085449876094b1c3053644b365f6e39f826b009"
+
+[[rewrites]]
+slug = "plat-123"
+status = "rewritten"
+source_sha256 = "6a60719369fcb80e3c58740a540b4cae6bb3e5a6e5a5ce1adbc21979d2dd0a48"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "223a6b35ee1884ce848085b153f56a8b0dd4c2e6a00de21a13cff07c4ea444a0"
+
+[[rewrites]]
+slug = "plat-124"
+status = "rewritten"
+source_sha256 = "fb88a717b329595cbb97567f41315b1f09059fb12d2722bffda4e92f8d85dc87"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "5646e20f6e0abe55ba4913a2c46f090b28a6e662f03990b4b0c29ed8adb53211"
+
+[[rewrites]]
+slug = "plat-125"
+status = "rewritten"
+source_sha256 = "947b5bd4b04bc496be30575ce5b6f1e95e16b8d70806f165add1a8a1cca0f9d9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "f8e9c1e3e421ed808fccb369d0a60bc6b1cd22ae65eabb23219471cc19e94d3d"
+
+[[rewrites]]
+slug = "plat-126"
+status = "rewritten"
+source_sha256 = "bec181be0a645bc5b7b5ce80f8c6225d1507a48ef293aafe22f364389f094f20"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "43b3cff91c00f54e19c045d7b501850a5afe02d245635b3c877fc78660e2649d"
+
+[[rewrites]]
+slug = "plat-127"
+status = "rewritten"
+source_sha256 = "eea8f621787e0c9534618f0b580809bb9c6b0d59e35ccdc5b9bd402214b3a81e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "c44276aaa8d3d041030b14487bc3b5486e31d281cc28aea1a5dae418f6958508"
+
+[[rewrites]]
+slug = "plat-128"
+status = "rewritten"
+source_sha256 = "6ebaa9ab05ac95fcf74a7999d537a74e0a75cf1369e1bfd609166a3f558d919d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ee938a86c7e36f9ac719540048c70a9e271b69907cec70539aaab18be50538f4"
+
+[[rewrites]]
+slug = "plat-129"
+status = "rewritten"
+source_sha256 = "c70c4e8cc85ba67808c3f5bf6caa6f8416ce87609d9edf422408f88fdb5eeda6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ec7f088a7685a6c2566ad9daa01a585cd97afa5d41156a95eb88eab1994e2342"
+
+[[rewrites]]
+slug = "plat-130"
+status = "rewritten"
+source_sha256 = "31a5205f9e2039dc7c5f8b77534789d432dd70e7f3fa3154bd192fc9830c73ed"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "6d304fe1dc6b5698064f1e6e01574591cc6ced57acdd717d85487cf457aaa1f0"
+
+[[rewrites]]
+slug = "platform-team-notes-2025-05-01"
+status = "rewritten"
+source_sha256 = "234c6d8d12ffe5a6141789745a6a49296c051ac0e590ab080cc8ef6bba3c7f00"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "64decdf157c06d48ac50e6ec7bc48e1788c871fd104f905c294545be2d1b7fae"
+
+[[rewrites]]
+slug = "platform-team-notes-2026-01-13"
+status = "rewritten"
+source_sha256 = "9a8466d6524bb606a27bc1bcf2025fcc34a15e24a8bf46a03acd34a78966f1d0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "a8cb9817a3af0f3ac66a03aec9a76af2e9687dcd99eef7a9865809085b3a152d"
+
+[[rewrites]]
+slug = "platform-team-notes-2026-02-08"
+status = "fallback"
+source_sha256 = "7131791346d045b7558886ac192792231f0fdd87f50f870f04b1fd899809d3fb"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Updates: numbers not in the source: 8"
+
+[[rewrites]]
+slug = "platform-team-notes-2026-06-22"
+status = "rewritten"
+source_sha256 = "5723c7f8aa78b921c19f170512def57b5f5235e6b5cc1b7abd4c7a49595b44d7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "95d37e4a375db0492ae037c1ffd3ced43b3cc85e5ec44aaab15b4f32478e3d57"
+
+[[rewrites]]
+slug = "postmortem-2025-01-11-sec"
+status = "rewritten"
+source_sha256 = "c40c4c202c8e10b9d057df5655724f520b927d3be475671472fde08bc914f708"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "9bc3119ac2b9361199efeac062e610e424e2ebb991a1c3a58d609690e2632f94"
+
+[[rewrites]]
+slug = "postmortem-2025-03-09-sec"
+status = "fallback"
+source_sha256 = "fa2d91e3f92087c284375c15378b71c9c9465858a5be84fb3159ad1ebef2bd1d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Root cause: numbers not in the source: 9"
+
+[[rewrites]]
+slug = "postmortem-2025-05-13-data"
+status = "rewritten"
+source_sha256 = "d02dfa072e2bb6497c0baeed66291414785a293bd57b6d6707c621ed4f2709c7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "af223a5e824c63b970b97729be1c131bacdc679bb2e2dfa56699c9103cf09afe"
+
+[[rewrites]]
+slug = "postmortem-2025-05-14-sec"
+status = "rewritten"
+source_sha256 = "48ec70b5daef67111bfc01838ec97dcd26a2a90471faa9cdbb69af3125922251"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "cbccb0c7b77f597e78e797d03c6b96e0c7658877243a4019d4cda0aa3291e917"
+
+[[rewrites]]
+slug = "postmortem-2025-07-30-data"
+status = "fallback"
+source_sha256 = "566c63c6254e4a70a60197103f2318618c0aa216aafc11fea5b85e1b6dfd97ca"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Impact: numbers not in the source: 100"
+
+[[rewrites]]
+slug = "postmortem-2026-01-24-data"
+status = "rewritten"
+source_sha256 = "eba11b1877d92f986468300ba58f58885fcc1b5e3a7c24916bff081e4e617cae"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "120c9c948f4f789fbdf800b0f406055c23172ecab5ee4fae3d06a5f1c40efb38"
+
+[[rewrites]]
+slug = "postmortem-2026-02-02-plat"
+status = "fallback"
+source_sha256 = "fb0044f39b3023db13e0704a841648dec4bcacabd3c2409a278091a47db13440"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+reason = "Root cause: numbers not in the source: 2"
+
+[[rewrites]]
+slug = "postmortem-2026-05-10-pay"
+status = "rewritten"
+source_sha256 = "e68dcbf7eb0b066ce0d4d9c33f26079c6812dd0e7d8f75d87654ccc9e839a567"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "df3b0388d3b0217b848e17aec772358034dca08b408a1d050cd178f5b100fe8f"
+
+[[rewrites]]
+slug = "postmortem-2026-05-18-sec"
+status = "rewritten"
+source_sha256 = "4c8c85c0c6341755b2943d3bfd2984f8c743fde1258fe04a20a7d55071bea402"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "f460fd2cf6e859488528f565990d769c939b018d06206de1a517276698c91b08"
+
+[[rewrites]]
+slug = "postmortem-2026-10-17-plat"
+status = "rewritten"
+source_sha256 = "f95fe3c7b2b59a8cd1e48d3f04218705e3dcef3244caad505e5d7c2566dfd448"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "8afe20131ecbc966dd057e1935015f110b31f7f8f137cafa95298810e960639e"
+
+[[rewrites]]
+slug = "prd-apple-pay-on-the-web"
+status = "rewritten"
+source_sha256 = "127227f46f8a2676b4951641f5105c48b56cc1d8daf8eb64f258d928b291e11b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "f5136e51cd0c46aa1ba27e3601ba595a43a0660857b53a274c2fa78fadea6a34"
+
+[[rewrites]]
+slug = "prd-bank-transfer-checkout"
+status = "fallback"
+source_sha256 = "1f0f479f8145acae501dd59223b95d27997e2d9113dcbe4fd46eb7d4fb79e9fc"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "PRD: Bank transfer checkout: numbers missing: 1"
+
+[[rewrites]]
+slug = "prd-dispute-evidence-upload"
+status = "fallback"
+source_sha256 = "3c72a74fb18704ec1106fc984689bbe8fa59555981e08a564ed5c8bea5e83f5b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "PRD: Dispute evidence upload: numbers missing: 3"
+
+[[rewrites]]
+slug = "prd-instant-payouts"
+status = "rewritten"
+source_sha256 = "ab88eb27958a309d3af2239f842ae37e701f9d690b67ee223962253fb0088d1a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "35f2512e23c3e6e2bed3a94887180c4cbaded68e0fcd1c8d5590af8ac98a73d8"
+
+[[rewrites]]
+slug = "prd-invoice-reminders"
+status = "rewritten"
+source_sha256 = "0151aa1c90d8fa6859ae7ab21a2a4a7ac809188ded8864d64154138208632f77"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "fb3271d2eec03c96cfa8ff76be8ca090f45097cc6574eadc32030a3d9efba23a"
+
+[[rewrites]]
+slug = "prd-merchant-risk-scores"
+status = "rewritten"
+source_sha256 = "a1a44d6ca8970d0a84445585ae864eeb214b412faef7ee21a5b507e1211a08c4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "d61696228a4f797c44112147a21d58a0349cad4c40f7364da6adb0a4cca95bfd"
+
+[[rewrites]]
+slug = "prd-multi-user-dashboard"
+status = "rewritten"
+source_sha256 = "556aad462ae2397f2c151dbda8487c1188b0f195d5b6253792093d7c22d77d7b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "f5e578c88ff8e313d9afc47ba3cbdfd23da9672c58daca09747eeb064e7be8ec"
+
+[[rewrites]]
+slug = "prd-payment-links"
+status = "fallback"
+source_sha256 = "9c09718ab8558912c93a8c671c29b8a2d43545b8d1ea0f782c9da5aaca6b9ed5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "PRD: Payment links: numbers missing: 1"
+
+[[rewrites]]
+slug = "prd-smart-retries"
+status = "fallback"
+source_sha256 = "f74e457f2daf9487df16f3570ad3de7d008f929fc6ae040698a775901aa2c679"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "PRD: Smart retries: numbers missing: 3"
+
+[[rewrites]]
+slug = "prd-split-payments"
+status = "rewritten"
+source_sha256 = "5bcea369ed9b97f7fda5ab034589818b7dd1215e7cc9e072a3481c9c85ed0cd0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "1c720daf5bca057a7bf8ec8df0a4fced0d7a338e744f48d1cac3483a5531315c"
+
+[[rewrites]]
+slug = "prd-subscription-pausing"
+status = "rewritten"
+source_sha256 = "aabb8d446924c0b0c346fc797e8ef452edb9618dd09c66b90f74b9e62179a688"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "734216f00e97faf977f43c34db0b8753bdc8a7b2574147d56694cc25805f2d06"
+
+[[rewrites]]
+slug = "prd-tax-reports"
+status = "rewritten"
+source_sha256 = "de17692de8b85214ea22c6c39eaf94e9e30341a3e63aa4c0fb7e6ab390d653a4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 4
+rewrite_sha256 = "5d626114e9d2008f08c8573b9a036193ef83b7d9698ff07aeb9b5fbe3aea485f"
+
+[[rewrites]]
+slug = "pricing-playbook"
+status = "rewritten"
+source_sha256 = "49050db378a28131c14a59736ca1ad15cce4fbc4049f144f4a4e30b5cad8ebbc"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "3918548a2a79cefd6f0f4099052089c1e2cfecc3de9cfe57e157e04365cd1b96"
+
+[[rewrites]]
+slug = "project-heron-acquisition-memo"
+status = "rewritten"
+source_sha256 = "7fb41e9ca9eb89c590eb5bf029206255d05c4e3b4b0604b74d75c7958c111a89"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "fe6d00cbaebaeee78b63a8d832dc5df9d892b94b92708dab463ed59f55709c14"
+
+[[rewrites]]
+slug = "promotion-decisions-2026-09"
+status = "rewritten"
+source_sha256 = "63e2e635452724d47cf4f5f2f792c59d91a5b4e7cdb03a650339a598772cd55a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "34e2f80ca6ba1ee228f096a0e2008d5b2a77fe42c7032dc0ae09a8eb4b684e61"
+
+[[rewrites]]
+slug = "qbr-atlas-ticketing"
+status = "fallback"
+source_sha256 = "1dacbe94d385a2134804b828cfffb13cb736f163da4a2e486ca293346af9ddf1"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 89/100"
+
+[[rewrites]]
+slug = "qbr-bluefin-coffee"
+status = "fallback"
+source_sha256 = "68c9c4527616a7291df565b1ed3fcf7b2675b8912d09ec597ccf04529110f029"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 68/100"
+
+[[rewrites]]
+slug = "qbr-brightside-dental"
+status = "fallback"
+source_sha256 = "e98b00a8bac8ecbf6fbb8f6676facb9c39d3c2372441f7876d86b5060500321f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 80/100"
+
+[[rewrites]]
+slug = "qbr-casa-verde-hotels"
+status = "fallback"
+source_sha256 = "5c327f035e2cfe9fa907992de6cef601f8fe30ffde2a9a58600b013d84c5812e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 79/100"
+
+[[rewrites]]
+slug = "qbr-harbor-freight-lines"
+status = "fallback"
+source_sha256 = "36fc20ee07a274e5a5fb6bbc16c5666260232172e7b0d5bfd28ebc64e275c1c2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 88/100"
+
+[[rewrites]]
+slug = "qbr-lumen-fitness"
+status = "fallback"
+source_sha256 = "2ca37b97a2bd9e68fd07741c413cd4fa167c09cd3a17889e1261b6fa985df72c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 85/100"
+
+[[rewrites]]
+slug = "qbr-northwind-outfitters"
+status = "fallback"
+source_sha256 = "fd904649b9132fec0c0e2485ac1773bed2b47298d89236321131167271a693cd"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 70/100"
+
+[[rewrites]]
+slug = "qbr-orchard-grocers"
+status = "fallback"
+source_sha256 = "6e3c5ee58042a0ed9014764c0ed20bbd93f5dd56bc7abd2448559d6d9336eb1b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 68/100"
+
+[[rewrites]]
+slug = "qbr-pixel-forge-games"
+status = "fallback"
+source_sha256 = "757b81a6180e3f75f29cd6161d21489b6deba85f59cf548750899861fa66bcc4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 65/100"
+
+[[rewrites]]
+slug = "qbr-vela-airlines"
+status = "fallback"
+source_sha256 = "446097bd21cb6e888642b42de9fd3bbcd99a3da7013ff8d9571934a04d7ea80f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Health: numbers missing: 56/100"
+
+[[rewrites]]
+slug = "restructuring-plan-2027"
+status = "rewritten"
+source_sha256 = "5684e9862a7ea5317a54a568a48b0b88c22010079b09a9f43ca3349e7254e190"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "4c8eeb55244f35593e243488ddd70116dbe9825ae919783c087815b6df165860"
+
+[[rewrites]]
+slug = "roadmap-2026"
+status = "rewritten"
+source_sha256 = "06889845986b7311688fa9ef8d64be3d4fa5f30d5c7bda19d64d158b21242f6c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "16bd45d92b2f0d3d12e81eeef6c0df48458dccca90a79267e7ba68b2d59a68df"
+
+[[rewrites]]
+slug = "roadmap-bets-2027-draft"
+status = "rewritten"
+source_sha256 = "f3fa44910ade4bf0e3c7b1c6986768863007c55f948bd3b3fb31f394a1819003"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "e41eb390bb64c7935fb20039b7aab7d38bb005a30551f5ea02df4443c81765ae"
+
+[[rewrites]]
+slug = "runbook-3-d-secure-errors"
+status = "rewritten"
+source_sha256 = "428cd3efc82cc32015ba940e1303fc01a22c7a380f4d61c3589d2a9a7e7b4557"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "a8893027e204b5c13e83636f7039b9fdb5efed968c6be4ffc7ae1f94b3688c3d"
+
+[[rewrites]]
+slug = "runbook-access-review"
+status = "rewritten"
+source_sha256 = "1427cbd833663fa04ec7ee8b6e0a20a20a44e4774bcfedd7ac3cfe550523bb4e"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ce96eec10af20fc6a94f38c521a0b1876d965318b7edaa400959bf430b8048f8"
+
+[[rewrites]]
+slug = "runbook-acquirer-timeout-spike"
+status = "rewritten"
+source_sha256 = "5aae9699c33f7a712c36def90f8149f794279ec17e8c6fcfa2386198bdca6e05"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "d5eb2ee4242fa2590f975596d0d79a8b49ed2257af64efaba64e0ec05810b1d5"
+
+[[rewrites]]
+slug = "runbook-backfilling-a-pipeline"
+status = "rewritten"
+source_sha256 = "f4e2718a081f08f896e223b429cff33cd6a207bed6ae4692d73a871fd615bd9c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "17ebe66afcd0a29662dac95a246bfc4190dda3ce3a08209a0c471877634ab288"
+
+[[rewrites]]
+slug = "runbook-certificate-renewal"
+status = "rewritten"
+source_sha256 = "c2ac9e77fd75f9fbba20affd2dfb73c39ddcd93932c8fe6f3ca194c28d06253d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "c71c0128070a9f1442258bef0e8245adc0078d8ae17522c60b091795c4e8f0fd"
+
+[[rewrites]]
+slug = "runbook-chargeback-import-failure"
+status = "rewritten"
+source_sha256 = "9f05b94b37f9d7c336e98c84e20e2e5b3ddf12b60d16990dc6c2024cf452388a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b2a7335a7165af74624bdd1c603a652bb74e58bf74695ea573a161727c33af30"
+
+[[rewrites]]
+slug = "runbook-ci-pipeline-outage"
+status = "rewritten"
+source_sha256 = "109959f66e6c9ce2cdb8926ebee0d0e6fb74b0065c9ba6e8e388340363c3af6a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "64780b01a4a408fadac2798fb5bbfa1c520d576681cc32fe71bcfcbe52681ced"
+
+[[rewrites]]
+slug = "runbook-dashboard-data-gaps"
+status = "rewritten"
+source_sha256 = "530cce080d859dd2a1df9aef5a3f56b824d2a3e22d72d55acf47452c86407f85"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9f6113f0b96d626ff5f068f939ae21b8702233167565068ac39b120782909e12"
+
+[[rewrites]]
+slug = "runbook-fraud-model-rollback"
+status = "rewritten"
+source_sha256 = "329a3a3585d41ac52f082b11f29a7be6e9229dbd29720a3f08b5f09f3cc2d60a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "fe6f20b8669f200caf403556109b6dd2ac4e82122fde961e296a63271daf32d5"
+
+[[rewrites]]
+slug = "runbook-key-rotation"
+status = "rewritten"
+source_sha256 = "a4f49ac4b2c3b4817463466836ceef9b9ff65bb10c3a66214a500b60c4467b07"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "993019e1d3b5016b65bb0b4c77d118e11faf2ec275811047d770e92139a9b335"
+
+[[rewrites]]
+slug = "runbook-kubernetes-node-rotation"
+status = "rewritten"
+source_sha256 = "b067c6c300bc81a943baa2fd7c9747004438ef62651860c7d1888203cfeaf7c5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "52f78c57bea8b26886f5317b3ed1f7992e7c28e1dd9475780fc5965d58f7cc6e"
+
+[[rewrites]]
+slug = "runbook-late-daily-metrics"
+status = "rewritten"
+source_sha256 = "4c6b93316173b74c06f60b379da0842498132c436b69e02d35c6c0f307830fd6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "37eda39c42f7f0d3096165b90562d1fe86913881f7d8e4258fb0d4c9d7e6cbee"
+
+[[rewrites]]
+slug = "runbook-leaked-credential-response"
+status = "rewritten"
+source_sha256 = "13b97a756f80ca246f3f088c7a27dc9f44075ed68e7c4633d70a532a0226adb4"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "58444ad10ca6b400104ab000d2a54dd0618c6c3d7088ee6a0085fcc0523cb182"
+
+[[rewrites]]
+slug = "runbook-phishing-report-triage"
+status = "rewritten"
+source_sha256 = "1fbf2ee6b047c22322b8cf0752e2fb8119c172e4b06163f32724b461bad1b864"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "0e54dbfffcb8b6cd02c7793076c3c8353dace2c22b5841107b414e7489fc7376"
+
+[[rewrites]]
+slug = "runbook-postgres-failover"
+status = "rewritten"
+source_sha256 = "535c2742c50d65be3938c84e95a3336207a0559a5ecec3006386a3f29fc4a728"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "1b8bd123c2d2e7644d41b2c2ed95f74a0a54836270b34f31193940debb282b6a"
+
+[[rewrites]]
+slug = "runbook-refund-backlog"
+status = "rewritten"
+source_sha256 = "844e4160fdaaec4b05294c3f01633afc7496c624ced864f80a20b728a0b31126"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "f59d02cc63855372e83581b2ffdd8fb85275ed414c57ee4c0791d6feb9306827"
+
+[[rewrites]]
+slug = "runbook-scaling-the-api-gateway"
+status = "rewritten"
+source_sha256 = "92151b581ee8ca0ec390ef4d54d77dffe35dbab0f5971c37a6230167383c6916"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "13c8c24cd02253d4f63384963b46dab2bf91dbe5ea924a5e522def96d5ecc711"
+
+[[rewrites]]
+slug = "runbook-schema-change-in-source"
+status = "rewritten"
+source_sha256 = "8fb2e966b59b51db9b27975a62329ac9629a3a5f8f8af39feb5e843385267a6b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "deb6bc4b134e12f1d39ea828f799e38857125ce94eff64f05055e0687bc6f5d4"
+
+[[rewrites]]
+slug = "runbook-settlement-file-mismatch"
+status = "rewritten"
+source_sha256 = "87f3cc70adfc5e11c2ba68a229f855d9cff6a5f789c857b3acdaf8ab81d6caca"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "391c83abe0605235c6f5309539436ceae8d81598222ec6d04fd8a3a5e8da5c08"
+
+[[rewrites]]
+slug = "runbook-stuck-payouts"
+status = "rewritten"
+source_sha256 = "30132bb8c4eca8eb3de602eac11a42c2aba315dfc808f721f660b047c9c3fbf2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "82137deaa4d623f88f98a69b3ebf257a406ca387ab2a046ab4821b018c966582"
+
+[[rewrites]]
+slug = "runbook-suspicious-login-investigation"
+status = "rewritten"
+source_sha256 = "94e31b1d36c8fedb2ea009a8a8614f37c02075e5f9b5a022bcab0b721a1528e0"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "a3cb134ae16aed5f05cd2dc6db73dcd137364c5367d370ab65f8e4abd1cce7e7"
+
+[[rewrites]]
+slug = "runbook-terraform-state-lock"
+status = "rewritten"
+source_sha256 = "87f296f9debd2cd8c8e517cca63155890527762a637427c944cc37ec399e5157"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9976d64a7be15927b17c8e54146171e338ef1987657f1bd5be3648f61e66b5e2"
+
+[[rewrites]]
+slug = "runbook-vulnerability-disclosure-intake"
+status = "rewritten"
+source_sha256 = "5d2ef1849951cd925160f6b0721ba9aa8db6a6be4387a1846e6c905a5b1a03c9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "a8485f683e4f3cdd0192baca004d439402839f2a976c81a04a0f573a0d85e0b2"
+
+[[rewrites]]
+slug = "runbook-warehouse-load-failure"
+status = "rewritten"
+source_sha256 = "4684330aa02c3ba41192e30a46f2b9925f5a8e412c2e0e67d8b8c444e0580f2d"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b5cb1c5cd2ed2ef068a3f39e3596d7e90367fb8cfe927569009c401f4d0e771f"
+
+[[rewrites]]
+slug = "salary-bands-2026"
+status = "fallback"
+source_sha256 = "597c635632fbd7ecb09d90d8f7db18a1e5e98ecd4237abb737b0bf09311adfc9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Engineering: numbers not in the source: 000"
+
+[[rewrites]]
+slug = "sec-101"
+status = "rewritten"
+source_sha256 = "4b1fb1115c5e66651289d107d50000f3609d36501489e081bda7f718057668cf"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ec9f51ae77457d33e0f1da557d903db4f49129d97330999f3ec680d10e332e55"
+
+[[rewrites]]
+slug = "sec-102"
+status = "rewritten"
+source_sha256 = "15a040f81c659270c4f628444912782784ffe7a7be98bbca731ff875039d1809"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9faba21d9fa0191a4e0f8faaf1e45e30e5b2fb1f69f9259bcc15cb7308746cd7"
+
+[[rewrites]]
+slug = "sec-103"
+status = "rewritten"
+source_sha256 = "ed26a2a2105a8ec98ce6acda1d4eeb54e7d9a1187e0e2ff502a30d7b9bd14b18"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b92149dd93a4d89adf291952b807d3f227c00b9d2fc796673b9449cfbd6983e0"
+
+[[rewrites]]
+slug = "sec-104"
+status = "rewritten"
+source_sha256 = "dcf31a7c4831b33cd88bcf97bae6a5919830088a667a99aa9643f81349d8d4f6"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "4f0f935dacc8da94ba39f3a045fff29ebb5a2f89147e8fba1e591a977ce7a75d"
+
+[[rewrites]]
+slug = "sec-105"
+status = "rewritten"
+source_sha256 = "0f98228d59ad28ceb745dcd3cc98e32225b4b06eeea671068cc010aa62b5d891"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "12e4e5fc39ac48d8209f8a015afe1f9fc631c3485985a9d62bbea3b57f4fac1a"
+
+[[rewrites]]
+slug = "sec-106"
+status = "rewritten"
+source_sha256 = "98e44cf9ff3797e6947098ba4c74a7b9c9284389df8dad733284f9343553cbea"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "434c4dc69f4fe78eff74c2d5dd2aaa651dd38c2a05bad45574ece489f021da94"
+
+[[rewrites]]
+slug = "sec-107"
+status = "rewritten"
+source_sha256 = "cc55d4f3fa0b2bd06f586e393f60c829f083e76f15d48d89963eabd45381461c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "7c3d5868422f5c1a2df7bb91a855c4b98def0818f5a8d4664fc5e75149362c7a"
+
+[[rewrites]]
+slug = "sec-108"
+status = "rewritten"
+source_sha256 = "b9898a07d747ad2508d00cefc697c64e1ade4df9bc9471f1b64293c3277545e9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "426bcfc22965d69bda3fbbe9adab9e8ba63da42e77e0af95130aa396a70e9005"
+
+[[rewrites]]
+slug = "sec-109"
+status = "rewritten"
+source_sha256 = "a8de6a3a40fa5c78e357bd8f2be083d913c2a287fc176bdddec97caf6f16fa8f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "a71472893fffe6fc36ac27c3f6007d9143c2b44a726999951b853e60df02a1cf"
+
+[[rewrites]]
+slug = "sec-110"
+status = "rewritten"
+source_sha256 = "c69b19f65de6a2e7e15e3e09004e645da7a964b2279b02b63e84989e3325c821"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "53eb92378ca5f2a712e0a65c6d7cba1944efbe4020a002a3046736586c85622c"
+
+[[rewrites]]
+slug = "sec-111"
+status = "rewritten"
+source_sha256 = "de6f46990e338fba5ad0cb9e9919c115edcd210bf85c014c2916c3f4f300ad3f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "4a2e87efb2d1273204bc0419bf99f6397c2a50e3efac8eaaff0a5dcfd06c070f"
+
+[[rewrites]]
+slug = "sec-112"
+status = "rewritten"
+source_sha256 = "1baff8bbb871ec59081e7d109ec88924fd1d6586aff766f3853d4d74fd79701a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "74fccf50d83221f6b92dbafc01aafaab783237bb7a8aac406a4ae45a28579a9b"
+
+[[rewrites]]
+slug = "sec-113"
+status = "rewritten"
+source_sha256 = "cd18bb3aaaa361525d48eb6743ad0d2c537e5fe05029821db580510dee5ff42b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "80569447a21d1ed54f0c4fea73727a3d4736a5768d559230bea6e3fbba3db503"
+
+[[rewrites]]
+slug = "sec-114"
+status = "rewritten"
+source_sha256 = "7c20feba4c5cab7fd873219ca481e4558d874ae24457602c8b1e1c96931d08e2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "c2964cf45b3ae77ecef1c1d916f1048c2687c74143f02cc1a364860cdbf1edde"
+
+[[rewrites]]
+slug = "sec-115"
+status = "rewritten"
+source_sha256 = "36585587cfbe55f6aa4bdbf2ec54df0d63dcec181a203550a261a4d29da7a0c2"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9e5cd298aaec2391aace84d2cbb7e54a3f6e9919e285ea61f00ad687212edeef"
+
+[[rewrites]]
+slug = "security-incident-2026-11-credential-exposure"
+status = "rewritten"
+source_sha256 = "1197ce376c76ebc1907bb88e861f3d308737f681785ec46596f62a436cf24162"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "06fac09c25bc6539bb89d3b77e8e1319673651eba7e168959a493c5ccdf9fe20"
+
+[[rewrites]]
+slug = "security-pentest-report-2026"
+status = "fallback"
+source_sha256 = "06f7aa9610f61bc8025b3dc934ad0fed099e7ed4458c29e9c1bf58e398015b26"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+reason = "Details: contains 'here is'"
+
+[[rewrites]]
+slug = "security-team-notes-2025-01-08"
+status = "rewritten"
+source_sha256 = "e729f4d52b29b9b7074507b63af5ea9279ed3f5f4a9cbc9968c7716326a41283"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "b5bba65e594ba1d9e61b9ba12a47163bbf6091f67dac48fbef09e0911f34a9aa"
+
+[[rewrites]]
+slug = "security-team-notes-2025-02-04"
+status = "rewritten"
+source_sha256 = "335cb410c775177d43008a463c401e99dc88f7abc085a11c9d77c60a9ed1bcaa"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "c60afd6de088ac1d4747155e305bbf0f683cc5a9f5c583ef1463829066c3fcbb"
+
+[[rewrites]]
+slug = "security-team-notes-2025-08-30"
+status = "rewritten"
+source_sha256 = "c8391038931977ec8c77010789d3f72977ab64e7d7a64b01bcc5c9842189dab9"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "6d7e8a0760582ea1f0e02db2f553a876f37d812e1634613589170045d335be2a"
+
+[[rewrites]]
+slug = "security-team-notes-2026-10-05"
+status = "rewritten"
+source_sha256 = "bc18d27c7bc63a3c7ac360866f932818abfe1045d353a585936c8f68b3ce744b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 3
+rewrite_sha256 = "92a362607df5ac448be6367be5040ac98f9a7b1e3581817ca65aab12680f3c32"
+
+[[rewrites]]
+slug = "sup-101"
+status = "rewritten"
+source_sha256 = "0c11820b8d63974870a5dc7f9924410b4a2c141275a677be32f152d3334ac7be"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "d4dae3fd31377f0e000707234309e36415a18ee7ae8de847906bc2d49c811e9c"
+
+[[rewrites]]
+slug = "sup-102"
+status = "rewritten"
+source_sha256 = "2e1926d9217c60af9709d6d5080283ba397a5d27ee2964770ff7129f4775ec1a"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "cbef564cc2ea45ddf9187c391dbc50061c7639b4c9ac1d2ebe4e971ebec92b8d"
+
+[[rewrites]]
+slug = "sup-103"
+status = "rewritten"
+source_sha256 = "5102f7c91a91e7edf4afac893359b0d8e26e2637f8571812b813303598dc3c5c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b4cedc935b7812e535997d3e8be7d5c79ab46b3484deb0fe9cba2bc350e33255"
+
+[[rewrites]]
+slug = "sup-104"
+status = "rewritten"
+source_sha256 = "83c2eb5034feb40926dd5fa673fe29e6e43fdf179060319ce99fbb6f4cd224fc"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "1e8ec2d859560cc7d98fbee89c40acb243311885d5651b850d3af559a4d002a3"
+
+[[rewrites]]
+slug = "sup-105"
+status = "rewritten"
+source_sha256 = "3e7f06f0ec0abdd14ae9887e8165af470081a27ed586932a9b934e50b9154a0f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "3b6ef9cac9bdc6f4e5bc33f01e808bf625a048f55787d8a3927829ad1ced17ee"
+
+[[rewrites]]
+slug = "sup-106"
+status = "rewritten"
+source_sha256 = "bf629f3d88ddac111c1d0b68b353c26cf91f57e7d59cf17af2ccb56bc900cef8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b76a082cb253fac50e8ecd68fc2c4e979549f008affd4db0f664d8640503a7c7"
+
+[[rewrites]]
+slug = "sup-107"
+status = "rewritten"
+source_sha256 = "2a00cc5e0c363c65690c5b6a45ad3cb6872252f89c7afbe39c737eca7de529e7"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "da60693dfe4712f7e51f06d60a65a2a3787cc2abb580548fed78d4e754ace32f"
+
+[[rewrites]]
+slug = "sup-108"
+status = "rewritten"
+source_sha256 = "37332eec794ccee1067098b2c334ce20e86381398f6361e053899af6376afc90"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "9c2ca2591783308a7bf8b6dc872ae85d9eff2e802dc3a4ba39574c354693c2ac"
+
+[[rewrites]]
+slug = "sup-109"
+status = "rewritten"
+source_sha256 = "0d6c2f0fa5f0ce4c84c8e5f5c9f680b6563c61f56f48bfad5d65fbc170473459"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "e4698e75050434903fbfae7c91954377f526cd82c8897037620df3af8360d573"
+
+[[rewrites]]
+slug = "sup-110"
+status = "rewritten"
+source_sha256 = "364cb5adff9841672212a6fecdc9e70cf819e1b5e55ab99b3c2d5fbc05a762b8"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "984163f79852035e5ed1b0c0f07b97630ebf59e07d5f6e1f10e24f0ed0f951d3"
+
+[[rewrites]]
+slug = "sup-111"
+status = "rewritten"
+source_sha256 = "ef61f45742fbdb12d3c90e3d20fb74fd0f6f09933cd4656be7cd21b46dd71247"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "90f0bcd722baf2cb394a311b4a37ee8d54be474859d362ad114437e82f938d69"
+
+[[rewrites]]
+slug = "sup-112"
+status = "rewritten"
+source_sha256 = "3c2fccbaef485cb36833f1549d82f30f84ff1bf7ffc0ad8abd8e85e2ee2e90c5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "186cb7a7f6a632ece9c4aa7511b87c9ed1868b44a0595d5bb9653c5771fead58"
+
+[[rewrites]]
+slug = "sup-113"
+status = "rewritten"
+source_sha256 = "90852fa38a77cf5ae3ca6083b2f4594feed133eaf769d79e01397b5a5c8b34ef"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "1dd5556c0dd2bb04941c1ff9de57d3e1aebb75979a5e9dff931022c340550d5f"
+
+[[rewrites]]
+slug = "sup-114"
+status = "rewritten"
+source_sha256 = "e5b6784e03a9d4cd923aee88a39c7f4c7c9529e0c27240981f066a10c0ba6664"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "b3aa29fab416e31a497ba2d49a5503154d4c6de97a10394f405afb5b9af5d695"
+
+[[rewrites]]
+slug = "sup-115"
+status = "rewritten"
+source_sha256 = "c758068cea02939927fa1548e7a86038b1ab819b5a2afe36f4c1f0b145a54dfd"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "4773b45db5f6f56f440bc18a16bde9f8f849d948e515f1c6633089491be837e6"
+
+[[rewrites]]
+slug = "sup-116"
+status = "rewritten"
+source_sha256 = "d66c183bf84f2caa54e067bf8964b28a8456c57e891971f5c362f513ca73245b"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "3d4e083b4953c1e1244ee3f38cbe8d0b318bd3e4537073d3502ffd3a1478fc39"
+
+[[rewrites]]
+slug = "sup-117"
+status = "rewritten"
+source_sha256 = "8bd6f72410b32dd788e8969a75599197038d433baee17cc2d136e8a259a9a2d5"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "6f951090e63d768f2fd42abc2d65adef6731843f4d63a9466ce828f1a700daca"
+
+[[rewrites]]
+slug = "sup-118"
+status = "rewritten"
+source_sha256 = "cada1da181e46283aa580f3a64586415fd7bc11d0a5948218cc2ea595cc87e81"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "45b8221f16206e53278739d933f2910a51cef8573e40d3ca79d3d3c75fb8bcee"
+
+[[rewrites]]
+slug = "sup-119"
+status = "rewritten"
+source_sha256 = "95a08204a2c82a9aeea059d512bbb4ccb89debffd4bba012c4ae1ed0ea9950ec"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "fd312c92fdc8e43c247f8fe437213e72fb03f904f44d53ea9308aa5794bc6fad"
+
+[[rewrites]]
+slug = "sup-120"
+status = "rewritten"
+source_sha256 = "90dd74657dd6b84a9792b266d7ff04e5cb104ee972d057a03d7f09a642978278"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "31e8d90b6431479ea13e61e6c0e1c49bf23e7a0db5b1f9247392b64f45b32741"
+
+[[rewrites]]
+slug = "vendor-contracts-register"
+status = "fallback"
+source_sha256 = "b13c4d67697344b529ac09d0fdae47be6bbc81e04b8f816772beb55a1f6dfc64"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+reason = "Vendor contracts register: numbers not in the source: 000"
+
+[[rewrites]]
+slug = "workplace-desk-booking"
+status = "rewritten"
+source_sha256 = "15e997ad5d7dc88f2a8c36b21b134603327278143135e1032e1a24057bea869c"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "1cfc0fd0169b1de390605ac6180a3e5d0abe697cab081a74855dbe33a12e5b97"
+
+[[rewrites]]
+slug = "workplace-lisbon-office-guide"
+status = "rewritten"
+source_sha256 = "1230178e4610db42634274d696f2c46ff058f5831eef7d52b6294f43885e11d3"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "500c0fea45f79ff20cd80c54f4fbf9082f75a056d4977ddd59fdd9d0276d2833"
+
+[[rewrites]]
+slug = "workplace-office-first-aid"
+status = "rewritten"
+source_sha256 = "677f488551378b152c1d3b1b23b5b4ccb90d146c785f14bb70e264d9c0b98f9f"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "ecb43a67e348ace860a0c99eca58840ef9274454552070496fd8fedc0c613cea"
+
+[[rewrites]]
+slug = "workplace-parking-and-bikes"
+status = "rewritten"
+source_sha256 = "cc232e0838190167a58a977f983f5b647e1a22f91057d4196b7bbe84bc5e85dd"
+model = "ollama:granite4:3b"
+prompt_version = 2
+calls = 2
+rewrite_sha256 = "6fc8829c01674b743654194186b4aa37a76dbac1f775b410b22812b48a815135"
