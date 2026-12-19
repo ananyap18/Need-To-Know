@@ -17,7 +17,7 @@ ADMIN = "lucia"
 NOT_ADMINS = sorted(set(PERSONAS) - {ADMIN})
 EXPLAIN_EVENTS = (
     "SELECT user_id, question, found, model, shown_chunk_ids, cited_chunk_ids "
-    "FROM audit_event WHERE action = 'explain' ORDER BY at, id"
+    "FROM audit_event WHERE action = 'explain' ORDER BY question"  # `at` is per transaction
 )
 
 
