@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-19 — Chapter 4: Groq client for the demo model
+- **Done:** you chose Groq for the public demo's free hosted model (D-043) and moved the Vercel deploy to Chapter 9 (D-044). `groq:<model>` now works behind the model interface: strict JSON output, the key only in the Authorization header, and a 429 becomes a clear "rate limited" error (the API answers 503).
+- **Checked:** tested against a stub server (request shape, streaming, errors never show the key); not yet against Groq itself.
+- **You need to:** create a free Groq account (no card) at https://console.groq.com, make a key, run `infra/scripts/make-env.sh --add-missing`, put the key in `.env` as `GROQ_API_KEY`, then tell me so I can run `ntk eval answers --model groq:openai/gpt-oss-20b`. Also check your account's limits page: the docs' table (about 100 requests a day for gpt-oss) may be the paid plan's.
+
 ## 2026-12-19 — Chapter 4: Playwright end-to-end tests
 - **Done:** `cd frontend && npm run e2e` runs 10 browser tests against real Postgres and Keycloak: sign-in/out, each of alice, bob, lucia and quinn asks about all 12 honeypots and sees only matrix-allowed sources and no hidden canary, "view as", and the explainer (Lucia answered; bob, alice, quinn refused). It starts its own API (`fake:cite-all`) on 8001 and web app on 3100 (added to the realm). Test users get throwaway passwords through Keycloak's admin API, held in memory and removed afterwards (D-042); expected answers come from the new `ntk acl matrix`.
 - **Checked:** all 10 pass; after the run no persona has a password left in Keycloak.

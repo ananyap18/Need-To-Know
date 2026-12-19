@@ -107,8 +107,9 @@
   - [x] Deterministic `fake:cite-all` answer model the API can be started with (shared with the unit tests' fake)
   - [x] Playwright setup: pinned dependency, config, `npm run e2e`; sampled personas get throwaway Keycloak passwords held in memory and removed afterwards
   - [x] Tests: sign-in and sign-out; each sampled persona × honeypot shows only matrix-allowed sources; "view as"; the explainer for Lucia vs everyone else
-- [ ] Frontend deployed on Vercel's free tier against the deployed API
-- [ ] Free hosted model tier for the live demo, behind the model interface (provider chosen with the user; from Chapter 3)
+- [ ] Free hosted model tier for the live demo, behind the model interface: Groq (D-043)
+  - [x] `groq:<model>` client with strict JSON output, tested against a stub server
+  - [ ] Check it with a real key: `ntk eval answers --model groq:openai/gpt-oss-20b` (needs your free Groq key in `.env`)
 - [ ] Richer Acme item text generated locally with the chosen model; relax the fixture drift test for rewritten text (from Chapters 1 and 3)
 
 **Done when:** the Alice-vs-Bob demo works on the live URL.
@@ -161,6 +162,7 @@
 ## Chapter 9 — Zero-cost deployment & going public
 > **30-second summary:** Put the full system online for free (database, API, UI, Keycloak and the demo model) with secrets only in each host's settings. Then scan the entire git history for secrets and make the repo public.
 
+- [ ] Frontend on Vercel's free tier against the deployed API (moved from Chapter 4, D-044)
 - [ ] Neon (Postgres + pgvector) free tier; API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
 - [ ] Deploy on every merge to `main`; seeded demo data; free uptime check
 - [ ] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead)
