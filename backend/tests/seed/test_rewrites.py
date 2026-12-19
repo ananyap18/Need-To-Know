@@ -19,6 +19,7 @@ from ntk.seed.rewriter import (
     split_sections,
 )
 from ntk.seed.rewrites import (
+    REWRITABLE_KINDS,
     Checks,
     Record,
     RewriteStore,
@@ -292,3 +293,18 @@ def test_the_command_rejects_an_unknown_slug_before_asking_any_model(
 
 def test_the_committed_rewrites_are_current_and_pass_every_check() -> None:
     assert rewrite_problems(MANIFEST, ACME) == []
+
+
+def test_every_document_and_ticket_has_been_rewritten_or_has_a_recorded_reason() -> None:
+    records = RewriteStore().records
+    asked = [i.slug for i in MANIFEST.items if i.kind in REWRITABLE_KINDS]
+    assert [s for s in asked if s not in records] == [], "run `uv run ntk rewrite`"
+    assert not [s for s, r in records.items() if r.status == "fallback" and not r.reason]
+
+
+def test_most_items_took_the_rewrite_and_code_was_left_alone() -> None:
+    records = RewriteStore().records
+    kinds = {i.slug: i.kind for i in MANIFEST.items}
+    assert not [s for s in records if kinds[s] == "code"]
+    done = sum(r.status == "rewritten" for r in records.values())
+    assert done >= 0.7 * len(records)  # the checks refuse some; a collapse would mean a bad run

@@ -35,6 +35,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
 - Load the Acme seed: `cd backend && uv run ntk seed` (`--replace` reloads it, deleting what's there; downloads the embedding model once into `.cache/fastembed`)
 - Regenerate Acme's items and Keycloak realm after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/` and `infra/keycloak/realms/`
+- Write fuller text for Acme's documents and tickets with the local model (needs Ollama; incremental and resumable; `--limit 5`, `--slug`, `--kind`, `--retry-failed`, `--force`, `--prune`; commit `data/acme/rewrites/`): `cd backend && uv run ntk rewrite`. Run it again after `ntk generate` changed an item's text
 - Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
 - End-to-end tests (needs `docker compose up -d db keycloak`, a seeded database and Chromium from `npx playwright install chromium`): `cd frontend && npm run e2e` (starts its own API on 8001 and web app on 3100; gives alice, bob, lucia and quinn throwaway passwords and removes them, replacing any you set)
 - Print the permission matrix for some users as JSON (admin output): `cd backend && uv run ntk acl matrix --as bob --as quinn`
