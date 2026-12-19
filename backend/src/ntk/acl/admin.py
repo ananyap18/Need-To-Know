@@ -11,7 +11,6 @@ from typing import Any, NamedTuple
 from uuid import UUID
 
 import psycopg
-from psycopg import errors
 
 from ntk.acl.identity import as_user
 from ntk.acl.resolver import (
@@ -24,6 +23,7 @@ from ntk.acl.resolver import (
 )
 
 ADMIN_GROUP = "search-admins"
+NOT_ADMIN = "NTK01"  # the SQLSTATE `ntk_explain` raises for anyone outside ADMIN_GROUP
 
 
 class NotAdmin(PermissionError):
@@ -50,8 +50,10 @@ def explain_for_admin(
     try:
         with as_user(conn, admin_id, groups):
             row = conn.execute("SELECT ntk_explain(%s, %s)", (user, document)).fetchone()
-    except errors.InsufficientPrivilege:
-        raise NotAdmin from None
+    except psycopg.Error as error:
+        if error.sqlstate == NOT_ADMIN:
+            raise NotAdmin from None
+        raise  # anything else is a fault (a grant, RLS on the owner), not a refusal
     found = row[0] if row else {}
     if found.get("principals") is None:
         raise UnknownUser(user)

@@ -171,6 +171,18 @@ def test_the_app_role_cannot_bypass_rls_or_own_tables(db: Conn) -> None:
     assert owned == (0,)
 
 
+def test_security_definer_functions_are_owned_by_a_role_that_bypasses_rls(db: Conn) -> None:
+    # ntk_explain reads document content tables and writes the audit log, all with forced RLS:
+    # an owner without BYPASSRLS would see only the caller's rows (migration 0013).
+    rows = db.execute(
+        "SELECT p.proname, r.rolsuper OR r.rolbypassrls FROM pg_proc p "
+        "JOIN pg_roles r ON r.oid = p.proowner "
+        "WHERE p.prosecdef AND p.pronamespace = 'public'::regnamespace"
+    ).fetchall()
+    assert "ntk_explain" in {name for name, _ in rows}
+    assert [name for name, bypasses in rows if not bypasses] == []
+
+
 # Tables the app role can't read at all, so they need no row policy. Every other table must
 # force Row-Level Security: a new content table can't be forgotten.
 IDENTITY_TABLES = {"alembic_version", "principal", "app_user", "app_group", "group_member"}

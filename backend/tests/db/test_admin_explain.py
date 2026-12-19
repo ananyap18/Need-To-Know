@@ -5,15 +5,15 @@ from uuid import UUID
 import psycopg
 import pytest
 
-from ntk.acl.admin import ADMIN_GROUP, Explanation, NotAdmin, explain_for_admin
+from ntk.acl.admin import ADMIN_GROUP, NOT_ADMIN, Explanation, NotAdmin, explain_for_admin
 from ntk.acl.identity import as_user
 from ntk.acl.matrix import PERSONAS, Matrix
 from ntk.acl.resolver import UnknownDocument, UnknownUser, explain, principals_of
 from tests.builders import Conn
-from tests.conftest import realm_groups
+from tests.conftest import SEARCH_ADMIN, token_groups
 from tests.roles import app_role
 
-ADMIN = "lucia"
+ADMIN = SEARCH_ADMIN
 NOT_ADMINS = sorted(set(PERSONAS) - {ADMIN})
 EXPLAIN_EVENTS = (
     "SELECT user_id, question, found, model, shown_chunk_ids, cited_chunk_ids "
@@ -25,11 +25,6 @@ def _id(conn: Conn, person: str) -> UUID:
     return principals_of(conn, person)[person].id
 
 
-def _token_groups(person: str) -> list[str]:
-    """Group names on `person`'s fresh token, as the API passes them (parents included)."""
-    return sorted({seg for path in realm_groups(person) for seg in path.split("/") if seg})
-
-
 def _as(
     conn: Conn, asker: str, user: str, document: str, groups: list[str] | None = None
 ) -> Explanation:
@@ -39,7 +34,7 @@ def _as(
 
 
 def test_only_lucia_is_a_search_admin_among_the_personas() -> None:
-    assert [p for p in sorted(PERSONAS) if ADMIN_GROUP in _token_groups(p)] == [ADMIN]
+    assert [p for p in sorted(PERSONAS) if ADMIN_GROUP in token_groups(p)] == [ADMIN]
 
 
 @pytest.mark.parametrize("persona", sorted(PERSONAS))
@@ -47,7 +42,7 @@ def test_an_admin_gets_the_resolvers_decision_and_groups(
     acme: Conn, matrix: Matrix, persona: str
 ) -> None:
     for pot in (i for i in matrix.manifest.items if i.canary):
-        got = _as(acme, ADMIN, persona, pot.slug, _token_groups(ADMIN))
+        got = _as(acme, ADMIN, persona, pot.slug, token_groups(ADMIN))
         assert got.decision == explain(acme, persona, pot.slug), pot.slug
         assert got.principals == principals_of(acme, persona)
         assert got.decision.reason == matrix.cell(persona, pot.slug).reason
@@ -59,23 +54,36 @@ def test_anyone_else_is_refused_the_same_way_whatever_they_ask(
     acme: Conn, persona: str, document: str
 ) -> None:
     with pytest.raises(NotAdmin):
-        _as(acme, persona, "bob", document, _token_groups(persona))
+        _as(acme, persona, "bob", document, token_groups(persona))
     assert acme.execute(EXPLAIN_EVENTS).fetchall() == []
 
 
 def test_leaving_search_admins_in_keycloak_takes_effect_at_once(acme: Conn) -> None:
-    fresh = [g for g in _token_groups(ADMIN) if g != ADMIN_GROUP]
+    fresh = [g for g in token_groups(ADMIN) if g != ADMIN_GROUP]
     with pytest.raises(NotAdmin):
         _as(acme, ADMIN, "bob", "hr-hiring-plan", fresh)
+
+
+def test_a_group_claimed_only_by_the_token_grants_nothing(acme: Conn) -> None:
+    with pytest.raises(NotAdmin):
+        _as(acme, "bob", "bob", "hr-hiring-plan", [*token_groups("bob"), ADMIN_GROUP])
 
 
 def test_without_an_identity_the_function_refuses(acme: Conn) -> None:
     with (
         app_role(acme),
-        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        pytest.raises(psycopg.Error) as refused,
         acme.transaction(),
     ):
         acme.execute("SELECT ntk_explain('bob', 'hr-hiring-plan')")
+    assert refused.value.sqlstate == NOT_ADMIN
+
+
+def test_other_database_errors_are_not_mistaken_for_a_refusal(acme: Conn) -> None:
+    lucia = _id(acme, ADMIN)
+    acme.execute("REVOKE EXECUTE ON FUNCTION ntk_explain(text, text) FROM ntk_app")
+    with app_role(acme), pytest.raises(psycopg.errors.InsufficientPrivilege):
+        explain_for_admin(acme, lucia, "bob", "hr-hiring-plan")
 
 
 @pytest.mark.parametrize(

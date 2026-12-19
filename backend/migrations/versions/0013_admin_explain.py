@@ -7,7 +7,8 @@ An explanation names who a document is shared with, even when the subject can't 
 only members of the group `search-admins` may ask. The database decides who that is: the
 function runs for the current identity and checks `ntk_current_principals()`, which already
 honours the groups on the caller's fresh token (migration 0011). Anyone else, or no identity,
-gets `insufficient_privilege`, whatever the arguments, so the refusal reveals nothing.
+gets the error `NTK01` (NOT_ADMIN), whatever the arguments, so the refusal reveals nothing. Its
+own code keeps it apart from real permission errors, which mean a misconfiguration.
 
 The answer is JSON: `principals` (the subject's user and groups, each with its shortest
 membership chain; NULL for an unknown user) and `access_list` (names the document is shared
@@ -17,6 +18,13 @@ token for them, only the stored memberships that RLS uses when no token narrows 
 
 Each explanation is audited by the function itself (action `explain`), so no caller can skip
 it. The app role may now insert only `answer` events, so it can't forge `explain` ones.
+
+The function reads `document` and `document_access` and writes `audit_event`, all with forced
+Row-Level Security, so its owner (the migration role) must bypass RLS: a superuser or a role
+with BYPASSRLS. `tests/db/test_rls.py` checks this; a host where migrations run as an ordinary
+role would make admins see only their own groups' documents.
+
+Downgrading deletes every `explain` audit event (the old columns can't hold them).
 """
 
 from alembic import op
@@ -49,7 +57,7 @@ def upgrade() -> None:
 
         CREATE FUNCTION ntk_explain(subject text, document_slug text) RETURNS jsonb
             LANGUAGE plpgsql VOLATILE SECURITY DEFINER
-            SET search_path = pg_catalog, public
+            SET search_path = pg_catalog, public, pg_temp
         AS $fn$
         DECLARE
             caller uuid := NULLIF(current_setting('ntk.user_id', true), '')::uuid;
@@ -61,7 +69,7 @@ def upgrade() -> None:
                 WHERE g.kind = 'group' AND g.name = 'search-admins'
                   AND g.id = ANY (ntk_current_principals())
             ) THEN
-                RAISE EXCEPTION 'not allowed' USING ERRCODE = 'insufficient_privilege';
+                RAISE EXCEPTION 'not allowed' USING ERRCODE = 'NTK01';
             END IF;
 
             WITH RECURSIVE reach (id, path, seen) AS (

@@ -27,6 +27,7 @@ from psycopg import sql
 
 from ntk.acl.matrix import Matrix, load_matrix
 from ntk.api.app import create_app
+from ntk.api.auth import group_names
 from ntk.cli import main
 from ntk.config import get_settings
 from ntk.ingest.embedding import make_embedder
@@ -166,6 +167,14 @@ def ntk(
 Token = Callable[..., str]
 
 REALM_FILE = Path(__file__).parents[2] / "infra" / "keycloak" / "realms" / "acme-realm.json"
+
+
+SEARCH_ADMIN = "lucia"  # the one persona in search-admins (D-041)
+
+
+def token_groups(username: str) -> list[str]:
+    """Group names the API reads from `username`'s fresh token (parents included)."""
+    return list(group_names(realm_groups(username)))
 
 
 def realm_groups(username: str) -> list[str]:
