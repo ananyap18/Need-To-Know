@@ -1,16 +1,10 @@
 /** `POST /api/ask`: the browser's only way to the API. It forwards the question as the user. */
 import { type Config } from "./config";
-import { clearedSessionCookie, sameOrigin, sessionCookie, sessionFromCookie } from "./auth";
-import { refreshTokens, type Fetch } from "./oidc";
+import { freshAccess, problem, signedIn, signedOut } from "./forward";
+import { type Fetch } from "./oidc";
 
 export const MAX_QUESTION = 2000;
 const API_TIMEOUT_MS = 120_000;
-
-const problem = (status: number, error: string, cookies: string[] = []) => {
-  const headers = new Headers({ "content-type": "application/json", "cache-control": "no-store" });
-  for (const cookie of cookies) headers.append("set-cookie", cookie);
-  return new Response(JSON.stringify({ error }), { status, headers });
-};
 
 type Asked = { question: string; viewAs: string | null };
 
@@ -32,27 +26,19 @@ async function askedOf(request: Request, c: Config): Promise<Asked | null> {
 }
 
 export async function ask(request: Request, c: Config, f: Fetch = fetch): Promise<Response> {
-  if (!sameOrigin(request, c)) return problem(403, "forbidden");
-  const session = sessionFromCookie(request.headers.get("cookie"), c);
-  if (!session) return problem(401, "signin");
+  const session = signedIn(request, c);
+  if (session instanceof Response) return session;
   const asked = await askedOf(request, c);
   if (asked === null) return problem(400, "question");
-
-  // A fresh access token for every question: Keycloak decides, right now, if this session lives.
-  let tokens;
-  try {
-    tokens = await refreshTokens(c, session.refresh, f);
-  } catch {
-    return problem(503, "unavailable");
-  }
-  if (tokens === "rejected") return problem(401, "signin", [clearedSessionCookie(c)]);
+  const fresh = await freshAccess(session, c, f);
+  if (fresh instanceof Response) return fresh;
 
   let upstream: Response;
   try {
     upstream = await f(`${c.apiUrl}/ask`, {
       method: "POST",
       headers: {
-        authorization: `Bearer ${tokens.access}`,
+        authorization: `Bearer ${fresh.access}`,
         "content-type": "application/json",
         accept: "text/event-stream",
       },
@@ -67,7 +53,7 @@ export async function ask(request: Request, c: Config, f: Fetch = fetch): Promis
   } catch {
     return problem(503, "unavailable");
   }
-  if (upstream.status === 401) return problem(401, "signin", [clearedSessionCookie(c)]);
+  if (upstream.status === 401) return signedOut(c);
   if (!upstream.ok || upstream.body === null) return problem(503, "unavailable");
 
   const headers = new Headers({
@@ -75,11 +61,6 @@ export async function ask(request: Request, c: Config, f: Fetch = fetch): Promis
     "cache-control": "no-store",
     "x-accel-buffering": "no",
   });
-  if (tokens.refresh !== session.refresh) {
-    headers.append(
-      "set-cookie",
-      sessionCookie(c, { refresh: tokens.refresh, user: session.user }, tokens.refreshExpiresIn),
-    );
-  }
+  for (const cookie of fresh.cookies) headers.append("set-cookie", cookie);
   return new Response(upstream.body, { status: 200, headers });
 }
