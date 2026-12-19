@@ -116,8 +116,9 @@ class OllamaModel:
         try:
             return urllib.request.urlopen(request, timeout=self._timeout)  # noqa: S310
         except urllib.error.HTTPError as e:
-            detail = e.read().decode(errors="replace")[:200]
-            raise ModelError(f"{self.name}: HTTP {e.code}: {detail}") from e
+            with e:  # close the response the error holds
+                detail = e.read().decode(errors="replace")[:200]
+                raise ModelError(f"{self.name}: HTTP {e.code}: {detail}") from e
         except (urllib.error.URLError, TimeoutError) as e:
             raise ModelError(f"{self.name}: can't reach Ollama at {self._url} ({e})") from e
 
@@ -196,11 +197,12 @@ class GroqModel:
         try:
             return urllib.request.urlopen(request, timeout=self._timeout)  # noqa: S310
         except urllib.error.HTTPError as e:
-            if e.code == 429:
-                wait = e.headers.get("retry-after") or "?"
-                raise ModelError(f"{self.name}: rate limited (retry after {wait}s)") from e
-            detail = e.read().decode(errors="replace")[:200]
-            raise ModelError(f"{self.name}: HTTP {e.code}: {detail}") from e
+            with e:  # an HTTPError holds the open response: close it, or the socket leaks
+                if e.code == 429:
+                    wait = e.headers.get("retry-after") or "?"
+                    raise ModelError(f"{self.name}: rate limited (retry after {wait}s)") from e
+                detail = e.read().decode(errors="replace")[:200]
+                raise ModelError(f"{self.name}: HTTP {e.code}: {detail}") from e
         except (urllib.error.URLError, TimeoutError) as e:
             raise ModelError(f"{self.name}: can't reach Groq ({type(e).__name__})") from e
 
