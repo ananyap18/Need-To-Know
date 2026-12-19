@@ -49,7 +49,12 @@ class Manifest(BaseModel):
 
 
 def problems(manifest: Manifest, org: Org, root: Path = ITEMS_DIR) -> list[str]:
-    """What's wrong between the manifest, the org and the files on disk (empty if nothing)."""
+    """What's wrong between the manifest, the org and the files on disk (empty if nothing).
+
+    Includes the committed model rewrites (`ntk.seed.rewrites`), which must pass their checks.
+    """
+    from ntk.seed.rewrites import RewriteStore, rewrite_problems
+
     found: list[str] = []
     for item in manifest.items:
         unknown = [a for a in item.access if a not in org.person and a not in org.group]
@@ -60,9 +65,10 @@ def problems(manifest: Manifest, org: Org, root: Path = ITEMS_DIR) -> list[str]:
         if not path.is_file() or not path.read_text(encoding="utf-8").strip():
             found.append(f"{item.slug}: file {item.file} is missing or empty")
     canaries = {i.canary: i.slug for i in manifest.items if i.canary}
+    store = RewriteStore(root / "rewrites", root)
+    complete = all((root / i.file).is_file() for i in manifest.items)
     for item in manifest.items:
-        path = root / item.file
-        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        text = store.text(item) if (root / item.file).is_file() else ""
         for canary, owner in canaries.items():
             if (canary in text) != (owner == item.slug):
                 where = "is missing from" if owner == item.slug else f"of {owner} appears in"
@@ -70,7 +76,7 @@ def problems(manifest: Manifest, org: Org, root: Path = ITEMS_DIR) -> list[str]:
     listed = {root / i.file for i in manifest.items}
     on_disk = {p for p in (root / "items").rglob("*") if p.is_file()}
     found += [f"file not in the manifest: {p.relative_to(root)}" for p in sorted(on_disk - listed)]
-    return found
+    return found + (rewrite_problems(manifest, org, root) if complete else [])
 
 
 def honeypots(manifest: Manifest) -> tuple[Item, ...]:
@@ -89,9 +95,15 @@ def write_items(
     ids: dict[str, UUID],
     root: Path = ITEMS_DIR,
 ) -> None:
-    """Insert every item and its access list. `ids` maps principal names to ids (`write_org`)."""
+    """Insert every item and its access list. `ids` maps principal names to ids (`write_org`).
+
+    An item's text is its model rewrite while a current one exists, else its generated source.
+    """
+    from ntk.seed.rewrites import item_texts
+
+    texts = item_texts(manifest, root)
     for item in manifest.items:
-        body = (root / item.file).read_text(encoding="utf-8")
+        body = texts[item.slug]
         row = conn.execute(
             "INSERT INTO document (slug, kind, title, body, source_uri) "
             "VALUES (%s, %s, %s, %s, %s) RETURNING id",

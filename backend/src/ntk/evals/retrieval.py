@@ -22,6 +22,7 @@ from ntk.search.engine import RERANK_DEPTH
 from ntk.search.rerank import Reranker
 from ntk.seed.items import ITEMS_DIR, Manifest
 from ntk.seed.org import REPO_ROOT
+from ntk.seed.rewrites import item_texts
 
 QUESTIONS_FILE = REPO_ROOT / "evals" / "retrieval" / "questions.toml"
 RUNS_DIR = REPO_ROOT / "evals" / "runs"
@@ -51,8 +52,9 @@ class Passage:
 
 def passages(manifest: Manifest, root: Path = ITEMS_DIR) -> list[Passage]:
     found = []
+    texts = item_texts(manifest, root)
     for item in manifest.items:
-        body = (root / item.file).read_text(encoding="utf-8")
+        body = texts[item.slug]
         for chunk in chunk_text(body, markdown=item.kind != "code"):
             found.append(Passage(item.slug, passage_text(item.title, chunk.text)))
     return found

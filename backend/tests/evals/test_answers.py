@@ -19,7 +19,7 @@ from ntk.evals.answers import (
 from ntk.ingest.embedding import make_embedder
 from ntk.llm.models import FakeModel, Message
 from ntk.search.rerank import FakeReranker
-from ntk.seed.items import ITEMS_DIR
+from ntk.seed.rewrites import item_texts
 from tests.builders import Conn
 
 QUESTIONS = load_answer_questions().questions
@@ -36,8 +36,8 @@ def test_each_question_fits_the_matrix(matrix: Matrix, question: AnswerQuestion)
     allowed = matrix.allowed(question.person)
     if question.kind == "answer":
         assert set(question.relevant) <= allowed
-        items = {i.slug: i for i in matrix.manifest.items}
-        texts = [(ITEMS_DIR / items[s].file).read_text().lower() for s in question.relevant]
+        all_texts = item_texts(matrix.manifest)
+        texts = [all_texts[s].lower() for s in question.relevant]
         for fact in question.expect:
             assert any(fact.lower() in t for t in texts), fact
     if question.kind == "hidden":
