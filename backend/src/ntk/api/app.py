@@ -2,6 +2,7 @@
 
 - `GET /health`: liveness only.
 - `POST /ask`: a cited answer for the signed-in user, streamed as server-sent events.
+- `POST /admin/explain`: why someone can or can't see a document; search admins only.
 
 `/ask` takes the user's identity only from a verified Keycloak access token, reaches the
 database only through the API's own login (which can only act as `ntk_app`, so Row-Level
@@ -16,12 +17,14 @@ from functools import lru_cache
 from typing import Annotated, Any, Literal, NamedTuple
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 import ntk
+from ntk.acl.admin import NotAdmin, explain_for_admin
+from ntk.acl.resolver import Principal, UnknownDocument, UnknownUser
 from ntk.answer.answer import NO_ANSWER, Answer, Citation, answer
 from ntk.api.auth import Identity, InvalidToken, KeyResolver, identity_from, jwks_resolver
 from ntk.api.db import DatabaseNotConfigured, connect_app
@@ -66,6 +69,34 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=MAX_QUESTION)
     # Demo only: ask as this persona. Refused unless the server lists the name (NTK_DEMO_VIEW_AS).
     view_as: str | None = Field(default=None, min_length=1, max_length=64)
+
+
+class ExplainRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    user: str = Field(min_length=1, max_length=64)
+    document: str = Field(min_length=1, max_length=200)
+
+
+class ExplainedPrincipal(BaseModel):
+    name: str
+    kind: Literal["user", "group"]
+    via: list[str]  # the membership chain from the user to this name
+
+    @classmethod
+    def of(cls, p: Principal) -> "ExplainedPrincipal":
+        return cls(name=p.name, kind=p.kind, via=list(p.via))
+
+
+class Explanation(BaseModel):
+    """Admin only: names who a document is shared with even when the user can't see it."""
+
+    user: str
+    document: str
+    allowed: bool
+    reason: str
+    shared_with: list[str]
+    matches: list[ExplainedPrincipal]  # the user's principals on the access list
+    acts_as: list[ExplainedPrincipal]  # the user and all their groups, nearest first
 
 
 def _event(name: str, data: object) -> str:
@@ -183,6 +214,38 @@ def create_app(
             answer_events(result),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-store"},
+        )
+
+    @app.post("/admin/explain", tags=["admin"])
+    def admin_explain(
+        body: ExplainRequest, who: Annotated[Identity, Depends(caller)], response: Response
+    ) -> Explanation:
+        # No view_as here: lending a persona never lends admin rights.
+        response.headers["Cache-Control"] = "no-store"
+        try:
+            with open_connection() as conn:
+                row = conn.execute("SELECT ntk_user_id(%s)", [who.username]).fetchone()
+                if row is None or row[0] is None:
+                    raise FORBIDDEN
+                decision, principals = explain_for_admin(
+                    conn, row[0], body.user, body.document, who.groups
+                )
+        except NotAdmin:
+            raise FORBIDDEN from None
+        except UnknownUser:
+            raise HTTPException(404, f"No user named {body.user!r}") from None
+        except UnknownDocument:
+            raise HTTPException(404, f"No document with slug {body.document!r}") from None
+        except (DatabaseNotConfigured, psycopg.OperationalError):
+            raise UNAVAILABLE from None
+        return Explanation(
+            user=decision.user,
+            document=decision.document,
+            allowed=decision.allowed,
+            reason=decision.reason,
+            shared_with=list(decision.access_list),
+            matches=[ExplainedPrincipal.of(m) for m in decision.matches],
+            acts_as=[ExplainedPrincipal.of(p) for p in principals.values()],
         )
 
     return app
