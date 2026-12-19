@@ -66,7 +66,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Next.js loads its own env files before `next.config.ts`, and `@next/env` caches that, so reading the repo-root `.env` needs `loadEnvConfig(dir, dev, console, true)` (force reload). Without it the app says every setting is missing.
 - `next dev` writes `frontend/AGENTS.md` and rewrites `next-env.d.ts` for dev; the first is git-ignored, restore the second with `git checkout frontend/next-env.d.ts`.
 - npm downloads can be very slow here: `npm install --fetch-retries=6 --fetch-retry-maxtimeout=120000 --fetch-timeout=600000`.
-- Real sign-in can't be scripted: Acme users have no passwords in git and mine never see yours. Unit tests use fake Keycloak responses; the Playwright task needs a plan for test users.
+- Real sign-in can't be scripted by hand: Acme users have no passwords in git. Playwright gets throwaway passwords through Keycloak's admin API (D-042) and removes them, so running `npm run e2e` wipes any password you set for alice, bob, lucia or quinn.
 - This Mac's system Python is 3.9. Always use the uv-managed 3.12 (`uv run ...`).
 - Run backend tools from `backend/` (`uv run pytest`, `uv run mypy`); mypy's `files` setting already covers `src` and `tests`, so plain `uv run mypy` checks both.
 - Ruff's `S` (bandit) rules are on; `S101` (assert) is allowed only under `tests/`.
@@ -78,6 +78,10 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - Deploy requirement: migrations must run as a role that bypasses RLS (superuser or BYPASSRLS), because `ntk_explain` (SECURITY DEFINER) reads and writes tables with forced RLS. On Neon check the migration role; `test_rls.py` checks the owner. It fails closed (admins see too little), never open.
 - `ntk_explain` refuses with its own SQLSTATE `NTK01`; any other error from it is a fault, not "not an admin".
 - Start the API with `LLM_PROVIDER=fake LLM_MODEL=cite-all` for end-to-end tests: it cites every source search returns.
+- Playwright loads `frontend/e2e/*` as ES modules (`"type": "module"`): import CommonJS packages like `@next/env` by default import, and use `import.meta.url`, not `__dirname`.
+- Next.js renders an empty `role="alert"` route announcer on every page: scope alert locators to a region in Playwright.
+- `npm run e2e` runs `next build`, which rewrites `frontend/next-env.d.ts`: restore it with `git checkout frontend/next-env.d.ts`.
+- Playwright's browser download can stall at 0% here (slow network); `npx playwright install chromium` run by hand finished.
 - Audit rows written in one transaction share `at` (`now()` is the transaction start) and `id` is random: tests that read several events must order by something else (e.g. `question`).
 - `ntk.acl.admin.explain_for_admin` takes the asker's id; look it up as the admin (`principals_of`) before entering `app_role`, which can't read `principal`.
 - The Read deny rules in `.claude/settings.json` stop the Read tool, not `cat .env` in a shell. The rule itself (never print secrets) still matters.

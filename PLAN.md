@@ -103,10 +103,10 @@
 - [x] Freshness: removing someone from a Keycloak group takes effect on their next request (memberships checked server-side, short-lived tokens)
 - [x] "View as" persona switch for the Acme demo (every switch audited)
 - [x] "Why can X see Y?" explainer page
-- [ ] Playwright end-to-end tests reusing a sample of the matrix (run locally; CI job later, D-042)
+- [x] Playwright end-to-end tests reusing a sample of the matrix (run locally; CI job later, D-042)
   - [x] Deterministic `fake:cite-all` answer model the API can be started with (shared with the unit tests' fake)
-  - [ ] Playwright setup: pinned dependency, config, `npm run e2e`; sampled personas get throwaway Keycloak passwords held in memory and removed afterwards
-  - [ ] Tests: sign-in and sign-out; each sampled persona × honeypot shows only matrix-allowed sources; "view as"; the explainer for Lucia vs everyone else
+  - [x] Playwright setup: pinned dependency, config, `npm run e2e`; sampled personas get throwaway Keycloak passwords held in memory and removed afterwards
+  - [x] Tests: sign-in and sign-out; each sampled persona × honeypot shows only matrix-allowed sources; "view as"; the explainer for Lucia vs everyone else
 - [ ] Frontend deployed on Vercel's free tier against the deployed API
 - [ ] Free hosted model tier for the live demo, behind the model interface (provider chosen with the user; from Chapter 3)
 - [ ] Richer Acme item text generated locally with the chosen model; relax the fixture drift test for rewritten text (from Chapters 1 and 3)

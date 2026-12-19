@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-19 — Chapter 4: Playwright end-to-end tests
+- **Done:** `cd frontend && npm run e2e` runs 10 browser tests against real Postgres and Keycloak: sign-in/out, each of alice, bob, lucia and quinn asks about all 12 honeypots and sees only matrix-allowed sources and no hidden canary, "view as", and the explainer (Lucia answered; bob, alice, quinn refused). It starts its own API (`fake:cite-all`) on 8001 and web app on 3100 (added to the realm). Test users get throwaway passwords through Keycloak's admin API, held in memory and removed afterwards (D-042); expected answers come from the new `ntk acl matrix`.
+- **Checked:** all 10 pass; after the run no persona has a password left in Keycloak.
+- **Done for you:** reloaded the local seed and recreated Keycloak (with your OK), so both have `search-admins` and the e2e origin. Passwords you set by hand are gone: rerun `infra/scripts/set-user-password.sh <user>`.
+- **Next:** a CI job for the e2e tests later (D-042); Chapter 4's remaining tasks are the Vercel deploy and the hosted demo model (both need your choices), and richer item text (a background agent is on it).
+
 ## 2026-12-19 — Chapter 4: "Why can X see Y?" admin page
 - **Done:** `/admin/explain` in the web app shows whether a user can see a document, who it's shared with, and the membership chains behind it (D-041). Only the new Acme group `search-admins` (Lucia) gets answers; the database function `ntk_explain` (migration 0013) checks that with the admin's fresh token groups and audits every lookup. `POST /admin/explain` on the API; the chat header links to the page.
 - **Checked:** the API's answers match the matrix for every persona × every honeypot; every other persona gets the same 403 for real and made-up documents; mutation checks (any group counts as admin; token groups not passed) fail the tests. Real sign-in as Lucia isn't scripted (no passwords in git), so I haven't clicked through the page. The reviewer agent found no leak; I fixed its findings (the refusal has its own error code `NTK01`, the function's owner must bypass RLS (a deploy requirement, now tested), a token claiming `search-admins` that the database doesn't list is tested, refused attempts are logged by username).
