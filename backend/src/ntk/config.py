@@ -29,7 +29,8 @@ class Settings(BaseSettings):
     ntk_embedding_model: str = DEFAULT_MODEL
     # The reranker (a fastembed cross-encoder), "none" to skip it, or "fake" for tests.
     ntk_reranker: str = DEFAULT_RERANKER
-    # The answer model: provider "ollama" (or "fake" in tests) and the provider's model name.
+    # The answer model: provider "ollama" (or "fake" in tests) and the provider's model name
+    # ("cite-all" for the fake that cites every source, used by end-to-end tests).
     llm_provider: str = "ollama"
     llm_model: str = ""
     # Where Ollama listens: this machine only (never expose it; it has no authentication).
@@ -62,8 +63,8 @@ class Settings(BaseSettings):
 
     def llm_spec(self) -> str:
         """The model spec for `ntk.llm.models.make_model`, e.g. "ollama:granite4:3b"."""
-        if self.llm_provider == "fake":
-            return "fake"
+        if self.llm_provider == "fake":  # LLM_MODEL=cite-all picks the citing fake
+            return f"fake:{self.llm_model}" if self.llm_model else "fake"
         if not self.llm_model:
             raise ValueError("LLM_MODEL is not set: add it to .env (see .env.example)")
         return f"{self.llm_provider}:{self.llm_model}"

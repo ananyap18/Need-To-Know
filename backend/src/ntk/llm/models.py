@@ -3,9 +3,12 @@
 - `OllamaModel`: a local open model through Ollama's HTTP API (free, no account). Uses only the
   standard library, so there's no client package to trust.
 - `FakeModel`: deterministic, for every unit and integration test (CLAUDE.md rule 5).
+  `fake:cite-all` claims an answer citing every source it is shown: end-to-end tests start the
+  API with it, so the sources a page shows are exactly what search let the user see.
 - A free hosted tier (for the public demo) and Claude can be added as more providers later.
 
-`make_model("ollama:<model>")` or `make_model("fake")` picks one; the setting is `NTK_LLM`.
+`make_model("ollama:<model>")`, `make_model("fake")` or `make_model("fake:cite-all")` picks one;
+the settings are `LLM_PROVIDER` and `LLM_MODEL`.
 """
 
 import json
@@ -59,6 +62,18 @@ class FakeModel:
         words = text.split(" ")
         for i, word in enumerate(words):
             yield word if i == len(words) - 1 else word + " "
+
+
+def answer_reply(found: bool, text: str, citations: Sequence[str]) -> str:
+    """A reply in the answer prompt's JSON format (`ntk.answer.prompt`)."""
+    return json.dumps({"found": found, "answer": text, "citations": list(citations)})
+
+
+def cite_everything(messages: Sequence[Message]) -> str:
+    """A greedy fake: claims an answer and cites every `<source ...>` the prompt gave it."""
+    count = messages[-1].content.count("<source ")
+    ids = [f"S{i}" for i in range(1, count + 1)]
+    return answer_reply(True, " ".join(f"Fact [{s}]." for s in ids), ids)
 
 
 class OllamaModel:
@@ -131,10 +146,12 @@ class UnknownModel(ValueError):
 
 
 def make_model(spec: str, *, ollama_url: str = "http://localhost:11434") -> ChatModel:
-    """`fake`, or `ollama:<model>` (e.g. `ollama:qwen3:4b`)."""
+    """`fake`, `fake:cite-all`, or `ollama:<model>` (e.g. `ollama:qwen3:4b`)."""
     if spec == "fake":
         return FakeModel()
+    if spec == "fake:cite-all":
+        return FakeModel(cite_everything)
     provider, _, model = spec.partition(":")
     if provider == "ollama" and model:
         return OllamaModel(model, ollama_url)
-    raise UnknownModel(f"unknown model {spec!r}: use 'fake' or 'ollama:<model>'")
+    raise UnknownModel(f"unknown model {spec!r}: use 'fake', 'fake:cite-all' or 'ollama:<model>'")

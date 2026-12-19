@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from ntk.config import Settings
 from ntk.llm.models import (
     FakeModel,
     Message,
@@ -32,9 +33,27 @@ def test_the_fake_model_replies_records_and_streams() -> None:
 def test_model_specs_pick_a_provider() -> None:
     assert make_model("fake").name == "fake"
     assert make_model("ollama:qwen3:4b").name == "ollama:qwen3:4b"
-    for spec in ("", "ollama", "ollama:", "openai:gpt", "claude"):
+    for spec in ("", "ollama", "ollama:", "openai:gpt", "claude", "fake:other"):
         with pytest.raises(UnknownModel):
             make_model(spec)
+
+
+def test_the_citing_fake_cites_every_source_it_is_shown() -> None:
+    prompt = 'Question?\n<source id="S1" title="a">x</source>\n<source id="S2" title="b">y</source>'
+    reply = json.loads(make_model("fake:cite-all").complete([Message("user", prompt)]))
+    assert reply == {"found": True, "answer": "Fact [S1]. Fact [S2].", "citations": ["S1", "S2"]}
+
+
+@pytest.mark.parametrize(
+    ("provider", "model", "spec"),
+    [
+        ("fake", "", "fake"),
+        ("fake", "cite-all", "fake:cite-all"),
+        ("ollama", "qwen3:4b", "ollama:qwen3:4b"),
+    ],
+)
+def test_settings_name_the_model(provider: str, model: str, spec: str) -> None:
+    assert Settings(llm_provider=provider, llm_model=model).llm_spec() == spec
 
 
 class Stub:
