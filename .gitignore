@@ -49,3 +49,7 @@ frontend/AGENTS.md
 
 # Git worktrees for parallel agents (Claude Code)
 .claude/worktrees/
+
+# Playwright output (may hold screenshots of the app)
+frontend/test-results/
+frontend/playwright-report/
