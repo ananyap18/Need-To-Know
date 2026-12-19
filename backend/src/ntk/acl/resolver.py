@@ -6,6 +6,7 @@ user can't see, so its output must never reach that user. Row-Level Security doe
 enforcement with the same rules (`ntk_current_principals()`); tests check the two agree.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, Literal
 from uuid import UUID
@@ -58,7 +59,11 @@ def principals_of(conn: psycopg.Connection[Any], user: str) -> dict[str, Princip
     rows = conn.execute(PRINCIPALS_SQL, {"user": user}).fetchall()
     if not rows:
         raise UnknownUser(user)
-    principals = [Principal(id=r[0], name=r[1], kind=r[2], via=tuple(r[3])) for r in rows]
+    return by_name(Principal(id=r[0], name=r[1], kind=r[2], via=tuple(r[3])) for r in rows)
+
+
+def by_name(principals: Iterable[Principal]) -> dict[str, Principal]:
+    """Principals keyed by name, nearest first (shortest chain, then name)."""
     return {p.name: p for p in sorted(principals, key=lambda p: (len(p.via), p.name))}
 
 
@@ -94,6 +99,13 @@ def explain(conn: psycopg.Connection[Any], user: str, document: str) -> Decision
     ).fetchone()
     if row is None:
         raise UnknownDocument(document)
-    access_list = tuple(row[0])
-    matches = tuple(principals[name] for name in access_list if name in principals)
-    return Decision(user, document, bool(matches), access_list, matches)
+    return decide(user, document, principals, row[0])
+
+
+def decide(
+    user: str, document: str, principals: dict[str, Principal], access_list: Iterable[str]
+) -> Decision:
+    """The decision for a user acting as `principals` on a document shared with `access_list`."""
+    shared = tuple(access_list)
+    matches = tuple(principals[name] for name in shared if name in principals)
+    return Decision(user, document, bool(matches), shared, matches)
