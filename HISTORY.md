@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-19 — Chapter 4: "Why can X see Y?" admin page
+- **Done:** `/admin/explain` in the web app shows whether a user can see a document, who it's shared with, and the membership chains behind it (D-041). Only the new Acme group `search-admins` (Lucia) gets answers; the database function `ntk_explain` (migration 0013) checks that with the admin's fresh token groups and audits every lookup. `POST /admin/explain` on the API; the chat header links to the page.
+- **Checked:** the API's answers match the matrix for every persona × every honeypot; every other persona gets the same 403 for real and made-up documents; mutation checks (any group counts as admin; token groups not passed) fail the tests. Real sign-in as Lucia isn't scripted (no passwords in git), so I haven't clicked through the page. The reviewer agent found no leak; I fixed its findings (the refusal has its own error code `NTK01`, the function's owner must bypass RLS (a deploy requirement, now tested), a token claiming `search-admins` that the database doesn't list is tested, refused attempts are logged by username).
+- **You need to run:** `cd backend && uv run ntk seed --replace` (reloads the local seed so the database has `search-admins`), `docker compose up -d --force-recreate keycloak` (re-imports the realm; passwords set with `set-user-password.sh` are lost), then `infra/scripts/set-user-password.sh lucia` to try the page. Migration 0013 is already applied locally.
+- **Also:** test databases are now named per checkout, so parallel worktrees don't drop each other's; `fake:cite-all` (start the API with `LLM_PROVIDER=fake LLM_MODEL=cite-all`) is the first Playwright sub-task. The Playwright task is split in `PLAN.md` (D-042: throwaway Keycloak passwords, local first). A background agent is doing "richer Acme item text" in its own worktree.
+- **Next:** Playwright setup.
+
 ## 2026-12-19 — Chapter 4: demo "view as"
 - **Done:** a picker lets a signed-in visitor ask as a listed Acme persona (D-040, migration 0012). Off unless `NTK_DEMO_VIEW_AS` lists names; unlisted names get the same refusal as when it is off; the question is answered with exactly what that person would get (tested against their own token for each persona) and the audit log records who really asked.
 - **Checked:** mutation checks on the allow-list and on the groups handling both fail the tests; my first version of the test missed the second one, so I made it compare against the persona's own answers.
