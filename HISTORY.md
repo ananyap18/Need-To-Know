@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-19 — Chapter 4: richer Acme text from the local model
+- **Done (background agent, in its own worktree):** `ntk rewrite` has granite4:3b rewrite each Acme document and ticket section by section into fuller prose, committed as data under `data/acme/rewrites/` with the hash of the generated source it came from (D-045). The generated items and their strict drift test are unchanged; a rewrite is seeded only while its source hash matches, and a test checks every committed rewrite without a model. 346 of 387 docs and tickets were rewritten, 41 fell back to their source (mostly a dropped or invented number); code was left alone. I replayed its 4 commits onto this branch; slugs, titles and access lists still come only from the manifest.
+- **Checked:** lint, types and the full backend suite on the combined branch.
+- **Not yet:** the retrieval and answer evals on the richer text (needs a re-seed of the local database).
+
 ## 2026-12-19 — Chapter 4: Groq client for the demo model
 - **Done:** you chose Groq for the public demo's free hosted model (D-043) and moved the Vercel deploy to Chapter 9 (D-044). `groq:<model>` now works behind the model interface: strict JSON output, the key only in the Authorization header, and a 429 becomes a clear "rate limited" error (the API answers 503).
 - **Checked:** tested against a stub server (request shape, streaming, errors never show the key); not yet against Groq itself.
