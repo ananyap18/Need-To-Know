@@ -900,7 +900,7 @@ source_sha256 = "e26d9548b1b3598568cfdb4ca5e3d214e2be9398908ace5edde850127c14c21
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 4
-rewrite_sha256 = "659ab01bf6bda3afd777f09b38923506c2c21f11fd303cb6232c871fe897dc89"
+rewrite_sha256 = "a2e62b2705550c65dad8a56f84d7f26cd63a01f76514826b94f293207a4b6b91"
 
 [[rewrites]]
 slug = "design-retry-strategy-for-acquirers"
@@ -994,12 +994,12 @@ rewrite_sha256 = "009cdd3d0c816a31a71475fc234936c9573ffa60632754fba7b2ae79450cbd
 
 [[rewrites]]
 slug = "design-spec-subscription-pausing"
-status = "rewritten"
+status = "fallback"
 source_sha256 = "46517d8c1bb938d9cb884ec588ee4ac2175e11959433547a80424cfeeea9f80f"
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 3
-rewrite_sha256 = "1648aac57d3bf27c1cedfcb76e3079b8a73e79d087a403f3b9d9928f9e8bd96c"
+reason = "Flows: '\"' not in the source"
 
 [[rewrites]]
 slug = "design-zero-trust-access-proxy"
@@ -1606,12 +1606,12 @@ rewrite_sha256 = "b4f7668c4ae1d0ae183bd5e9b9998020eba7f59bdac6740b059d066523796f
 
 [[rewrites]]
 slug = "msa-bluefin-coffee"
-status = "rewritten"
+status = "fallback"
 source_sha256 = "af1d02fe8f22fdbd5434a907682d85e5695f0cb7a1455694cb46e1e20aa101a9"
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 3
-rewrite_sha256 = "cce3a797497d7a873fa2c4077d14266c8f1aaa66981288cfe9c98ed6403c5636"
+reason = "Term: numbers missing: 1"
 
 [[rewrites]]
 slug = "msa-casa-verde-hotels"
@@ -2506,12 +2506,12 @@ rewrite_sha256 = "95d37e4a375db0492ae037c1ffd3ced43b3cc85e5ec44aaab15b4f32478e3d
 
 [[rewrites]]
 slug = "postmortem-2025-01-11-sec"
-status = "rewritten"
+status = "fallback"
 source_sha256 = "c40c4c202c8e10b9d057df5655724f520b927d3be475671472fde08bc914f708"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-rewrite_sha256 = "9bc3119ac2b9361199efeac062e610e424e2ebb991a1c3a58d609690e2632f94"
+calls = 5
+reason = "Follow-ups: identifiers dropped: SEC-208"
 
 [[rewrites]]
 slug = "postmortem-2025-03-09-sec"
@@ -2529,7 +2529,7 @@ source_sha256 = "d02dfa072e2bb6497c0baeed66291414785a293bd57b6d6707c621ed4f2709c
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 4
-rewrite_sha256 = "af223a5e824c63b970b97729be1c131bacdc679bb2e2dfa56699c9103cf09afe"
+rewrite_sha256 = "f43f1b8b406372c1cbecd6b70ee6bd758a8757f0c46cf045fce8510008b3ded2"
 
 [[rewrites]]
 slug = "postmortem-2025-05-14-sec"
@@ -2538,7 +2538,7 @@ source_sha256 = "48ec70b5daef67111bfc01838ec97dcd26a2a90471faa9cdbb69af312592225
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 4
-rewrite_sha256 = "cbccb0c7b77f597e78e797d03c6b96e0c7658877243a4019d4cda0aa3291e917"
+rewrite_sha256 = "5ae535090f7de2f38ffd4ed7c995720f843865b4a58633c864fe10b405874b8c"
 
 [[rewrites]]
 slug = "postmortem-2025-07-30-data"
@@ -2574,7 +2574,7 @@ source_sha256 = "e68dcbf7eb0b066ce0d4d9c33f26079c6812dd0e7d8f75d87654ccc9e839a56
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 4
-rewrite_sha256 = "df3b0388d3b0217b848e17aec772358034dca08b408a1d050cd178f5b100fe8f"
+rewrite_sha256 = "5be05b92cf2f5ed125be37c97a6a1780c43d496e04214fd4c2efb22eb424bb4f"
 
 [[rewrites]]
 slug = "postmortem-2026-05-18-sec"
@@ -2637,7 +2637,7 @@ source_sha256 = "0151aa1c90d8fa6859ae7ab21a2a4a7ac809188ded8864d64154138208632f7
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 4
-rewrite_sha256 = "fb3271d2eec03c96cfa8ff76be8ca090f45097cc6574eadc32030a3d9efba23a"
+rewrite_sha256 = "b23c26ece59a1b09fc0cb175776048d37359647b69529d6605c0ac93165d2d6c"
 
 [[rewrites]]
 slug = "prd-merchant-risk-scores"
@@ -3352,12 +3352,12 @@ rewrite_sha256 = "984163f79852035e5ed1b0c0f07b97630ebf59e07d5f6e1f10e24f0ed0f951
 
 [[rewrites]]
 slug = "sup-111"
-status = "rewritten"
+status = "fallback"
 source_sha256 = "ef61f45742fbdb12d3c90e3d20fb74fd0f6f09933cd4656be7cd21b46dd71247"
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 2
-rewrite_sha256 = "90f0bcd722baf2cb394a311b4a37ee8d54be474859d362ad114437e82f938d69"
+reason = "Description: '\"' not in the source"
 
 [[rewrites]]
 slug = "sup-112"

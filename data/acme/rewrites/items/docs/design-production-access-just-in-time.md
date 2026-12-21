@@ -1,6 +1,6 @@
 # Design: Production access just-in-time
 
-Lucia Ferreira, the author, confirms the status of the Design: Production access just-in-time project as "Shipped," signifying its successful completion and deployment.
+Lucia Ferreira finalized the design for production access just-in-time, marking the project as shipped.
 
 ## Problem
 
@@ -8,7 +8,7 @@ Merchants are experiencing duplicate charges when retrying transactions due to t
 
 ## Proposal
 
-We will reuse the existing queue and add an outbox table, rolled out behind a flag over a period of 7 weeks. This phased approach will allow for gradual implementation and testing, ensuring a smooth transition and minimizing disruption to the current system.
+We will reuse the existing queue and add an outbox table, rolled out behind a flag over 7 weeks. This phased approach allows for gradual implementation and testing, ensuring stability and minimal disruption to the system.
 
 ## Alternatives considered
 

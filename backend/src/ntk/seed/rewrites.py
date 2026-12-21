@@ -246,6 +246,8 @@ def check_rewrite(
     if not MIN_RATIO * len(source) <= len(rewrite) <= max_length(len(source)):
         found.append(f"length {len(rewrite)} is outside the bounds for a source of {len(source)}")
     found += [f"contains {p!r}" for p in REFUSALS if p in low]
+    # Separators and quotes the prompt puts around required strings must not leak into prose.
+    found += [f"{c!r} not in the source" for c in '|"' if rewrite.count(c) > source.count(c)]
 
     if _headings(rewrite) != _headings(source):
         found.append("headings differ from the source")
@@ -275,6 +277,9 @@ def check_rewrite(
     new_ids = sorted(set(IDENTIFIER.findall(rewrite)) - set(IDENTIFIER.findall(known)))
     if new_ids:
         found.append(f"identifiers not in the source: {', '.join(new_ids)}")
+    lost_ids = sorted(set(IDENTIFIER.findall(source)) - set(IDENTIFIER.findall(rewrite)))
+    if lost_ids:
+        found.append(f"identifiers dropped: {', '.join(lost_ids)}")
 
     for name in sorted(checks.names):
         if name in source and name not in rewrite:

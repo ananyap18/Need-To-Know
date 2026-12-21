@@ -1,14 +1,14 @@
 # PRD: Invoice reminders
 
-Product manager Nina Petrova aims to launch the invoice reminders feature by 1 | 2026.
+Nina Petrova, the product manager, aims to implement invoice reminders by Q1 2026.
 
 ## Why
 
-38% of surveyed merchants requested invoice reminders, highlighting the importance of timely communication for payment processing and customer satisfaction.
+38% of surveyed merchants requested invoice reminders, highlighting the importance of timely communication in maintaining financial relationships.
 
 ## Success metric
 
-The success metric for the invoice reminders feature is a 24% adoption rate among active merchants within 90 days.
+Within 90 days, 24% of active merchants have adopted the invoice reminders feature, indicating a significant level of engagement and utilization of the service.
 
 ## Out of scope
 

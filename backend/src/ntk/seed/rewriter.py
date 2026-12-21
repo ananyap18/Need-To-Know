@@ -100,7 +100,10 @@ def build_messages(
             f"{where}\n\n<section>\n{body}\n</section>\n\n"
             f"Rewrite the section in at most {word_budget(body)} words."
             + (
-                f" Your reply must contain these exact strings: {' | '.join(must_contain)}"
+                # Quoted, not joined with a separator: the model copied " | " into its prose.
+                " Your reply must contain each of these exact strings: "
+                + ", ".join(f'"{m}"' for m in must_contain)
+                + "."
                 if must_contain
                 else ""
             ),

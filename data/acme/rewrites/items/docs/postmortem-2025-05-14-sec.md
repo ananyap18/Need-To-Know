@@ -1,10 +1,10 @@
 # Postmortem: settlement file late (2025-05-14)
 
-2 | 208 | Gabriel Souza: A severity 2 issue occurred, lasting 208 minutes, resulting in a late settlement file on 2025-05-14. A blameless review was conducted by Gabriel Souza to identify and address the root cause.
+A settlement file was late on 2025-05-14, resulting in a severity of 2 and a duration of 208 minutes. The blameless review was conducted by Gabriel Souza.
 
 ## Impact
 
-Approximately 2% of card transactions were unsuccessful due to the late settlement file, resulting in payment failures for customers.
+Approximately 2% of card transactions encountered failures due to the late settlement file on May 14, 2025.
 
 ## Root cause
 
@@ -12,4 +12,4 @@ The root cause of the settlement file being late was a database migration that i
 
 ## Follow-ups
 
-Follow-up 370: Close the stale tickets related to the settlement file being late on 2025-05-14 to ensure compliance and maintain accurate records.
+Follow-ups include closing the stale SEC-370 tickets to ensure compliance and maintain operational efficiency.
