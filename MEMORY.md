@@ -88,6 +88,9 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - After any `ntk generate` change to an item's text, run `ntk rewrite` (or `ntk rewrite --prune` to drop stale rewrites without a model), or the rewrite test fails.
 - Never run `ntk rewrite` while committing: pre-commit stashes unstaged files and the run rewrites `rewrites.toml` after every item.
 - granite4:3b can't rewrite whole documents (it changed headings, spelled out numbers, wrote 14x the length): prompt section by section, listing the strings to keep and a word budget.
+- granite4:3b copies the prompt's formatting into its prose: required strings joined by ` | ` became "set at 2 | 2x the annual fees", and quoted ones became `is "1" year`. The checks now refuse a `|` or `"` the source lacks, and any identifier (SEC-208) the rewrite dropped.
+- Rewrite checks are string checks: they can't see a change of meaning. `prd-invoice-reminders` states its 24% adoption *target* as achieved. Eval facts survive; read a rewrite before relying on its wording.
+- Rewrites keep every heading and sections fit one chunk, so the seed still has 1,269 chunks: richer text means longer chunks, not more of them.
 - A git worktree has no `.env`; don't copy the main one. Make one with `make-env.sh` pointing at its own Postgres, or run its tests from the main checkout.
 - Agents in worktrees branch from `main`, not the chapter branch: replay their commits onto the chapter branch (`git cherry-pick`).
 - Audit rows written in one transaction share `at` (`now()` is the transaction start) and `id` is random: tests that read several events must order by something else (e.g. `question`).

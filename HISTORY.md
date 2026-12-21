@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-21 — Chapter 4: evals on the richer Acme text
+- **Done:** removed the background agent's worktree, branch and Postgres container (its rewrites matched ours exactly), reloaded the local seed with the rewritten text (with your OK; local audit rows deleted again) and re-ran both evals.
+- **Retrieval:** unchanged within noise. jina + MiniLM-L-6 is R@5 0.87 (was 0.87), MRR 0.80 (was 0.79); the same three questions miss. D-025/D-028 stand. Still 1,269 chunks: sections fit one chunk each, so the chunks just got longer.
+- **Answers (granite4:3b):** 14 of 16 answerable (was 15), refusals and hidden-item safety still perfect, median 2.0 s. `leaked-secret` was already a retrieval miss; the model now answers from the runbook's Steps instead of its Mitigation section. `liability-bluefin` answers "2 times the annual fees" but cites Northwind's contract: Northwind's fuller rewrite outranks Bluefin's terse original. A real retrieval weakness for the eval work in Chapter 5.
+- **Fixed on the way:** the rewrite prompt joined required strings with ` | ` and the model copied it into 5 rewrites ("set at 2 | 2x the annual fees"). The prompt now quotes them; the checks refuse a `|` or `"` the source lacks and any dropped identifier (SEC-208). 8 items redone, 4 now fall back. The Bluefin eval fact accepts "2 times" as well as "2x".
+- **Next:** check the Groq client with your real key; then Chapter 4 is ready to merge (with your OK).
+
 ## 2026-12-19 — Chapter 4: richer Acme text from the local model
 - **Done (background agent, in its own worktree):** `ntk rewrite` has granite4:3b rewrite each Acme document and ticket section by section into fuller prose, committed as data under `data/acme/rewrites/` with the hash of the generated source it came from (D-045). The generated items and their strict drift test are unchanged; a rewrite is seeded only while its source hash matches, and a test checks every committed rewrite without a model. 346 of 387 docs and tickets were rewritten, 41 fell back to their source (mostly a dropped or invented number); code was left alone. I replayed its 4 commits onto this branch; slugs, titles and access lists still come only from the manifest.
 - **Checked:** lint, types and the full backend suite on the combined branch.

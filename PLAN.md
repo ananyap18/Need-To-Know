@@ -111,7 +111,7 @@
   - [x] `groq:<model>` client with strict JSON output, tested against a stub server
   - [ ] Check it with a real key: `ntk eval answers --model groq:openai/gpt-oss-20b` (needs your free Groq key in `.env`)
 - [x] Richer Acme item text generated locally with the chosen model; relax the fixture drift test for rewritten text (from Chapters 1 and 3)
-  - [ ] Re-seed and re-run `ntk eval retrieval` and `ntk eval answers` on the richer text
+  - [x] Re-seed and re-run `ntk eval retrieval` and `ntk eval answers` on the richer text
 
 **Done when:** the Alice-vs-Bob demo works on the live URL.
 
