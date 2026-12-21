@@ -109,7 +109,7 @@ kind = "answer"
 as = "kira"
 query = "What is the liability cap in the Bluefin Coffee contract?"
 relevant = ["msa-bluefin-coffee"]
-expect = ["2x"]
+expect = ["2", "annual fees"]
 
 [[questions]]
 id = "discount-approval"
