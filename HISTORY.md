@@ -2,6 +2,15 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-26 — Chapter 5: the agent's tests (chapter complete)
+- **Done:** the tests the plan asked for that were still missing, on top of those written with each task:
+  - A multi-step question that follows a postmortem's lead (search, read, list related, read the ticket, answer). It reaches the ticket only when the user may see it; otherwise the read gets "not found" and the ticket never appears.
+  - Asking the agent for your own, your manager's, a peer's and a report's pay through the real mock HR. Allowed pay is answered and marked private, and leaves nothing in the conversation. A refusal reaches the model exactly like a missing person and ends in no answer.
+  - Access removed between two `/agent` requests: the browser's signed turn is dropped, the model never sees the earlier question or the canary, and re-reading the document gets "not found".
+- **Already covered:** injected documents (`tests/agent/test_injection.py`), and revocation and token groups at the loop level (`tests/agent/test_history.py`).
+- **Checked:** making the history re-check keep every turn fails the new API test. Full backend suite, ruff and mypy pass.
+- **Next:** Chapter 5 is done when multi-step questions work and no tool returns data outside the user's permissions; both are covered by tests. Next is the review and merge into `main` (with your OK), then Chapter 6, evals and the leak tester.
+
 ## 2026-12-26 — Chapter 5: Acme items that mention each other
 - **Done:** each of the 10 postmortems now names a ticket and the team's runbook that really exist (before, follow-up tickets were numbered 100–399, but tickets only run 101–130). So `list_related` has leads both ways: postmortem → ticket and runbook, and runbook or ticket → postmortem. The references come from random draws the generator already made, so no other item changed and no other rewrite went stale. Runbooks don't name their incidents themselves; the reverse "mentions it" lookup covers that.
 - **Rewrite checks:** a rewrite that drops another item's slug is now refused (the local model kept turning `runbook-…` into prose). The prompt now asks the model to keep identifiers and slugs as written. 4 postmortems are rewritten; 6 fall back to the generated text.

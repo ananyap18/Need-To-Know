@@ -125,7 +125,7 @@
 - [x] Chat history and cached answers re-checked against current permissions every turn (signed turns, no answer cache: D-052)
 - [x] The agent in the API and the chat UI: an agent endpoint streaming steps and the answer, sending signed turns back and forth (needs `NTK_HISTORY_KEY`: run `infra/scripts/make-env.sh --add-missing`)
 - [x] Acme items that mention each other (postmortems naming real tickets, runbooks naming their incidents), so `list_related` has leads to follow; re-run `ntk rewrite` for the changed items
-- [ ] Tests: multi-step questions; injected documents; access revoked mid-conversation; asking for someone else's pay (manager, peer, report)
+- [x] Tests: multi-step questions; injected documents; access revoked mid-conversation; asking for someone else's pay (manager, peer, report)
 
 **Done when:** multi-step questions work and no tool call ever returns data outside the user's permissions.
 
