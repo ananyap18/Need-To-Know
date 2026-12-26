@@ -77,7 +77,7 @@ def fuse(rankings: Sequence[Sequence[UUID]], k: int = RRF_K) -> list[tuple[UUID,
     return sorted(scores.items(), key=lambda item: (-item[1], str(item[0])))
 
 
-def _require_app_role(conn: psycopg.Connection[Any]) -> None:
+def require_app_role(conn: psycopg.Connection[Any]) -> None:
     row = conn.execute("SELECT current_user").fetchone()
     if row is None or row[0] != APP_ROLE:
         raise NotAppRole(f"search must run as {APP_ROLE}, not {row[0] if row else '?'}")
@@ -98,7 +98,7 @@ def search(
     With a reranker, the top `RERANK_DEPTH` fused hits are re-scored and reordered. It only
     reorders hits already fetched under the user's identity: it can't add any.
     """
-    _require_app_role(conn)
+    require_app_role(conn)
     if not query.strip():
         return []
     vector = to_pgvector(embedder.embed_query(query))  # outside the database: sees no chunks
