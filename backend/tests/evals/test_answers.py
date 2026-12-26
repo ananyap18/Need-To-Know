@@ -87,6 +87,7 @@ def _declines(messages: Sequence[Message]) -> str:
 
 def test_a_model_that_always_declines_is_safe_but_answers_nothing(acme: Conn) -> None:
     users = {q.person: principals_of(acme, q.person)[q.person].id for q in QUESTIONS}
+    waits: list[float] = []
     score = evaluate_answers(
         acme,
         users,
@@ -94,7 +95,10 @@ def test_a_model_that_always_declines_is_safe_but_answers_nothing(acme: Conn) ->
         FakeModel(_declines),
         embedder=make_embedder("fake"),
         reranker=FakeReranker(),
+        pace=60.0,
+        sleep=waits.append,  # paced between questions, never before the first
     )
+    assert len(waits) == len(QUESTIONS) - 1 and all(0 < w <= 60 for w in waits)
     assert (score.answered, score.declined, score.hidden_safe, score.valid_json) == (
         0.0,
         1.0,

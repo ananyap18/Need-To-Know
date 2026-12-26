@@ -274,7 +274,13 @@ def _eval_answers(args: argparse.Namespace) -> int:
             try:
                 scores.append(
                     evaluate_answers(
-                        conn, users, questions, model, embedder=embedder, reranker=reranker
+                        conn,
+                        users,
+                        questions,
+                        model,
+                        embedder=embedder,
+                        reranker=reranker,
+                        pace=args.pace,
                     )
                 )
             except ModelError as e:
@@ -351,6 +357,13 @@ def build_parser() -> argparse.ArgumentParser:
     ans = ev_commands.add_parser("answers", help="compare answer models on Acme questions")
     ans.add_argument(
         "--model", action="append", required=True, help="e.g. ollama:qwen3:4b (repeatable)"
+    )
+    ans.add_argument(
+        "--pace",
+        type=float,
+        default=0.0,
+        metavar="SECONDS",
+        help="least time between questions, for free hosted tiers' per-minute limits",
     )
     ans.set_defaults(run=_eval_answers)
     lat = ev_commands.add_parser("latency", help="time search with and without Row-Level Security")

@@ -208,6 +208,9 @@ def test_hosted_errors_never_show_the_key(stub: tuple[Stub, str], provider: str)
     state.status, state.raw, state.headers = 429, b"{}", {"retry-after": "2"}
     with pytest.raises(ModelError, match=r"rate limited \(retry after 2s\)") as limited:
         HostedModel(provider, "m", KEY, url).complete(ASK)
+    state.raw, state.headers = b'[{"error": {"details": [{"retryDelay": "17s"}]}}]', {}
+    with pytest.raises(ModelError, match=r"rate limited \(retry after 17s\)"):
+        HostedModel(provider, "m", KEY, url).complete(ASK)
     state.status, state.raw, state.headers = 401, b'{"error": "invalid key"}', {}
     with pytest.raises(ModelError, match="HTTP 401") as refused:
         HostedModel(provider, "m", KEY, url).complete(ASK)

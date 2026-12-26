@@ -13,7 +13,7 @@ import json
 import statistics
 import time
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -127,15 +127,24 @@ def evaluate_answers(
     *,
     embedder: Embedder,
     reranker: Reranker | None,
+    pace: float = 0.0,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> ModelScore:
-    """Ask every question as its persona. `admin` is the admin connection; left as admin."""
+    """Ask every question as its persona. `admin` is the admin connection; left as admin.
+
+    `pace` is the least time in seconds from one question's start to the next, for free hosted
+    tiers that allow few requests a minute; the wait isn't counted in the timings.
+    """
     recorder = _Recorder(model)
     outcomes = []
+    previous: float | None = None
     admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(APP_ROLE)))
     try:
         for q in questions.questions:
+            if previous is not None and (wait := pace - (time.perf_counter() - previous)) > 0:
+                sleep(wait)
             calls = len(recorder.replies)
-            started = time.perf_counter()
+            started = previous = time.perf_counter()
             result = answer(
                 admin,
                 users[q.person],

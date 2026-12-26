@@ -16,6 +16,7 @@ and `LLM_MODEL` (and `GEMINI_API_KEY` or `GROQ_API_KEY` for a hosted one).
 """
 
 import json
+import re
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -164,6 +165,9 @@ PROVIDERS: Mapping[str, Provider] = {
 }
 
 
+RETRY_DELAY = re.compile(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"')
+
+
 class HostedModel:
     """A model on a hosted provider's OpenAI-compatible chat API (`PROVIDERS`).
 
@@ -218,10 +222,13 @@ class HostedModel:
             return urllib.request.urlopen(request, timeout=self._timeout)  # noqa: S310
         except urllib.error.HTTPError as e:
             with e:  # an HTTPError holds the open response: close it, or the socket leaks
+                detail = e.read().decode(errors="replace")
                 if e.code == 429:
-                    wait = e.headers.get("retry-after") or "?"
+                    # Groq sends a header; Gemini puts "retryDelay": "17s" in the body.
+                    delay = RETRY_DELAY.search(detail)
+                    wait = e.headers.get("retry-after") or (delay[1] if delay else "?")
                     raise ModelError(f"{self.name}: rate limited (retry after {wait}s)") from e
-                detail = e.read().decode(errors="replace")[:200]
+                detail = detail[:200]
                 raise ModelError(f"{self.name}: HTTP {e.code}: {detail}") from e
         except (urllib.error.URLError, TimeoutError) as e:
             raise ModelError(f"{self.name}: can't reach {self._label} ({type(e).__name__})") from e
