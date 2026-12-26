@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     # applies (migration 0009). Its password is set with `ntk db api-password`.
     ntk_api_db_user: str = "ntk_api"
     ntk_api_db_password: SecretStr = SecretStr("")
+    # Signs the chat turns clients send back for follow-up questions (ntk.agent.history).
+    ntk_history_key: SecretStr = SecretStr("")
     # Tracing (ntk.tracing): "off" or "console".
     ntk_trace: str = "off"
     # The Acme demo only: usernames any signed-in visitor may ask as ("view as"), comma

@@ -8,7 +8,10 @@
    gets a short id (S1, S2, ...; P1, ... for pay records); internal ids never reach it.
 4. Citations are kept only if they name a source this run produced, and document sources are
    re-checked as visible to the user. No usable citation means `NO_ANSWER`.
-5. Results of private tools (pay) are never written anywhere: the audit log records the
+5. Earlier turns (`ntk.agent.history`) are re-checked first: an answer whose cited chunks the
+   user can't all see now is dropped. They are context, not sources: facts must be found
+   again with a tool and cited.
+6. Results of private tools (pay) are never written anywhere: the audit log records the
    question and the chunks shown and cited, traces record tool names and counts, and
    `AgentResult.private` tells chat memory and caches to keep nothing.
 """
@@ -23,6 +26,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from ntk.acl.identity import as_user
+from ntk.agent.history import Turn, recheck
 from ntk.agent.tools import INTERNAL, TOOLS, JsonDict, ToolContext, call_tool
 from ntk.answer.answer import NO_ANSWER
 from ntk.answer.links import keep_known_links
@@ -52,6 +56,8 @@ Rules:
 5. Don't mention documents or people that weren't in the results, and don't speculate about
    what else might exist.
 6. You may call at most {budget} tools. Then you must answer.
+7. Earlier turns of this conversation, if any, are context for what the question means, not
+   sources. To state a fact, find it again with a tool and cite it.
 
 Reply with JSON only: {{"thought": "...", "action": "...", "arguments": "{{...}}", "found": false,
 "answer": "", "citations": []}}"""
@@ -70,7 +76,10 @@ SCHEMA: JsonDict = {
     "additionalProperties": False,
 }
 
-_TAG = re.compile(r"</?\s*(source|question|tool_result|related|error)\b", re.IGNORECASE)
+_TAG = re.compile(
+    r"</?\s*(source|question|tool_result|related|error|history|turn|asked|answered)\b",
+    re.IGNORECASE,
+)
 _MARKER = re.compile(r"\s*\[([SP]\d+)\]")
 
 
@@ -131,6 +140,8 @@ class AgentResult:
     sources: tuple[Source, ...]
     # True if a private tool (pay) returned data: chat memory and caches must keep nothing.
     private: bool = False
+    # What a follow-up may build on (`ntk.agent.history`): no answer text if `private`.
+    turn: Turn = field(default_factory=lambda: Turn("", "", ()))
 
 
 @dataclass
@@ -238,20 +249,44 @@ def _checked(ctx: ToolContext, reply: _Reply, run: _Run) -> tuple[str, tuple[Sou
     return keep_known_links(text, run.texts).strip(), kept
 
 
+def _history(turns: Sequence[Turn]) -> str:
+    lines = [
+        f"<turn>\n<asked>{_neutralise(t.question)}</asked>\n"
+        f"<answered>{_neutralise(_MARKER.sub('', t.answer)) or '(no answer)'}</answered>\n</turn>"
+        for t in turns
+    ]
+    return "<history>\n" + "\n".join(lines) + "\n</history>\n\n" if lines else ""
+
+
+def _turn(
+    question: str, found: bool, text: str, citations: Sequence[Source], private: bool
+) -> Turn:
+    cited = tuple(dict.fromkeys(c for s in citations if not s.private for c in s.chunk_ids))
+    if private or not found or not cited:
+        return Turn(question, "", ())
+    return Turn(question, text, cited)
+
+
 def run_agent(
     ctx: ToolContext,
     question: str,
     *,
     model: ChatModel,
+    history: Sequence[Turn] = (),
     max_steps: int = MAX_STEPS,
     max_tool_calls: int = MAX_TOOL_CALLS,
     acted_by: str | None = None,
 ) -> AgentResult:
-    """Answer `question` for the context's user with tools. `ctx.conn` acts as the app role."""
+    """Answer `question` for the context's user with tools. `ctx.conn` acts as the app role.
+
+    `history` holds earlier turns (verified with `ntk.agent.history.verify`); they are
+    re-checked against the user's current access before the model sees any of them.
+    """
     run = _Run()
+    earlier = recheck(ctx, history) if history else []
     messages = [
         Message("system", SYSTEM.format(tools=_tools_prompt(), budget=max_tool_calls)),
-        Message("user", f"<question>\n{_neutralise(question)}\n</question>"),
+        Message("user", f"{_history(earlier)}<question>\n{_neutralise(question)}\n</question>"),
     ]
     calls = 0
     text, found = NO_ANSWER, False
@@ -259,6 +294,8 @@ def run_agent(
     with tracer.start_as_current_span("agent") as span:
         span.set_attribute("ntk.user_id", str(ctx.user_id))
         span.set_attribute("ntk.model", model.name)
+        span.set_attribute("ntk.history.kept", len(earlier))
+        span.set_attribute("ntk.history.dropped", len(history) - len(earlier))
         for _ in range(max_steps):
             with tracer.start_as_current_span("agent.step") as step_span:
                 raw = model.complete(messages, schema=SCHEMA)
@@ -323,4 +360,5 @@ def run_agent(
         steps=tuple(run.steps),
         sources=tuple(run.sources.values()),
         private=run.private,
+        turn=_turn(question, found, text, citations, run.private),
     )

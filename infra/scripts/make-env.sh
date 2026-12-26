@@ -21,7 +21,7 @@ env_line() {
       POSTGRES_PASSWORD | KC_BOOTSTRAP_ADMIN_PASSWORD | KEYCLOAK_CLIENT_SECRET | NTK_API_DB_PASSWORD)
         line="$name=$(openssl rand -hex 24)"
         ;;
-      SESSION_SECRET)
+      SESSION_SECRET | NTK_HISTORY_KEY)
         line="$name=$(openssl rand -hex 32)"
         ;;
       POSTGRES_USER)
