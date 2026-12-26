@@ -5,7 +5,9 @@ The project diary: newest entry first, one entry per working session. (`MEMORY.m
 ## 2026-12-26 — Chapter 4: Gemini as the demo's hosted model
 - **Done:** you couldn't sign in to Groq's console, so the demo model is now Google Gemini's free tier (D-047), keyed from Google AI Studio with your Google account. The Groq client became `HostedModel`, one OpenAI-compatible client for both; `gemini:<model>` and `groq:<model>` both work, and its tests run for each provider.
 - **Checked:** lint, types, model/API/answer tests; against a stub server only.
-- **You need to:** get a key at https://aistudio.google.com/apikey, run `infra/scripts/make-env.sh --add-missing`, paste it into `.env` as `GEMINI_API_KEY`, and tell me. I'll run `ntk eval answers --model gemini:gemini-3.8-flash`.
+- **Checked with your key:** gemini-3.5-flash-lite answered 15 of 16 answerable questions (granite4:3b: 14), declined all none/hidden questions, always valid JSON, median 2.1 s. Its one miss, `leaked-secret`, is an honest "no answer" (the right chunk isn't retrieved) where granite gave a wrong one. gemini-3.8-flash and 3.6-flash were overloaded (503 "high demand"), so the demo uses flash-lite.
+- **Also:** `ntk eval answers --pace SECONDS` keeps within the free tier's per-minute limit; a 429 reports Gemini's retry delay; one model failing no longer drops the others' scores.
+- **Next:** Chapter 4 is complete: merge it into `main` (with your OK), then Chapter 5.
 
 ## 2026-12-21 — Chapter 4: evals on the richer Acme text
 - **Done:** removed the background agent's worktree, branch and Postgres container (its rewrites matched ours exactly), reloaded the local seed with the rewritten text (with your OK; local audit rows deleted again) and re-ran both evals.

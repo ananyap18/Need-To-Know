@@ -273,7 +273,7 @@ def make_model(
     api_keys: Mapping[str, str] | None = None,
 ) -> ChatModel:
     """`fake`, `fake:cite-all`, `ollama:<model>` (e.g. `ollama:qwen3:4b`) or `<provider>:<model>`
-    for a hosted provider in `PROVIDERS` (e.g. `gemini:gemini-3.8-flash`). `api_keys` maps
+    for a hosted provider in `PROVIDERS` (e.g. `gemini:gemini-3.5-flash-lite`). `api_keys` maps
     provider names to their keys."""
     if spec == "fake":
         return FakeModel()
