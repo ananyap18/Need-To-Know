@@ -217,8 +217,21 @@ def test_hosted_errors_never_show_the_key(stub: tuple[Stub, str], provider: str)
     state.status, state.raw = 200, b'{"choices": []}'
     with pytest.raises(ModelError, match="no message content"):
         HostedModel(provider, "m", KEY, url).complete(ASK)
+    state.raw = b"<html>proxy error</html>"
+    with pytest.raises(ModelError, match="reply is not JSON"):
+        HostedModel(provider, "m", KEY, url).complete(ASK)
     for error in (limited.value, refused.value):
         assert KEY not in str(error)
+
+
+def test_hosted_never_follows_a_redirect_with_the_key(
+    stub: tuple[Stub, str], provider: str
+) -> None:
+    state, url = stub
+    state.status, state.raw, state.headers = 302, b"", {"Location": f"{url}/elsewhere"}
+    with pytest.raises(ModelError, match="HTTP 302"):
+        HostedModel(provider, "m", KEY, url).complete(ASK)
+    assert [r["path"] for r in state.requests] == ["/chat/completions"]
 
 
 def test_each_hosted_provider_needs_its_own_key(provider: str) -> None:

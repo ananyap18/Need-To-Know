@@ -87,7 +87,11 @@ def _rewrite(args: argparse.Namespace) -> int:
     if args.limit is not None:
         todo = todo[: args.limit]
     settings = get_settings()
-    model = make_model(args.model or "ollama:granite4:3b", ollama_url=settings.ollama_base_url)
+    model = make_model(
+        args.model or "ollama:granite4:3b",
+        ollama_url=settings.ollama_base_url,
+        api_keys=settings.hosted_api_keys(),
+    )
     sources = {i.slug: store.source_text(i) for i in manifest.items}
     checks = Checks.build(manifest, load_org(), expected_facts(manifest, sources))
     print(f"Rewriting {len(todo)} items with {model.name}...", flush=True)

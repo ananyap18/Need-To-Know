@@ -168,6 +168,16 @@ PROVIDERS: Mapping[str, Provider] = {
 RETRY_DELAY = re.compile(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"')
 
 
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects: urllib would resend the Authorization header (the API key) to them."""
+
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+        return None  # urllib then raises the 3xx as an HTTPError
+
+
+_NO_REDIRECTS = urllib.request.build_opener(_NoRedirects)
+
+
 class HostedModel:
     """A model on a hosted provider's OpenAI-compatible chat API (`PROVIDERS`).
 
@@ -219,7 +229,7 @@ class HostedModel:
             method="POST",
         )
         try:
-            return urllib.request.urlopen(request, timeout=self._timeout)  # noqa: S310
+            return _NO_REDIRECTS.open(request, timeout=self._timeout)
         except urllib.error.HTTPError as e:
             with e:  # an HTTPError holds the open response: close it, or the socket leaks
                 detail = e.read().decode(errors="replace")
@@ -235,7 +245,10 @@ class HostedModel:
 
     def complete(self, messages: Sequence[Message], *, schema: JsonSchema | None = None) -> str:
         with self._request(messages, stream=False, schema=schema) as response:
-            data = json.loads(response.read())
+            try:
+                data = json.loads(response.read())
+            except ValueError as e:  # e.g. a proxy's HTML error page with status 200
+                raise ModelError(f"{self.name}: reply is not JSON") from e
         try:
             content = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError):
