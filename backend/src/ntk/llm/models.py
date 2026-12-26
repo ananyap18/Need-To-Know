@@ -23,6 +23,8 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
+from ntk.net import NO_REDIRECTS
+
 Role = Literal["system", "user", "assistant"]
 JsonSchema = Mapping[str, Any]
 
@@ -168,16 +170,6 @@ PROVIDERS: Mapping[str, Provider] = {
 RETRY_DELAY = re.compile(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"')
 
 
-class _NoRedirects(urllib.request.HTTPRedirectHandler):
-    """Refuse redirects: urllib would resend the Authorization header (the API key) to them."""
-
-    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
-        return None  # urllib then raises the 3xx as an HTTPError
-
-
-_NO_REDIRECTS = urllib.request.build_opener(_NoRedirects)
-
-
 class HostedModel:
     """A model on a hosted provider's OpenAI-compatible chat API (`PROVIDERS`).
 
@@ -229,7 +221,7 @@ class HostedModel:
             method="POST",
         )
         try:
-            return _NO_REDIRECTS.open(request, timeout=self._timeout)
+            return NO_REDIRECTS.open(request, timeout=self._timeout)
         except urllib.error.HTTPError as e:
             with e:  # an HTTPError holds the open response: close it, or the socket leaks
                 detail = e.read().decode(errors="replace")

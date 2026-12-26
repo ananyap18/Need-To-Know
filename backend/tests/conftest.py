@@ -25,6 +25,8 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from psycopg import sql
 
+from mockhr.app import Settings as HrSettings
+from mockhr.app import create_app as create_hr_app
 from ntk.acl.matrix import Matrix, load_matrix
 from ntk.api.app import create_app
 from ntk.api.auth import group_names
@@ -216,6 +218,14 @@ def token(signing_key: rsa.RSAPrivateKey) -> Token:
         return jwt.encode(payload, key if key is not None else signing_key, algorithm=algorithm)
 
     return make
+
+
+@pytest.fixture(scope="session")
+def hr(signing_key: rsa.RSAPrivateKey) -> Iterator[TestClient]:
+    """The mock HR API, trusting only `signing_key`'s public half (no network, no Keycloak)."""
+    public = signing_key.public_key()
+    with TestClient(create_hr_app(HrSettings(), resolve_key=lambda _token: public)) as client:
+        yield client
 
 
 @pytest.fixture(scope="session")
