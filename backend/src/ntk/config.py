@@ -2,9 +2,10 @@
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from psycopg.conninfo import make_conninfo
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -39,6 +40,17 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     # The HR system's API (the mock HR service locally) for the agent's pay lookups (D-049).
     hr_base_url: str = "http://localhost:8100"
+
+    @field_validator("hr_base_url")
+    @classmethod
+    def _hr_over_https(cls, url: str) -> str:
+        """Users' tokens go to HR with every pay lookup: only over https, or to this machine."""
+        parts = urlsplit(url)
+        local = parts.hostname in {"localhost", "127.0.0.1", "::1"}
+        if parts.scheme != "https" and not (parts.scheme == "http" and local):
+            raise ValueError("HR_BASE_URL must use https (plain http only for localhost)")
+        return url.rstrip("/")
+
     # Where Ollama listens: this machine only (never expose it; it has no authentication).
     ollama_base_url: str = "http://localhost:11434"
     # The API's own database login: a member of ntk_app only, so Row-Level Security always
