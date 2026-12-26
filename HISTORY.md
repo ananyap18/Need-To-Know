@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-26 — Chapter 5: Acme items that mention each other
+- **Done:** each of the 10 postmortems now names a ticket and the team's runbook that really exist (before, follow-up tickets were numbered 100–399, but tickets only run 101–130). So `list_related` has leads both ways: postmortem → ticket and runbook, and runbook or ticket → postmortem. The references come from random draws the generator already made, so no other item changed and no other rewrite went stale. Runbooks don't name their incidents themselves; the reverse "mentions it" lookup covers that.
+- **Rewrite checks:** a rewrite that drops another item's slug is now refused (the local model kept turning `runbook-…` into prose). The prompt now asks the model to keep identifiers and slugs as written. 4 postmortems are rewritten; 6 fall back to the generated text.
+- **Checked:** a seed test that every referenced ticket and runbook exists. A matrix test for every persona: a postmortem's leads are exactly the referenced items that persona may see, and each lead leads back. grace (leadership) sees security postmortems but none of their tickets or runbooks.
+- **You need to:** reseed to see this locally: `cd backend && uv run ntk seed --replace`.
+- **Next:** the chapter's tests task (multi-step questions, injected documents, access revoked mid-conversation, asking for someone else's pay).
+
 ## 2026-12-26 — Chapter 5: the agent in the API and the web app
 - **Done:** `POST /agent` streams the agent's steps (tool and outcome, never arguments), the answer, document-level citations (pay marked private) and a signed turn. Pay is looked up with the caller's own token, never while viewing as a persona (D-053). In the web app, an "Agent" box sends questions to `/api/agent`, which forwards the question and up to 6 signed turns as the user. The chat lists the steps and keeps turns in memory only; switching persona or mode starts a fresh conversation. `fake:cite-all` now drives the agent too (one search, then cite everything), so the browser tests cover it.
 - **Checked:** the API refuses or ignores history from other users or keys. Viewing as someone never sends HR the caller's token, and steps never carry pay arguments. The web route refuses malformed history, unlisted personas and other sites, and never sends the browser a token. In the browser, bob's agent answers across every honeypot show only sources the matrix allows and no hidden canary. For every persona, the end-to-end fake cites only what that persona may see. All 11 e2e tests pass.

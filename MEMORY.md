@@ -73,6 +73,8 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 
 ## Gotchas
 - Acme users have NO passwords (D-017). To sign in locally run `infra/scripts/set-user-password.sh <user>`; the password stays in your local Keycloak only. (An earlier note here said passwords were generated; that was wrong.)
+- Changing `ntk/seed/generate.py` must not change how many random draws come before an item, or every later item changes and all rewrites go stale (hours with the local model). Derive new details from draws already made (see `postmortems`).
+- granite4:3b won't keep slugs like `runbook-x` verbatim even when told to; the rewrite check refuses that, so items whose leads matter mostly fall back.
 - Next.js loads its own env files before `next.config.ts`, and `@next/env` caches that, so reading the repo-root `.env` needs `loadEnvConfig(dir, dev, console, true)` (force reload). Without it the app says every setting is missing.
 - `next dev` writes `frontend/AGENTS.md` and rewrites `next-env.d.ts` for dev; the first is git-ignored, restore the second with `git checkout frontend/next-env.d.ts`.
 - npm downloads can be very slow here: `npm install --fetch-retries=6 --fetch-retry-maxtimeout=120000 --fetch-timeout=600000`.
