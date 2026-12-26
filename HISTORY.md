@@ -2,6 +2,16 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-26 — Chapter 5: fixes from the chapter review
+- **Review:** Opus reviewed the whole chapter. It found no blockers and four should-fix issues, all now fixed with tests:
+  - **History and revocation:** a turn was bound only to the chunks its answer cited, so an answer could repeat an uncited document and survive that document's revocation. A turn now rests on every document the model was shown, by slug, plus those of the earlier turns it saw. The second part is a gap the review didn't name.
+  - **Traces:** agent step traces recorded the model's tool arguments, which could echo document text or a pay figure. They now record argument names only, and none for the pay tool. After a pay lookup, steps keep no arguments at all.
+  - **Token size:** a long or non-ASCII answer could sign to more than the API accepts, which stalled the conversation. Signing now cuts the answer to fit, and the chat drops any token it couldn't send.
+  - **Links:** links with no scheme (`//host`), backslash forms, `mailto:`/`javascript:` links, any unknown markdown link target and raw HTML tags now go as well.
+- **Nits fixed:** a non-ASCII history token caused a 500; `< /source>` with a space wasn't neutralised; a turn arriving after a persona change was kept; the app-role check now runs before history is rechecked; `HR_BASE_URL` must be https unless it is localhost; the API pay test checks the token HR received.
+- **Checked:** mutations of each history fix fail their tests. Full backend suite, lint, types, frontend unit tests and e2e pass.
+- **Next:** merge Chapter 5 into `main` (with your OK).
+
 ## 2026-12-26 — Chapter 5: the agent's tests (chapter complete)
 - **Done:** the tests the plan asked for that were still missing, on top of those written with each task:
   - A multi-step question that follows a postmortem's lead (search, read, list related, read the ticket, answer). It reaches the ticket only when the user may see it; otherwise the read gets "not found" and the ticket never appears.
