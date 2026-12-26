@@ -10,6 +10,10 @@ About 20% of dashboard requests errored.
 
 A configuration change removed a connection pool limit.
 
+## Response
+
+The on-call followed runbook-stuck-payouts.
+
 ## Follow-ups
 
-- PAY-234: close the stale tickets.
+- PAY-125: close the stale tickets.

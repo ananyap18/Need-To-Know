@@ -10,6 +10,10 @@ About 20% of card payments failed.
 
 A configuration change removed a connection pool limit.
 
+## Response
+
+The on-call followed runbook-phishing-report-triage.
+
 ## Follow-ups
 
-- SEC-284: book the design review.
+- SEC-115: book the design review.

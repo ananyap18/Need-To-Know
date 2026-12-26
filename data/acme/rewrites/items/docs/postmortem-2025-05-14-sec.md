@@ -10,6 +10,10 @@ Approximately 2% of card transactions encountered failures due to the late settl
 
 The root cause of the settlement file being late was a database migration that inadvertently locked a critical, hot table, causing delays in processing and completing the necessary tasks.
 
+## Response
+
+The on-call followed the runbook-access-review process to address the late settlement file on 2025-05-14.
+
 ## Follow-ups
 
-Follow-ups include closing the stale SEC-370 tickets to ensure compliance and maintain operational efficiency.
+SEC-111 involves closing the stale tickets identified in the postmortem for the settlement file late on 2025-05-14, ensuring all outstanding issues are resolved promptly.

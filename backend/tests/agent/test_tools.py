@@ -13,16 +13,25 @@ import pytest
 
 from ntk.acl.matrix import PERSONAS, Matrix, load_matrix
 from ntk.acl.resolver import principals_of
-from ntk.agent.tools import NOT_FOUND, TOOLS, ToolContext, call_tool
+from ntk.agent.tools import NOT_FOUND, SLUG_LIKE, TICKET_ID, TOOLS, ToolContext, call_tool
 from ntk.ingest.embedding import make_embedder
 from ntk.search.engine import NotAppRole
+from ntk.seed.generate import generate
 from ntk.seed.items import Kind
+from ntk.seed.org import load_org
 from tests.builders import Conn, grant, make_doc, make_user
 from tests.roles import app_role
 
 MATRIX = load_matrix()
 POTS = [i for i in MATRIX.manifest.items if i.canary]
 ABSENT = "no-such-document"
+# What each Acme postmortem names: a ticket and a runbook (both exist: tests/seed/test_items.py).
+POSTMORTEM_LEADS = {
+    spec.slug: {t.lower() for t in TICKET_ID.findall(spec.body)}
+    | {m for m in SLUG_LIKE.findall(spec.body) if m.startswith("runbook-")}
+    for spec in generate(load_org())
+    if spec.slug.startswith("postmortem-")
+}
 
 
 @pytest.fixture
@@ -69,6 +78,27 @@ def test_related_items_are_always_ones_the_persona_may_see(
     for pot in POTS:
         if pot.slug not in allowed:
             assert as_person(persona, "list_related", {"slug": pot.slug}) == NOT_FOUND
+
+
+@pytest.mark.parametrize("persona", sorted(PERSONAS))
+def test_postmortems_lead_to_their_tickets_and_runbooks_where_the_persona_may_see(
+    as_person: Any, matrix: Matrix, persona: str
+) -> None:
+    """Acme's postmortems name a ticket and a runbook. Each is a lead both ways, exactly when the
+    persona may see both ends."""
+    allowed = matrix.allowed(persona)
+    followed = 0
+    for pm in sorted(s for s in allowed if s.startswith("postmortem-")):
+        named = POSTMORTEM_LEADS[pm]
+        result = as_person(persona, "list_related", {"slug": pm, "limit": 10})
+        leads = {r["slug"] for r in result["related"] if r["why"] == "mentioned in it"}
+        assert leads == named & allowed, (persona, pm)
+        for lead in leads:
+            back = as_person(persona, "list_related", {"slug": lead, "limit": 20})
+            assert pm in {r["slug"] for r in back["related"] if r["why"] == "mentions it"}
+        followed += len(leads)
+    if persona in {"bob", "ravi"}:  # engineers: not vacuous
+        assert followed
 
 
 @pytest.mark.parametrize("persona", sorted(PERSONAS))

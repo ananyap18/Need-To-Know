@@ -459,17 +459,23 @@ def postmortems(w: Writer) -> Iterator[Spec]:
         minutes = w.rng.randrange(12, 240)
         slug = f"postmortem-{when:%Y-%m-%d}-{TICKET_PREFIX[team]}"
         title = f"Postmortem: {w.pick(INCIDENTS)} ({when})"
+        lead = w.display(w.pick(w.people_in("incident-responders")))
+        impact = f"About {w.rng.randrange(1, 30)}% of {w.pick(IMPACTS)}."
+        cause = w.pick(CAUSES)
+        # A real ticket of the team's, and the team's runbook used, so `list_related` has leads.
+        # Derived from draws already made, never new ones: another draw would change every
+        # later item, and with them every rewrite (D-045).
+        ticket = f"{TICKET_PREFIX[team]}-{101 + w.rng.randrange(100, 400) % TICKET_COUNTS[team]}"
+        topics = RUNBOOK_TOPICS[team]
+        runbook = f"runbook-{slugify(topics[minutes % len(topics)])}"
         body = w.doc(
             title,
-            f"Severity {sev}. Duration {minutes} minutes. Blameless review led by "
-            f"{w.display(w.pick(w.people_in('incident-responders')))}.",
+            f"Severity {sev}. Duration {minutes} minutes. Blameless review led by {lead}.",
             {
-                "Impact": f"About {w.rng.randrange(1, 30)}% of {w.pick(IMPACTS)}.",
-                "Root cause": w.pick(CAUSES),
-                "Follow-ups": [
-                    f"{TICKET_PREFIX[team].upper()}-{w.rng.randrange(100, 400)}: "
-                    f"{w.pick(TEAM_ACTIONS)}."
-                ],
+                "Impact": impact,
+                "Root cause": cause,
+                "Response": f"The on-call followed {runbook}.",
+                "Follow-ups": [f"{ticket.upper()}: {w.pick(TEAM_ACTIONS)}."],
             },
         )
         yield Spec(
@@ -1137,9 +1143,12 @@ TICKET_SUBJECTS = {
 }
 
 
+# Engineering tickets per team, numbered from 101: postmortems name tickets in this range.
+TICKET_COUNTS = {"platform": 30, "payments-eng": 30, "security": 15, "data": 15}
+
+
 def tickets(w: Writer) -> Iterator[Spec]:
-    counts = {"platform": 30, "payments-eng": 30, "security": 15, "data": 15}
-    for team, count in counts.items():
+    for team, count in TICKET_COUNTS.items():
         members = w.people_in(team)
         prefix = TICKET_PREFIX[team]
         for n in range(count):

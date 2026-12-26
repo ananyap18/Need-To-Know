@@ -10,6 +10,10 @@ About 16% of card payments failed.
 
 An acquirer changed its API without notice.
 
+## Response
+
+The on-call followed runbook-fraud-model-rollback.
+
 ## Follow-ups
 
-- DATA-171: update the runbook.
+- DATA-107: update the runbook.

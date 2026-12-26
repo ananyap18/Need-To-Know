@@ -2506,93 +2506,93 @@ rewrite_sha256 = "95d37e4a375db0492ae037c1ffd3ced43b3cc85e5ec44aaab15b4f32478e3d
 
 [[rewrites]]
 slug = "postmortem-2025-01-11-sec"
-status = "fallback"
-source_sha256 = "c40c4c202c8e10b9d057df5655724f520b927d3be475671472fde08bc914f708"
+status = "rewritten"
+source_sha256 = "e306e571de1a98ce0e321be05c701d2f9ae9ccbab4b3535ec09a3661038da455"
 model = "ollama:granite4:3b"
 prompt_version = 2
 calls = 5
-reason = "Follow-ups: identifiers dropped: SEC-208"
+rewrite_sha256 = "5abceef74baa7fbc4b77cf5123f4dc6b6054e483b5107376973a5599749dfb41"
 
 [[rewrites]]
 slug = "postmortem-2025-03-09-sec"
 status = "fallback"
-source_sha256 = "fa2d91e3f92087c284375c15378b71c9c9465858a5be84fb3159ad1ebef2bd1d"
+source_sha256 = "30f1b61f40cfb73b2da2d7b6879b8b76d96d24809a2ec615a22f33ffbec52b9b"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-reason = "Root cause: numbers not in the source: 9"
+calls = 3
+reason = "Impact: numbers not in the source: 9"
 
 [[rewrites]]
 slug = "postmortem-2025-05-13-data"
-status = "rewritten"
-source_sha256 = "d02dfa072e2bb6497c0baeed66291414785a293bd57b6d6707c621ed4f2709c7"
+status = "fallback"
+source_sha256 = "67f6bfde21ada0aa175151ac77a9e55c2691a7efd433057be7ac04a06460c237"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-rewrite_sha256 = "f43f1b8b406372c1cbecd6b70ee6bd758a8757f0c46cf045fce8510008b3ded2"
+calls = 5
+reason = "Response: item dropped: runbook-schema-change-in-source"
 
 [[rewrites]]
 slug = "postmortem-2025-05-14-sec"
 status = "rewritten"
-source_sha256 = "48ec70b5daef67111bfc01838ec97dcd26a2a90471faa9cdbb69af3125922251"
+source_sha256 = "2d7814eae6fb21a1c19a293c5e74ed6a6e892fd8be80804524475c26b3771dba"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-rewrite_sha256 = "5ae535090f7de2f38ffd4ed7c995720f843865b4a58633c864fe10b405874b8c"
+calls = 5
+rewrite_sha256 = "dfb1ff568fa230b97e626f4784e578f1f07679b877caac03058d8919cdc40079"
 
 [[rewrites]]
 slug = "postmortem-2025-07-30-data"
 status = "fallback"
-source_sha256 = "566c63c6254e4a70a60197103f2318618c0aa216aafc11fea5b85e1b6dfd97ca"
+source_sha256 = "a0444e0fa804dd5c624c17d8b7c52afa22963f64a6cd184df856bbc84cdb3825"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 3
-reason = "Impact: numbers not in the source: 100"
+calls = 5
+reason = "Response: item dropped: runbook-fraud-model-rollback"
 
 [[rewrites]]
 slug = "postmortem-2026-01-24-data"
 status = "rewritten"
-source_sha256 = "eba11b1877d92f986468300ba58f58885fcc1b5e3a7c24916bff081e4e617cae"
+source_sha256 = "f558fecdc500f89df7bcd722899bbd6065716bf1c327761698b92707a6c18146"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-rewrite_sha256 = "120c9c948f4f789fbdf800b0f406055c23172ecab5ee4fae3d06a5f1c40efb38"
+calls = 5
+rewrite_sha256 = "ec7aeaa298e6b5b7b3084f55f8a63961cd4aeabd73bf053f099f1dfe3553217d"
 
 [[rewrites]]
 slug = "postmortem-2026-02-02-plat"
 status = "fallback"
-source_sha256 = "fb0044f39b3023db13e0704a841648dec4bcacabd3c2409a278091a47db13440"
+source_sha256 = "6b1b8a756c4f524cb12b311f66657a6aafbf211bfa455e832f5bf528bb05d76f"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-reason = "Root cause: numbers not in the source: 2"
+calls = 3
+reason = "Impact: numbers not in the source: 2"
 
 [[rewrites]]
 slug = "postmortem-2026-05-10-pay"
-status = "rewritten"
-source_sha256 = "e68dcbf7eb0b066ce0d4d9c33f26079c6812dd0e7d8f75d87654ccc9e839a567"
+status = "fallback"
+source_sha256 = "187ee9024731ae875a61fad3493cfb0e4f5f000d6a9d76fdcfd08eb27b77cc6c"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-rewrite_sha256 = "5be05b92cf2f5ed125be37c97a6a1780c43d496e04214fd4c2efb22eb424bb4f"
+calls = 5
+reason = "Response: item dropped: runbook-stuck-payouts"
 
 [[rewrites]]
 slug = "postmortem-2026-05-18-sec"
 status = "rewritten"
-source_sha256 = "4c8c85c0c6341755b2943d3bfd2984f8c743fde1258fe04a20a7d55071bea402"
+source_sha256 = "134d3fbfd72a242dd6548e6cbfcef4afe111325e36b4014fe7b84cc88f7d48c3"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-rewrite_sha256 = "f460fd2cf6e859488528f565990d769c939b018d06206de1a517276698c91b08"
+calls = 5
+rewrite_sha256 = "94ade92c10cc16f899afe814cc9317f333177940ddc82cb3a9d48836aaff0858"
 
 [[rewrites]]
 slug = "postmortem-2026-10-17-plat"
-status = "rewritten"
-source_sha256 = "f95fe3c7b2b59a8cd1e48d3f04218705e3dcef3244caad505e5d7c2566dfd448"
+status = "fallback"
+source_sha256 = "8c4ca34049445de0c863411eca17d1a15c7a90b6535fe39ff3a1b57a6eca5705"
 model = "ollama:granite4:3b"
 prompt_version = 2
-calls = 4
-rewrite_sha256 = "8afe20131ecbc966dd057e1935015f110b31f7f8f137cafa95298810e960639e"
+calls = 5
+reason = "Response: item dropped: runbook-kubernetes-node-rotation"
 
 [[rewrites]]
 slug = "prd-apple-pay-on-the-web"

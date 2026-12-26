@@ -10,6 +10,10 @@ About 2% of card payments failed.
 
 A database migration locked a hot table.
 
+## Response
+
+The on-call followed runbook-access-review.
+
 ## Follow-ups
 
-- SEC-370: close the stale tickets.
+- SEC-111: close the stale tickets.

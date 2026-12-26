@@ -10,6 +10,10 @@ About 15% of webhooks were late.
 
 An expired certificate on an internal service.
 
+## Response
+
+The on-call followed runbook-schema-change-in-source.
+
 ## Follow-ups
 
-- DATA-125: book the design review.
+- DATA-106: book the design review.

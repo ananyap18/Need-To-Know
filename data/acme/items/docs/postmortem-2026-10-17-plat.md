@@ -10,6 +10,10 @@ About 2% of webhooks were late.
 
 An acquirer changed its API without notice.
 
+## Response
+
+The on-call followed runbook-kubernetes-node-rotation.
+
 ## Follow-ups
 
-- PLAT-288: close the stale tickets.
+- PLAT-119: close the stale tickets.

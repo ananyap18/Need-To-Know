@@ -10,6 +10,10 @@ About 28% of dashboard requests errored.
 
 A database migration locked a hot table.
 
+## Response
+
+The on-call followed runbook-kubernetes-node-rotation.
+
 ## Follow-ups
 
-- PLAT-343: write the rollout plan.
+- PLAT-114: write the rollout plan.

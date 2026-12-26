@@ -138,3 +138,18 @@ def test_a_canary_copied_into_another_item_is_reported(tmp_path: Path) -> None:
     write([pot, replace(BASE, body="Copied: CANARY-AMBER-CEDAR-1234")], tmp_path)
     found = problems(load_manifest(tmp_path), ACME, tmp_path)
     assert found == ["canary CANARY-AMBER-CEDAR-1234 of pot appears in a-doc"]
+
+
+def test_postmortems_name_tickets_and_runbooks_that_exist() -> None:
+    """`list_related` follows these leads (D-048), so each must reach a real item."""
+    from ntk.agent.tools import SLUG_LIKE, TICKET_ID
+
+    specs = generate(ACME)
+    slugs = {s.slug for s in specs}
+    postmortems = [s for s in specs if s.slug.startswith("postmortem-")]
+    assert postmortems
+    for pm in postmortems:
+        tickets = {t.lower() for t in TICKET_ID.findall(pm.body)}
+        runbooks = {m for m in SLUG_LIKE.findall(pm.body) if m.startswith("runbook-")}
+        assert tickets and runbooks, pm.slug
+        assert tickets | runbooks <= slugs, pm.slug

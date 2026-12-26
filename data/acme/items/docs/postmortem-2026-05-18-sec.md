@@ -10,6 +10,10 @@ About 13% of card payments failed.
 
 An expired certificate on an internal service.
 
+## Response
+
+The on-call followed runbook-access-review.
+
 ## Follow-ups
 
-- SEC-235: update the runbook.
+- SEC-111: update the runbook.

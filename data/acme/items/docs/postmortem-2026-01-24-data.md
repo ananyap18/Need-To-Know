@@ -10,6 +10,10 @@ About 9% of webhooks were late.
 
 An expired certificate on an internal service.
 
+## Response
+
+The on-call followed runbook-warehouse-load-failure.
+
 ## Follow-ups
 
-- DATA-344: book the design review.
+- DATA-115: book the design review.

@@ -10,6 +10,10 @@ About 9% of webhooks were late.
 
 An expired certificate on an internal service.
 
+## Response
+
+The on-call followed runbook-phishing-report-triage.
+
 ## Follow-ups
 
-- SEC-208: close the stale tickets.
+- SEC-114: close the stale tickets.
