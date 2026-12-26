@@ -122,7 +122,8 @@
 - [x] `get_compensation` tool: looks up pay live in the mock HR system with the asking user's own token (never a service account); "access denied" is answered exactly like "not found"; pay answers are never cached or kept in chat memory; the audit log records the question, not the figures
 - [x] Agent loop with step limit, tool-call budget and full traces; private tools' results (pay) never enter memory, caches, traces or the audit log (tested there)
 - [x] Prompt-injection defences: untrusted-content marking; tools can't widen access; answers can't carry data out in links
-- [ ] Chat history and cached answers re-checked against current permissions every turn
+- [x] Chat history and cached answers re-checked against current permissions every turn (signed turns, no answer cache: D-052)
+- [ ] The agent in the API and the chat UI: an agent endpoint streaming steps and the answer, sending signed turns back and forth (needs `NTK_HISTORY_KEY`: run `infra/scripts/make-env.sh --add-missing`)
 - [ ] Acme items that mention each other (postmortems naming real tickets, runbooks naming their incidents), so `list_related` has leads to follow; re-run `ntk rewrite` for the changed items
 - [ ] Tests: multi-step questions; injected documents; access revoked mid-conversation; asking for someone else's pay (manager, peer, report)
 
