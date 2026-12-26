@@ -16,6 +16,7 @@ from ntk.acl.resolver import principals_of
 from ntk.agent.tools import NOT_FOUND, TOOLS, ToolContext, call_tool
 from ntk.ingest.embedding import make_embedder
 from ntk.search.engine import NotAppRole
+from ntk.seed.items import Kind
 from tests.builders import Conn, grant, make_doc, make_user
 from tests.roles import app_role
 
@@ -84,7 +85,7 @@ def test_searching_for_honeypots_stays_within_the_matrix(
 def test_related_follows_mentions_both_ways_and_hides_what_the_user_cant_see(db: Conn) -> None:
     """Acme's items don't mention each other, so this builds a small world that does."""
     reader = make_user(db, "reader")
-    docs = {
+    docs: dict[str, tuple[Kind, str, str | None, bool]] = {
         # slug: (kind, body, source_uri, visible to reader)
         "postmortem-x": ("doc", "Follow-up: SEC-7. See secret-plan.", "acme://wiki/pm/x", True),
         "sec-7": ("ticket", "# SEC-7: Rotate keys", "acme://jira/sec/sec-7", True),
