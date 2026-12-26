@@ -230,6 +230,47 @@ def _search(args: argparse.Namespace) -> int:
     return 0
 
 
+def _agent(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import UnknownUser, principals_of
+    from ntk.agent.loop import run_agent
+    from ntk.agent.tools import ToolContext
+    from ntk.ingest.embedding import make_embedder
+    from ntk.llm.models import ModelError, make_model
+    from ntk.search.rerank import make_reranker
+
+    settings = get_settings()
+    model = make_model(
+        args.model or settings.llm_spec(),
+        ollama_url=settings.ollama_base_url,
+        api_keys=settings.hosted_api_keys(),
+    )
+    embedder = make_embedder(settings.ntk_embedding_model)
+    reranker = make_reranker(settings.ntk_reranker)
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        try:
+            user_id = principals_of(conn, args.user)[args.user].id
+        except UnknownUser:
+            print(f"No user named {args.user!r}.", file=sys.stderr)
+            return 2
+        # Local tool: act as the app role so Row-Level Security applies, exactly as for the app.
+        # No HR: pay needs the user's own sign-in token, which a command line doesn't have.
+        conn.execute("SET ROLE ntk_app")
+        ctx = ToolContext(conn, user_id, embedder, reranker)
+        try:
+            result = run_agent(ctx, args.question, model=model, max_steps=args.max_steps)
+        except ModelError as e:
+            print(f"{model.name} failed: {e}", file=sys.stderr)
+            return 1
+    for n, step in enumerate(result.steps, start=1):
+        shown = "" if step.arguments is None else f" {json.dumps(step.arguments)}"
+        found = f" ({', '.join(step.sources)})" if step.sources else ""
+        print(f"{n}. {step.action}{shown} -> {step.outcome}{found}")
+    print(f"\n{result.text}")
+    for source in result.citations:
+        print(f"  [{source.id}] {source.title}  ({source.slug})")
+    return 0
+
+
 def _eval_latency(args: argparse.Namespace) -> int:
     from ntk.acl.resolver import UnknownUser, principals_of
     from ntk.evals.latency import default_queries, format_table, measure, save_report
@@ -348,6 +389,12 @@ def build_parser() -> argparse.ArgumentParser:
     srch.add_argument("--limit", type=int, default=10, help="how many results (default 10)")
     srch.add_argument("query", help="what to search for")
     srch.set_defaults(run=_search)
+    agt = commands.add_parser("agent", help="answer with the agent as a user (RLS applies)")
+    agt.add_argument("--as", dest="user", required=True, metavar="USER", help="a username")
+    agt.add_argument("--model", metavar="SPEC", help="default: LLM_PROVIDER and LLM_MODEL")
+    agt.add_argument("--max-steps", type=int, default=8, help="model replies (default 8)")
+    agt.add_argument("question", help="what to ask")
+    agt.set_defaults(run=_agent)
 
     ev = commands.add_parser("eval", help="run an evaluation")
     ev_commands = ev.add_subparsers(dest="eval_command", required=True)
