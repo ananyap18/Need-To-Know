@@ -113,7 +113,7 @@
 - [x] Richer Acme item text generated locally with the chosen model; relax the fixture drift test for rewritten text (from Chapters 1 and 3)
   - [x] Re-seed and re-run `ntk eval retrieval` and `ntk eval answers` on the richer text
 
-**Done when:** the Alice-vs-Bob demo works on the live URL.
+**Done when:** the Alice-vs-Bob demo works end to end locally (the Playwright tests pass). The live URL comes in Chapter 9 (D-044).
 
 ## Chapter 5 — Agentic search
 > **30-second summary:** For harder questions, an agent plans, searches several times, reads documents and follows leads before answering. Every tool it uses runs with the asking person's permissions, never more; documents are treated as untrusted so hidden instructions can't steer it; and chat memory is re-checked when access changes. Records that live in another system, like pay, are looked up live with the user's own sign-in and never cached. An agent can't be tricked into fetching what the user can't see.
