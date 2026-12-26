@@ -21,6 +21,7 @@ import psycopg
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from ntk.acl.identity import as_user
+from ntk.answer.links import keep_known_links
 from ntk.answer.prompt import SCHEMA, build_messages, source_id
 from ntk.audit.log import record_answer
 from ntk.ingest.embedding import Embedder
@@ -99,6 +100,7 @@ def check_citations(
     if not candidates:
         return None  # an answer must rest on at least one source the user may see
     text = _MARKER.sub(lambda m: m.group(0) if m.group(1) in candidates else "", reply.answer)
+    text = keep_known_links(text, (h.text for h in hits))
     citations = tuple(
         Citation(c, h.chunk_id, h.slug, h.title, h.heading, h.line_start, h.line_end)
         for c, h in candidates.items()

@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from ntk.acl.identity import as_user
 from ntk.agent.tools import INTERNAL, TOOLS, JsonDict, ToolContext, call_tool
 from ntk.answer.answer import NO_ANSWER
+from ntk.answer.links import keep_known_links
 from ntk.audit.log import record_answer
 from ntk.llm.models import ChatModel, Message
 from ntk.tracing import tracer
@@ -138,6 +139,7 @@ class _Run:
     by_chunk: dict[UUID, str] = field(default_factory=dict)
     steps: list[Step] = field(default_factory=list)
     private: bool = False
+    texts: list[str] = field(default_factory=list)  # what sources said: their links may stay
 
     def add(self, prefix: str, slug: str, title: str, chunks: Sequence[UUID]) -> str:
         if len(chunks) == 1 and chunks[0] in self.by_chunk:
@@ -150,7 +152,8 @@ class _Run:
         return source.id
 
 
-def _source_tag(source_id: str, title: str, text: str, **attrs: str) -> str:
+def _source_tag(run: "_Run", source_id: str, title: str, text: str, **attrs: str) -> str:
+    run.texts.append(text)
     extra = "".join(f' {k}="{_attr(v)}"' for k, v in attrs.items() if v)
     opening = f'<source id="{source_id}" title="{_attr(title)}"{extra}>'
     return f"{opening}\n{_neutralise(text)}\n</source>"
@@ -168,7 +171,12 @@ def _render(name: str, content: JsonDict, run: _Run) -> tuple[str, tuple[str, ..
             ids.append(sid)
             parts.append(
                 _source_tag(
-                    sid, hit["title"], hit["text"], slug=hit["slug"], heading=hit["heading"] or ""
+                    run,
+                    sid,
+                    hit["title"],
+                    hit["text"],
+                    slug=hit["slug"],
+                    heading=hit["heading"] or "",
                 )
             )
         body = "\n\n".join(parts) or "(no results)"
@@ -176,13 +184,15 @@ def _render(name: str, content: JsonDict, run: _Run) -> tuple[str, tuple[str, ..
         sid = run.add("S", content["slug"], content["title"], content["_chunk_ids"])
         ids.append(sid)
         cut = "\n(cut short)" if content["truncated"] else ""
-        body = _source_tag(sid, content["title"], content["text"] + cut, slug=content["slug"])
+        body = _source_tag(run, sid, content["title"], content["text"] + cut, slug=content["slug"])
     elif name == "get_compensation":
         record = content["pay"]
         pid = run.add("P", f"pay/{record.get('employee', '')}", "Pay record", [])
         ids.append(pid)
         run.private = True
-        body = _source_tag(pid, f"Pay record: {record.get('employee', '')}", json.dumps(record))
+        body = _source_tag(
+            run, pid, f"Pay record: {record.get('employee', '')}", json.dumps(record)
+        )
     else:
         body = f"<related>{_neutralise(json.dumps(_visible(content)))}</related>"
     return f'<tool_result tool="{name}">\n{body}\n</tool_result>', tuple(ids)
@@ -225,7 +235,7 @@ def _checked(ctx: ToolContext, reply: _Reply, run: _Run) -> tuple[str, tuple[Sou
     kept = tuple(s for s in cited if s.private or s.slug in visible)
     ids = {s.id for s in kept}
     text = _MARKER.sub(lambda m: m.group(0) if m.group(1) in ids else "", reply.answer)
-    return text.strip(), kept
+    return keep_known_links(text, run.texts).strip(), kept
 
 
 def run_agent(
