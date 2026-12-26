@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     # or groq (D-043) with that provider's key.
     gemini_api_key: SecretStr = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
+    # The HR system's API (the mock HR service locally) for the agent's pay lookups (D-049).
+    hr_base_url: str = "http://localhost:8100"
     # Where Ollama listens: this machine only (never expose it; it has no authentication).
     ollama_base_url: str = "http://localhost:11434"
     # The API's own database login: a member of ntk_app only, so Row-Level Security always

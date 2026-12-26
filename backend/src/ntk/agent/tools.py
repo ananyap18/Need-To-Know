@@ -1,10 +1,12 @@
-"""The tools an agent may call: `search`, `read_document` and `list_related` (D-048).
+"""The tools an agent may call: `search`, `read_document`, `list_related` (D-048) and
+`get_compensation` (D-049).
 
 Each tool takes its identity from `ToolContext`, never from its arguments. The model chooses the
 arguments, so none of them can name a user, a group or a role, and unknown arguments are
 refused. Every query runs as the app role inside `as_user`, so Row-Level Security decides what a
 tool can see (CLAUDE.md rule 1). A document the user may not see and one that doesn't exist get
-the same reply, so no tool can confirm that a hidden document exists.
+the same reply, so no tool can confirm that a hidden document exists. `get_compensation` asks
+the HR system with the user's own token; HR answers "not allowed" and "no such person" alike.
 """
 
 import re
@@ -17,6 +19,7 @@ import psycopg
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ntk.acl.identity import as_user
+from ntk.agent.hr import HrClient, HrSignedOut, HrUnavailable
 from ntk.ingest.embedding import Embedder
 from ntk.search.engine import require_app_role, search
 from ntk.search.rerank import Reranker
@@ -37,6 +40,7 @@ class ToolContext:
     embedder: Embedder
     reranker: Reranker | None = None
     groups: Sequence[str] | None = None
+    hr: HrClient | None = None  # bound to the user's own token; None: HR isn't connected
 
 
 class _Args(BaseModel):
@@ -56,6 +60,12 @@ class ReadArgs(_Args):
 class RelatedArgs(_Args):
     slug: str = Field(pattern=NAME, max_length=200, description="a slug from an earlier result")
     limit: int = Field(default=10, ge=1, le=20, description="how many items to return")
+
+
+class PayArgs(_Args):
+    employee: str = Field(
+        pattern=NAME, max_length=64, description="the person's username, e.g. bob"
+    )
 
 
 # --- The tools --------------------------------------------------------------------------------
@@ -167,6 +177,25 @@ def list_related(ctx: ToolContext, args: RelatedArgs) -> JsonDict:
     return {"slug": slug, "related": related[: args.limit]}
 
 
+NO_PAY: JsonDict = {
+    "error": "not_found",
+    "message": "No pay record you can see for that person.",
+}
+
+
+def get_compensation(ctx: ToolContext, args: PayArgs) -> JsonDict:
+    """A person's pay, asked live from HR as the user. Never cached: see `Tool.private`."""
+    if ctx.hr is None:
+        return {"error": "unavailable", "message": "The HR system isn't connected."}
+    try:
+        record = ctx.hr.pay(args.employee)
+    except HrSignedOut:
+        return {"error": "signin", "message": "HR needs you to sign in again."}
+    except HrUnavailable:
+        return {"error": "unavailable", "message": "The HR system can't be reached."}
+    return NO_PAY if record is None else {"pay": record}
+
+
 # --- Calling them by name, as a model does -----------------------------------------------------
 
 
@@ -176,6 +205,9 @@ class Tool:
     description: str
     args: type[_Args]
     run: Callable[[ToolContext, Any], JsonDict]
+    # A private tool's results are personal records (pay): never cached, never kept in chat
+    # memory, never written to the audit log. Only the question is recorded.
+    private: bool = False
 
     def spec(self) -> JsonDict:
         """The tool as a model sees it: name, description and a JSON schema of its arguments."""
@@ -207,6 +239,15 @@ TOOLS: Mapping[str, Tool] = {
             "and others in the same collection.",
             RelatedArgs,
             list_related,
+        ),
+        Tool(
+            "get_compensation",
+            "Look up one person's pay in the HR system, by username. HR shows only what the "
+            "asking person may see: their own pay, their direct reports' (managers), or "
+            "everyone's (People ops).",
+            PayArgs,
+            get_compensation,
+            private=True,
         ),
     )
 }
