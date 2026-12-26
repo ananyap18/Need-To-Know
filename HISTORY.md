@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-26 — Chapter 5: pay lookups for the agent
+- **Done:** `get_compensation` asks the HR system live with the asking user's own token (D-049): no service account, no cache, and "not allowed" looks exactly like "no such person". Its results are marked private, for the agent loop to keep out of memory, caches, traces and the audit log. `HR_BASE_URL` joins `.env.example`. The no-redirect opener is now shared (`ntk.net`) and also protects the user's token.
+- **Checked:** against the real mock HR app for every persona × every employee (own, manager's, peer's, reports' pay all match the matrix); bob's own token on every call, every call reaching HR; expired or foreign tokens ask to sign in; HR errors, odd replies and redirects say unavailable without showing the token; odd names (`../admin`, `bob?all=1`) never reach HR.
+- **Also:** CI on `main` is green again (the Pillow ignore, pushed with your OK). Fixed a type error I'd committed in the tools test: pre-commit doesn't run mypy.
+- **Next:** the agent loop (step limit, tool-call budget, traces, and keeping pay out of memory and the audit log).
+
 ## 2026-12-26 — Chapter 4 merged; Chapter 5: agent tools
 - **Merged:** Chapter 4 into `main` (with your OK) after the full backend suite, frontend checks, all 10 browser tests and a review agent (no blocking issues). From the review: the hosted client refuses redirects (urllib would resend the API key) and maps non-JSON replies to a 503; `/ask` keeps a rotated session cookie on errors; `ntk rewrite` gets the hosted keys. Two follow-ups went to Chapter 9 (no localhost redirects in the hosted realm; the password script's command-line passwords).
 - **CI was red on `main`:** a new Pillow advisory (GHSA-rr9w-vmjp-9cg9, ImageMath) with no fixed release. Pillow only comes via fastembed and we never use it, so CI ignores that one advisory with the reason in MEMORY.md, to remove once fixed. The fix is on the Chapter 5 branch, green in CI; `main` stays red until it's merged.
