@@ -151,11 +151,18 @@ Run = Callable[..., tuple[int, str, str]]
 def ntk(
     acme_db: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> Iterator[Run]:
-    """Run `ntk ...` against the Acme test database; returns (exit code, stdout, stderr)."""
+    """Run `ntk ...` against the Acme test database; returns (exit code, stdout, stderr).
+
+    Commands commit (the audit log rows of `ntk agent` and `ntk acl explain`): the rows a test
+    wrote are deleted afterwards, so other tests see the shared database as seeded.
+    """
     monkeypatch.setenv("POSTGRES_DB", acme_db)
     monkeypatch.setenv("NTK_EMBEDDING_MODEL", "fake")  # tests never load a real model
     monkeypatch.setenv("NTK_RERANKER", "fake")
     get_settings.cache_clear()
+    conninfo = get_settings().admin_conninfo(acme_db)
+    with psycopg.connect(conninfo, autocommit=True) as conn:
+        before = {r[0] for r in conn.execute("SELECT id FROM audit_event")}
 
     def run(*args: str) -> tuple[int, str, str]:
         code = main(list(args))
@@ -164,6 +171,8 @@ def ntk(
 
     yield run
     get_settings.cache_clear()
+    with psycopg.connect(conninfo, autocommit=True) as conn:
+        conn.execute("DELETE FROM audit_event WHERE NOT (id = ANY (%s))", (list(before),))
 
 
 Token = Callable[..., str]

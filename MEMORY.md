@@ -101,6 +101,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - The agent's pay tool takes a username, not a display name: the app role can't read `principal`, so it can't resolve "Bob Tanaka" to `bob` yet.
 - granite4:3b as the agent tends to answer after one search, without reading the document: it named the wrong escalation contact for the leaked-credential runbook, which gemini-3.5-flash-lite got right (it cited both sections). Measure this in the multi-step tests before tuning the prompt.
 - Models send numbers as strings in tool arguments (`"limit": "3"`); pydantic's lax mode accepts them.
+- CLI commands commit, unlike the rolled-back `acme` fixture: the `ntk` fixture deletes the audit rows a command test wrote. Run the full suite before pushing: a new CLI test once broke four audit tests that only ran together in CI.
 - Gemini's OpenAI-compatible endpoint accepts our strict `json_schema` (with `additionalProperties: false`). Its free tier has a low per-minute limit: run evals with `--pace 7`. A 429 carries `retryDelay` in the body, not a `retry-after` header. The bigger Flash models can answer 503 "high demand" or hang for minutes; flash-lite didn't. A new hosted provider is one `PROVIDERS` entry plus a settings field in `hosted_api_keys()`.
 - A git worktree has no `.env`; don't copy the main one. Make one with `make-env.sh` pointing at its own Postgres, or run its tests from the main checkout.
 - Agents in worktrees branch from `main`, not the chapter branch: replay their commits onto the chapter branch (`git cherry-pick`).
