@@ -125,6 +125,13 @@ describe("ask", () => {
     });
     const response = await ask(post({ question: "hi" }), c, stub.fetch);
     expect(setCookies(response)[SESSION_COOKIE]).toBeTruthy();
+    const failed = stubFetch({
+      "/token": () => tokenResponse({ refresh_token: "refresh-2" }),
+      "/ask": () => sse("", 500),
+    });
+    const unavailable = await ask(post({ question: "hi" }), c, failed.fetch);
+    expect(unavailable.status).toBe(503);
+    expect(setCookies(unavailable)[SESSION_COOKIE]).toBeTruthy(); // even when the API fails
     const unchanged = await ask(post({ question: "hi" }), c, works().fetch);
     expect(setCookies(unchanged)[SESSION_COOKIE]).toBeUndefined();
   });

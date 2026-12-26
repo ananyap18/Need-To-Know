@@ -51,10 +51,10 @@ export async function ask(request: Request, c: Config, f: Fetch = fetch): Promis
       cache: "no-store",
     });
   } catch {
-    return problem(503, "unavailable");
+    return problem(503, "unavailable", fresh.cookies);
   }
   if (upstream.status === 401) return signedOut(c);
-  if (!upstream.ok || upstream.body === null) return problem(503, "unavailable");
+  if (!upstream.ok || upstream.body === null) return problem(503, "unavailable", fresh.cookies);
 
   const headers = new Headers({
     "content-type": "text/event-stream",
