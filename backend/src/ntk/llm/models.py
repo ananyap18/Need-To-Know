@@ -4,7 +4,8 @@
   standard library, so there's no client package to trust.
 - `FakeModel`: deterministic, for every unit and integration test (CLAUDE.md rule 5).
   `fake:cite-all` claims an answer citing every source it is shown: end-to-end tests start the
-  API with it, so the sources a page shows are exactly what search let the user see.
+  API with it, so the sources a page shows are exactly what search let the user see. Asked as
+  the agent (a schema with an `action`), it searches for the question once, then does the same.
 - `HostedModel`: a hosted model behind an OpenAI-compatible API, for the public demo only:
   Google Gemini's free tier (D-047) or Groq's (D-043). Acme's data is fake; real company data
   would need a provider decision of its own.
@@ -62,6 +63,11 @@ class FakeModel:
 
     def complete(self, messages: Sequence[Message], *, schema: JsonSchema | None = None) -> str:
         self.calls.append(tuple(messages))
+        if schema is not None and "action" in schema.get("properties", {}):
+            return self._agent_reply(messages)
+        return self._reply(messages)
+
+    def _agent_reply(self, messages: Sequence[Message]) -> str:
         return self._reply(messages)
 
     def stream(self, messages: Sequence[Message]) -> Iterator[str]:
@@ -81,6 +87,47 @@ def cite_everything(messages: Sequence[Message]) -> str:
     count = messages[-1].content.count("<source ")
     ids = [f"S{i}" for i in range(1, count + 1)]
     return answer_reply(True, " ".join(f"Fact [{s}]." for s in ids), ids)
+
+
+class CiteAllModel(FakeModel):
+    """`fake:cite-all`: `cite_everything` for answers; as the agent, one search, then the same."""
+
+    name = "fake:cite-all"
+
+    def __init__(self) -> None:
+        super().__init__(cite_everything)
+
+    def _agent_reply(self, messages: Sequence[Message]) -> str:
+        shown = "".join(m.content for m in messages[1:])
+        ids = list(dict.fromkeys(_SHOWN_ID.findall(shown)))
+        if "<tool_result" not in shown:
+            asked = _QUESTION.search(messages[-1].content)
+            query = asked.group(1).strip() if asked else messages[-1].content
+            arguments = json.dumps({"query": query[:500]})
+            return json.dumps(
+                {
+                    "thought": "",
+                    "action": "search",
+                    "arguments": arguments,
+                    "found": False,
+                    "answer": "",
+                    "citations": [],
+                }
+            )
+        return json.dumps(
+            {
+                "thought": "",
+                "action": "answer",
+                "arguments": "",
+                "found": bool(ids),
+                "answer": " ".join(f"Fact [{i}]." for i in ids),
+                "citations": ids,
+            }
+        )
+
+
+_SHOWN_ID = re.compile(r'<source id="([SP]\d+)"')
+_QUESTION = re.compile(r"<question>\n(.*?)\n</question>", re.DOTALL)
 
 
 class OllamaModel:
@@ -283,7 +330,7 @@ def make_model(
     if spec == "fake":
         return FakeModel()
     if spec == "fake:cite-all":
-        return FakeModel(cite_everything)
+        return CiteAllModel()
     provider, _, model = spec.partition(":")
     if provider == "ollama" and model:
         return OllamaModel(model, ollama_url)

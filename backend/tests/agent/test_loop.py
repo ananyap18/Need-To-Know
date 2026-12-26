@@ -15,7 +15,7 @@ from ntk.agent.loop import AgentResult, run_agent
 from ntk.agent.tools import ToolContext
 from ntk.answer.answer import NO_ANSWER
 from ntk.ingest.embedding import make_embedder
-from ntk.llm.models import FakeModel
+from ntk.llm.models import FakeModel, make_model
 from tests.agent.conftest import answer, call, cite_all, script
 from tests.builders import Conn, grant, make_doc, make_user
 from tests.roles import app_role
@@ -146,6 +146,23 @@ def test_a_model_hunting_for_honeypots_sees_and_cites_only_what_the_persona_may(
     assert {s.slug for s in result.sources} <= allowed
     assert {c.slug for c in result.citations} <= allowed
     assert not [c for c in hidden if c in result.text]
+
+
+@pytest.mark.parametrize("persona", sorted(PERSONAS))
+def test_the_end_to_end_fake_searches_once_and_cites_only_what_the_persona_may(
+    ask: Callable[..., AgentResult], matrix: Matrix, persona: str
+) -> None:
+    """`fake:cite-all` drives the agent in the browser tests; it must behave there as here."""
+    allowed = matrix.allowed(persona)
+    for pot in POTS:
+        model = make_model("fake:cite-all")
+        assert isinstance(model, FakeModel)
+        result = ask(persona, pot.title, model)
+        assert [s.action for s in result.steps] == ["search", "answer"]
+        assert {c.slug for c in result.citations} <= allowed
+        assert result.found == bool(result.citations)
+        if pot.slug in allowed:
+            assert pot.slug in {s.slug for s in result.sources}, (persona, pot.slug)
 
 
 def test_pay_answers_leave_no_figures_in_the_audit_log_traces_or_steps(
