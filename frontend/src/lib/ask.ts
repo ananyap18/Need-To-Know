@@ -1,53 +1,91 @@
-/** `POST /api/ask`: the browser's only way to the API. It forwards the question as the user. */
+/**
+ * `POST /api/ask` and `POST /api/agent`: the browser's only way to the API. They forward the
+ * question (and the agent's earlier signed turns) as the user, and stream the reply back.
+ */
 import { type Config } from "./config";
 import { freshAccess, problem, signedIn, signedOut } from "./forward";
 import { type Fetch } from "./oidc";
 
 export const MAX_QUESTION = 2000;
+/** The agent's limits on earlier turns, as the API sets them. */
+export const MAX_HISTORY = 6;
+const MAX_TURN_TOKEN = 20_000;
 const API_TIMEOUT_MS = 120_000;
+const AGENT_TIMEOUT_MS = 300_000; // several model calls
 
-type Asked = { question: string; viewAs: string | null };
+type Body = Record<string, unknown> | null;
+type Asked = { question: string; view_as?: string; history?: string[] };
 
 /** The question, and the persona to ask as if the visitor picked one the server allows. */
-async function askedOf(request: Request, c: Config): Promise<Asked | null> {
+function askedOf(body: Body, c: Config): Asked | null {
+  const question = body?.question;
+  if (typeof question !== "string") return null;
+  const trimmed = question.trim();
+  if (trimmed.length < 1 || trimmed.length > MAX_QUESTION) return null;
+  const viewAs = body?.view_as ?? null;
+  if (viewAs === null) return { question: trimmed };
+  if (typeof viewAs !== "string" || !c.viewAs.includes(viewAs)) return null;
+  return { question: trimmed, view_as: viewAs };
+}
+
+/** As `askedOf`, plus the signed turns the agent sent earlier (the API checks the signatures). */
+function agentAskedOf(body: Body, c: Config): Asked | null {
+  const asked = askedOf(body, c);
+  if (asked === null) return null;
+  const history = body?.history ?? [];
+  if (
+    !Array.isArray(history) ||
+    history.length > MAX_HISTORY ||
+    !history.every((t) => typeof t === "string" && t.length > 0 && t.length <= MAX_TURN_TOKEN)
+  ) {
+    return null;
+  }
+  return history.length ? { ...asked, history: history as string[] } : asked;
+}
+
+async function bodyOf(request: Request): Promise<Body> {
   try {
-    const body = (await request.json()) as { question?: unknown; view_as?: unknown } | null;
-    const question = body?.question;
-    if (typeof question !== "string") return null;
-    const trimmed = question.trim();
-    if (trimmed.length < 1 || trimmed.length > MAX_QUESTION) return null;
-    const viewAs = body?.view_as ?? null;
-    if (viewAs === null) return { question: trimmed, viewAs: null };
-    if (typeof viewAs !== "string" || !c.viewAs.includes(viewAs)) return null;
-    return { question: trimmed, viewAs };
+    const body: unknown = await request.json();
+    return typeof body === "object" && body !== null && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
 }
 
-export async function ask(request: Request, c: Config, f: Fetch = fetch): Promise<Response> {
+export const ask = (request: Request, c: Config, f: Fetch = fetch) =>
+  forward(request, c, f, "/ask", askedOf, API_TIMEOUT_MS);
+
+export const askAgent = (request: Request, c: Config, f: Fetch = fetch) =>
+  forward(request, c, f, "/agent", agentAskedOf, AGENT_TIMEOUT_MS);
+
+async function forward(
+  request: Request,
+  c: Config,
+  f: Fetch,
+  path: string,
+  parse: (body: Body, c: Config) => Asked | null,
+  timeoutMs: number,
+): Promise<Response> {
   const session = signedIn(request, c);
   if (session instanceof Response) return session;
-  const asked = await askedOf(request, c);
+  const asked = parse(await bodyOf(request), c);
   if (asked === null) return problem(400, "question");
   const fresh = await freshAccess(session, c, f);
   if (fresh instanceof Response) return fresh;
 
   let upstream: Response;
   try {
-    upstream = await f(`${c.apiUrl}/ask`, {
+    upstream = await f(`${c.apiUrl}${path}`, {
       method: "POST",
       headers: {
         authorization: `Bearer ${fresh.access}`,
         "content-type": "application/json",
         accept: "text/event-stream",
       },
-      body: JSON.stringify(
-        asked.viewAs === null
-          ? { question: asked.question }
-          : { question: asked.question, view_as: asked.viewAs },
-      ),
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(API_TIMEOUT_MS)]),
+      body: JSON.stringify(asked),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]),
       cache: "no-store",
     });
   } catch {

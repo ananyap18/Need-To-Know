@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ask } from "./ask";
+import { ask, askAgent } from "./ask";
 import { sessionCookie } from "./auth";
 import { SESSION_COOKIE } from "./cookies";
 import { refreshTokens, usernameOf } from "./oidc";
@@ -182,5 +182,70 @@ describe("view as", () => {
     const stub = works();
     await ask(post({ question: "hi", view_as: null }), demo, stub.fetch);
     expect(stub.calls[1]?.init.body).toBe(JSON.stringify({ question: "hi" }));
+  });
+});
+
+describe("agent", () => {
+  const demo = testConfig({ viewAs: ["alice"] });
+  const agentPost = (payload: unknown) =>
+    new Request(`${c.appUrl}/api/agent`, {
+      method: "POST",
+      headers: { origin: c.appUrl, cookie: sessionHeader(), "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  const agentWorks = () =>
+    stubFetch({
+      "/token": () => tokenResponse({ access_token: fakeAccessToken("bob") }),
+      "/agent": () => sse(STREAM),
+    });
+
+  it("forwards the question and the signed turns as the user", async () => {
+    const stub = agentWorks();
+    const response = await askAgent(
+      agentPost({ question: " and next year? ", history: ["t1.mac", "t2.mac"], extra: 1 }),
+      c,
+      stub.fetch,
+    );
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(STREAM);
+    const api = stub.calls[1];
+    expect(api?.url).toBe(`${c.apiUrl}/agent`);
+    expect((api?.init.headers as Record<string, string>).authorization).toBe(`Bearer ${fakeAccessToken("bob")}`);
+    expect(api?.init.body).toBe(JSON.stringify({ question: "and next year?", history: ["t1.mac", "t2.mac"] }));
+  });
+
+  it("forwards a listed persona, and no empty history", async () => {
+    const stub = agentWorks();
+    await askAgent(agentPost({ question: "hi", view_as: "alice", history: [] }), demo, stub.fetch);
+    expect(stub.calls[1]?.init.body).toBe(JSON.stringify({ question: "hi", view_as: "alice" }));
+  });
+
+  it.each([
+    ["not a list", "t1.mac"],
+    ["too many turns", Array(7).fill("t.mac")],
+    ["a turn that isn't text", [7]],
+    ["an empty turn", [""]],
+    ["a huge turn", ["x".repeat(20_001)]],
+  ])("refuses history that is %s", async (_, history) => {
+    const stub = agentWorks();
+    expect((await askAgent(agentPost({ question: "hi", history }), c, stub.fetch)).status).toBe(400);
+    expect(stub.calls).toHaveLength(0);
+  });
+
+  it("refuses an unlisted persona and a bad question", async () => {
+    for (const payload of [{ question: "hi", view_as: "grace" }, { question: "" }]) {
+      const stub = agentWorks();
+      expect((await askAgent(agentPost(payload), demo, stub.fetch)).status).toBe(400);
+      expect(stub.calls).toHaveLength(0);
+    }
+  });
+
+  it("signs the user out when the API refuses the token, and hides API errors", async () => {
+    const out = stubFetch({ "/token": () => tokenResponse(), "/agent": () => sse("", 401) });
+    expect((await askAgent(agentPost({ question: "hi" }), c, out.fetch)).status).toBe(401);
+    const failed = stubFetch({ "/token": () => tokenResponse(), "/agent": () => sse("detail", 500) });
+    const response = await askAgent(agentPost({ question: "hi" }), c, failed.fetch);
+    expect(response.status).toBe(503);
+    expect(await response.text()).toBe('{"error":"unavailable"}');
   });
 });

@@ -30,6 +30,7 @@ describe("EventParser", () => {
             chunkId: citation.chunk_id,
             slug: "hr-pto-policy",
             title: "PTO policy",
+            private: false,
             heading: "Carry-over",
             lineStart: 3,
             lineEnd: 9,
@@ -60,8 +61,37 @@ describe("EventParser", () => {
   });
 });
 
+describe("agent events", () => {
+  const agentStream =
+    'event: step\ndata: {"action": "search", "outcome": "ok", "sources": 3}\n\n' +
+    'event: step\ndata: {"action": "get_compensation", "outcome": "signin", "sources": 0}\n\n' +
+    'event: answer\ndata: {"text": "Yes [S1], and your pay [P1]."}\n\n' +
+    'event: citations\ndata: [{"id": "S1", "slug": "hr-pto-policy", "title": "PTO policy", "private": false},' +
+    ' {"id": "P1", "slug": "pay-bob", "title": "Pay record", "private": true}]\n\n' +
+    'event: turn\ndata: {"token": "payload.mac"}\n\n' +
+    'event: done\ndata: {"found": true}\n\n';
+
+  it("reads steps, document-only citations and the signed turn", () => {
+    const events = new EventParser().push(agentStream);
+    expect(events.map((e) => e.type)).toEqual(["step", "step", "answer", "citations", "turn", "done"]);
+    expect(events[0]).toEqual({ type: "step", step: { action: "search", outcome: "ok", sources: 3 } });
+    expect(events[3]).toEqual({
+      type: "citations",
+      citations: [
+        expect.objectContaining({ id: "S1", private: false, chunkId: null, lineStart: null }),
+        expect.objectContaining({ id: "P1", slug: "pay-bob", private: true }),
+      ],
+    });
+    expect(events[4]).toEqual({ type: "turn", token: "payload.mac" });
+  });
+});
+
 describe("toEvent", () => {
   it.each([
+    ["step without a count", 'event: step\ndata: {"action": "search", "outcome": "ok"}'],
+    ["step with a fractional count", 'event: step\ndata: {"action": "search", "outcome": "ok", "sources": 1.5}'],
+    ["turn without a token", 'event: turn\ndata: {"token": 7}'],
+    ["agent citation without private", 'event: citations\ndata: [{"id": "S1", "slug": "a", "title": "b"}]'],
     ["unknown name", 'event: secret\ndata: {"text": "x"}'],
     ["broken JSON", "event: answer\ndata: {text"],
     ["answer without text", 'event: answer\ndata: {"found": true}'],

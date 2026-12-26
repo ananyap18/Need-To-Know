@@ -3,22 +3,53 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { splitAnswer } from "@/lib/answer-text";
-import { EventParser, type Citation } from "@/lib/sse";
+import { EventParser, type Citation, type Step } from "@/lib/sse";
 
 type Turn = {
   question: string;
+  agent: boolean;
+  steps: Step[];
   text: string;
   citations: Citation[];
   state: "streaming" | "done" | "error";
 };
 
 const MAX_QUESTION = 2000;
+const MAX_HISTORY = 6;
+
+/** How a step reads to a person: the tool, and anything other than plain success. */
+const TOOL_NAMES: Record<string, string> = {
+  search: "Searched the documents",
+  read_document: "Read a document",
+  list_related: "Looked for related documents",
+  get_compensation: "Looked up pay",
+};
+const OUTCOMES: Record<string, string> = {
+  not_found: "nothing found",
+  no_pay: "no pay record you may see",
+  signin: "needs you to sign in again",
+  unavailable: "the HR service is unavailable",
+  budget: "out of tool calls",
+  invalid_arguments: "the model asked badly",
+  bad_reply: "the model replied badly",
+};
+
+function describeStep(step: Step): string {
+  if (step.action === "answer") return step.outcome === "answer" ? "Wrote the answer" : "Answered";
+  const name = TOOL_NAMES[step.action] ?? step.action;
+  if (step.outcome === "ok") return step.sources ? `${name} (${step.sources} sources)` : name;
+  return `${name}: ${OUTCOMES[step.outcome] ?? step.outcome}`;
+}
 
 export function Chat({ user, personas }: { user: string; personas: string[] }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [viewAs, setViewAs] = useState("");
+  const [agent, setAgent] = useState(false);
+  // The agent's signed turns, oldest first, kept in memory only. The API rechecks each against
+  // what the user may see now; a new identity (view as) starts a new conversation.
+  const [history, setHistory] = useState<string[]>([]);
   const busy = useRef(false);
 
   const update = (index: number, change: (turn: Turn) => Turn) =>
@@ -32,12 +63,18 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
     setQuestion("");
     setSelected(null);
     const index = turns.length;
-    setTurns((all) => [...all, { question: asked, text: "", citations: [], state: "streaming" }]);
+    setTurns((all) => [
+      ...all,
+      { question: asked, agent, steps: [], text: "", citations: [], state: "streaming" },
+    ]);
+    const payload: Record<string, unknown> = { question: asked };
+    if (viewAs) payload.view_as = viewAs;
+    if (agent && history.length) payload.history = history;
     try {
-      const response = await fetch("/api/ask", {
+      const response = await fetch(agent ? "/api/agent" : "/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(viewAs ? { question: asked, view_as: viewAs } : { question: asked }),
+        body: JSON.stringify(payload),
       });
       if (response.status === 401) {
         window.location.reload();
@@ -51,7 +88,12 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
         const { done, value } = await reader.read();
         if (done) break;
         for (const message of parser.push(decoder.decode(value, { stream: true }))) {
-          if (message.type === "answer") {
+          if (message.type === "step") {
+            update(index, (turn) => ({ ...turn, steps: [...turn.steps, message.step] }));
+          } else if (message.type === "turn") {
+            const token = message.token;
+            setHistory((all) => [...all, token].slice(-MAX_HISTORY));
+          } else if (message.type === "answer") {
             update(index, (turn) => ({ ...turn, text: turn.text + message.text }));
           } else if (message.type === "citations") {
             update(index, (turn) => ({ ...turn, citations: message.citations }));
@@ -99,6 +141,7 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
             onChange={(e) => {
               setViewAs(e.target.value);
               setSelected(null);
+              setHistory([]);
             }}
             className="rounded border border-stone-300 bg-white px-2 py-1"
           >
@@ -124,6 +167,15 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
         {turns.map((turn, index) => (
           <article key={index} className="flex flex-col gap-2">
             <p className="self-end rounded-lg bg-stone-200 px-3 py-2">{turn.question}</p>
+            {turn.agent && turn.steps.length > 0 && (
+              <ol aria-label="Agent steps" className="flex flex-col gap-0.5 text-sm text-stone-500">
+                {turn.steps.map((step, i) => (
+                  <li key={i}>
+                    {i + 1}. {describeStep(step)}
+                  </li>
+                ))}
+              </ol>
+            )}
             <div aria-live={turn.state === "streaming" ? "polite" : "off"} className="leading-relaxed">
               {splitAnswer(turn.text, turn.citations).map((segment, i) =>
                 segment.kind === "text" ? (
@@ -167,7 +219,11 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
                 <strong>{source.title}</strong>
                 {source.heading && <div className="text-stone-600">{source.heading}</div>}
                 <div className="text-xs text-stone-500">
-                  {source.slug} · lines {source.lineStart}–{source.lineEnd}
+                  {source.private
+                    ? "Private: shown to you only, never kept in the conversation"
+                    : source.lineStart === null
+                      ? source.slug
+                      : `${source.slug} · lines ${source.lineStart}–${source.lineEnd}`}
                 </div>
               </li>
             ))}
@@ -175,7 +231,18 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
         )}
       </aside>
 
-      <form onSubmit={submit} className="flex gap-2">
+      <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-1 text-sm text-stone-600">
+          <input
+            type="checkbox"
+            checked={agent}
+            onChange={(e) => {
+              setAgent(e.target.checked);
+              setHistory([]);
+            }}
+          />
+          Agent (several steps, remembers this conversation)
+        </label>
         <label htmlFor="question" className="sr-only">
           Your question
         </label>

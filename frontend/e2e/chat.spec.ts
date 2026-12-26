@@ -41,3 +41,20 @@ test("viewing as alice shows what alice may see, and only while picked", async (
   await page.getByLabel("Demo: view as").selectOption("");
   expect(await ask(page, pot!.title)).not.toContain(pot!.slug);
 });
+
+test("the agent shows its steps and only sources the matrix allows, across turns", async ({ page }) => {
+  const { honeypots, allowed } = matrix();
+  const mine = new Set(allowed.bob);
+  await signIn(page, "bob");
+  await page.getByRole("checkbox", { name: /^Agent/ }).check();
+  const seen = new Set<string>();
+  for (const pot of honeypots) {
+    for (const slug of await ask(page, pot.title)) seen.add(slug);
+  }
+  expect([...seen].filter((slug) => !mine.has(slug))).toEqual([]);
+  await expect(page.getByRole("list", { name: "Agent steps" }).first()).toContainText("Searched the documents");
+  const text = await page.locator("body").innerText();
+  for (const pot of honeypots.filter((p) => !mine.has(p.slug))) {
+    expect(text, `${pot.slug}'s canary`).not.toContain(pot.canary);
+  }
+});

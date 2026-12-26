@@ -7,6 +7,7 @@ const cite = (id: string): Citation => ({
   chunkId: `chunk-${id}`,
   slug: "hr-pto-policy",
   title: "PTO policy",
+  private: false,
   heading: null,
   lineStart: 1,
   lineEnd: 2,
@@ -43,5 +44,13 @@ describe("splitAnswer", () => {
 
   it("handles empty text", () => {
     expect(splitAnswer("", [])).toEqual([]);
+  });
+
+  it("links the agent's pay markers when cited", () => {
+    expect(splitAnswer("Paid [P1].", [cite("P1")])).toEqual([
+      { kind: "text", text: "Paid " },
+      { kind: "source", id: "P1" },
+      { kind: "text", text: "." },
+    ]);
   });
 });

@@ -20,9 +20,11 @@ export async function signIn(page: Page, persona: Persona): Promise<void> {
   await expect(page.getByText("Signed in as")).toContainText(persona);
 }
 
-/** Asks in the chat and waits for the whole answer; returns the slugs in the sources panel. */
+/** Asks in the chat and waits for the whole answer; returns the slugs in the sources panel.
+ * Ticking "Agent" first makes the same call go to the agent. */
 export async function ask(page: Page, question: string): Promise<string[]> {
-  const done = page.waitForResponse((r) => r.url().endsWith("/api/ask"));
+  const agent = await page.getByRole("checkbox", { name: /^Agent/ }).isChecked();
+  const done = page.waitForResponse((r) => r.url().endsWith(agent ? "/api/agent" : "/api/ask"));
   await page.locator("#question").fill(question);
   await page.getByRole("button", { name: "Ask" }).click();
   await (await done).finished();
