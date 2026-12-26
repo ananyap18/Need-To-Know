@@ -1,0 +1,229 @@
+"""The tools an agent may call: `search`, `read_document` and `list_related` (D-048).
+
+Each tool takes its identity from `ToolContext`, never from its arguments. The model chooses the
+arguments, so none of them can name a user, a group or a role, and unknown arguments are
+refused. Every query runs as the app role inside `as_user`, so Row-Level Security decides what a
+tool can see (CLAUDE.md rule 1). A document the user may not see and one that doesn't exist get
+the same reply, so no tool can confirm that a hidden document exists.
+"""
+
+import re
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
+from uuid import UUID
+
+import psycopg
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from ntk.acl.identity import as_user
+from ntk.ingest.embedding import Embedder
+from ntk.search.engine import require_app_role, search
+from ntk.search.rerank import Reranker
+from ntk.seed.org import NAME
+
+JsonDict = dict[str, Any]
+
+NOT_FOUND: JsonDict = {"error": "not_found", "message": "No document you can see has that slug."}
+
+
+@dataclass(frozen=True)
+class ToolContext:
+    """Who is asking, and how to search. Set by the caller from the signed-in user, never by
+    the model. `conn` must act as the app role; `groups` narrows to the fresh token's groups."""
+
+    conn: psycopg.Connection[Any]
+    user_id: UUID
+    embedder: Embedder
+    reranker: Reranker | None = None
+    groups: Sequence[str] | None = None
+
+
+class _Args(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class SearchArgs(_Args):
+    query: str = Field(min_length=1, max_length=500, description="what to look for")
+    limit: int = Field(default=5, ge=1, le=10, description="how many passages to return")
+
+
+class ReadArgs(_Args):
+    slug: str = Field(pattern=NAME, max_length=200, description="a slug from an earlier result")
+    max_chars: int = Field(default=8000, ge=200, le=20000, description="cut the text here")
+
+
+class RelatedArgs(_Args):
+    slug: str = Field(pattern=NAME, max_length=200, description="a slug from an earlier result")
+    limit: int = Field(default=10, ge=1, le=20, description="how many items to return")
+
+
+# --- The tools --------------------------------------------------------------------------------
+
+
+def search_tool(ctx: ToolContext, args: SearchArgs) -> JsonDict:
+    """The passages that best match the query among those the user may see."""
+    hits = search(
+        ctx.conn,
+        ctx.user_id,
+        args.query,
+        embedder=ctx.embedder,
+        reranker=ctx.reranker,
+        limit=args.limit,
+        groups=ctx.groups,
+    )
+    return {
+        "results": [
+            {
+                "slug": h.slug,
+                "title": h.title,
+                "heading": h.heading,
+                "lines": f"{h.line_start}-{h.line_end}",
+                "text": h.text,
+            }
+            for h in hits
+        ]
+    }
+
+
+READ_SQL = "SELECT slug, kind, title, body FROM document WHERE slug = %(slug)s"
+
+
+def read_document(ctx: ToolContext, args: ReadArgs) -> JsonDict:
+    """A whole document the user may see, cut at a line end near `max_chars`."""
+    require_app_role(ctx.conn)
+    with as_user(ctx.conn, ctx.user_id, ctx.groups):
+        row = ctx.conn.execute(READ_SQL, {"slug": args.slug}).fetchone()
+    if row is None:
+        return NOT_FOUND
+    slug, kind, title, body = row
+    text, truncated = _cut(body, args.max_chars)
+    return {"slug": slug, "kind": kind, "title": title, "text": text, "truncated": truncated}
+
+
+def _cut(text: str, limit: int) -> tuple[str, bool]:
+    if len(text) <= limit:
+        return text, False
+    end = text.rfind("\n", 0, limit)
+    return text[: end if end > 0 else limit], True
+
+
+# Ticket ids (SEC-208) and slugs (runbook-leaked-credential-response) written in a document.
+TICKET_ID = re.compile(r"\b[A-Z][A-Z0-9]{1,6}-\d+\b")
+SLUG_LIKE = re.compile(r"\b[a-z0-9]+(?:-[a-z0-9]+)+\b")
+
+RELATED_SQL = """
+SELECT slug, title, kind, why FROM (
+    SELECT d.slug, d.title, d.kind, 1 AS rank, 'mentioned in it' AS why
+    FROM document d
+    WHERE d.slug = ANY (%(mentioned)s)
+  UNION ALL
+    SELECT d.slug, d.title, d.kind, 2, 'mentions it'
+    FROM document d
+    WHERE d.slug <> %(slug)s AND d.body ~ %(mentions)s
+  UNION ALL
+    SELECT d.slug, d.title, d.kind, 3, 'same collection'
+    FROM document d
+    WHERE d.slug <> %(slug)s
+      AND starts_with(d.source_uri, %(folder)s)
+      AND strpos(substr(d.source_uri, %(after)s), '/') = 0
+) related
+ORDER BY rank, slug
+"""
+
+
+def list_related(ctx: ToolContext, args: RelatedArgs) -> JsonDict:
+    """Documents the user may see that this one mentions, that mention it, or that sit beside
+    it in the same collection. Only asks about neighbours of a document the user may see."""
+    require_app_role(ctx.conn)
+    with as_user(ctx.conn, ctx.user_id, ctx.groups):
+        row = ctx.conn.execute(
+            "SELECT slug, kind, body, source_uri FROM document WHERE slug = %(slug)s",
+            {"slug": args.slug},
+        ).fetchone()
+        if row is None:
+            return NOT_FOUND
+        slug, kind, body, source_uri = row
+        mentioned = {m.lower() for m in TICKET_ID.findall(body)} | set(SLUG_LIKE.findall(body))
+        names = [slug, slug.upper()] if kind == "ticket" else [slug]
+        folder = source_uri.rsplit("/", 1)[0] + "/" if source_uri else None  # None: no siblings
+        rows = ctx.conn.execute(
+            RELATED_SQL,
+            {
+                "slug": slug,
+                "mentioned": sorted(mentioned - {slug}),
+                # Slugs match NAME (letters, digits, hyphens): nothing to escape in the pattern.
+                "mentions": rf"(^|[^A-Za-z0-9-])({'|'.join(names)})([^A-Za-z0-9-]|$)",
+                "folder": folder,
+                "after": len(folder) + 1 if folder else 0,
+            },
+        ).fetchall()
+    seen: set[str] = set()
+    related = []
+    for other, title, other_kind, why in rows:
+        if other not in seen:
+            seen.add(other)
+            related.append({"slug": other, "title": title, "kind": other_kind, "why": why})
+    return {"slug": slug, "related": related[: args.limit]}
+
+
+# --- Calling them by name, as a model does -----------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    description: str
+    args: type[_Args]
+    run: Callable[[ToolContext, Any], JsonDict]
+
+    def spec(self) -> JsonDict:
+        """The tool as a model sees it: name, description and a JSON schema of its arguments."""
+        return {
+            "name": self.name,
+            "description": self.description,
+            "parameters": self.args.model_json_schema(),
+        }
+
+
+TOOLS: Mapping[str, Tool] = {
+    t.name: t
+    for t in (
+        Tool(
+            "search",
+            "Search the documents, tickets and code you may see. Returns the best passages.",
+            SearchArgs,
+            search_tool,
+        ),
+        Tool(
+            "read_document",
+            "Read a whole document by its slug, to see more than a search passage.",
+            ReadArgs,
+            read_document,
+        ),
+        Tool(
+            "list_related",
+            "List documents linked to one by slug: those it mentions, those mentioning it, "
+            "and others in the same collection.",
+            RelatedArgs,
+            list_related,
+        ),
+    )
+}
+
+
+def call_tool(ctx: ToolContext, name: str, arguments: Mapping[str, Any]) -> JsonDict:
+    """Run tool `name` with the model's `arguments` as the context's user.
+
+    An unknown tool or bad arguments give an error result for the model to read, not an
+    exception: the model's mistakes shouldn't end the conversation.
+    """
+    tool = TOOLS.get(name)
+    if tool is None:
+        return {"error": "unknown_tool", "message": f"No tool named {name!r}."}
+    try:
+        args = tool.args.model_validate(dict(arguments))
+    except ValidationError as e:
+        problems = "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors())
+        return {"error": "invalid_arguments", "message": problems}
+    return tool.run(ctx, args)

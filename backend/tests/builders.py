@@ -58,11 +58,13 @@ def make_doc(
     kind: Literal["doc", "ticket", "code"] = "doc",
     title: str | None = None,
     body: str = "",
+    source_uri: str | None = None,
 ) -> UUID:
     return _one_id(
         conn,
-        "INSERT INTO document (slug, kind, title, body) VALUES (%s, %s, %s, %s) RETURNING id",
-        (slug, kind, title or slug.replace("-", " ").capitalize(), body),
+        "INSERT INTO document (slug, kind, title, body, source_uri) "
+        "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+        (slug, kind, title or slug.replace("-", " ").capitalize(), body, source_uri),
     )
 
 
