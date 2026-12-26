@@ -224,8 +224,11 @@ def _digit_runs(text: str) -> set[str]:
 
 
 def required_strings(source: str, checks: Checks, slug: str) -> list[str]:
-    """Strings a rewrite of `source` must contain as written: numbers, names and eval facts."""
-    found = dict.fromkeys(NUMBER.findall(source))
+    """Strings a rewrite of `source` must contain as written: identifiers, other items' slugs,
+    numbers, names and eval facts."""
+    found = dict.fromkeys(IDENTIFIER.findall(source))
+    found |= dict.fromkeys(sorted(s for s in checks.titles if s != slug and _names(s, source)))
+    found |= dict.fromkeys(NUMBER.findall(source))
     found |= dict.fromkeys(sorted(n for n in checks.names if n in source))
     found |= dict.fromkeys(f for f in checks.facts.get(slug, ()) if f.lower() in source.lower())
     return list(found)
@@ -299,7 +302,14 @@ def check_rewrite(
             title in rewrite and title not in source and len(title) >= 12
         ):
             found.append(f"mentions another item: {slug}")
+        # A slug the source names is a lead `list_related` follows (D-048): keep it verbatim.
+        if _names(slug, source) and not _names(slug, rewrite):
+            found.append(f"item dropped: {slug}")
     return found
+
+
+def _names(slug: str, text: str) -> bool:
+    return re.search(rf"(?<![\w-]){re.escape(slug)}(?![\w-])", text) is not None
 
 
 def rewrite_problems(manifest: Manifest, org: Org, root: Path = ITEMS_DIR) -> list[str]:

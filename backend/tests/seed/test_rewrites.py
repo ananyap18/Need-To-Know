@@ -26,6 +26,7 @@ from ntk.seed.rewrites import (
     RewriteStore,
     check_rewrite,
     item_texts,
+    required_strings,
     rewrite_problems,
     sha256,
 )
@@ -105,6 +106,15 @@ def test_a_rewrite_that_drops_an_identifier_is_refused(tmp_path: Path) -> None:
     rewrite = "Follow up in ticket 208 with #finance."
     found = check_rewrite(only(manifest), source, rewrite, CHECKS)
     assert "identifiers dropped: SEC-208" in found, found
+
+
+def test_a_rewrite_that_drops_another_items_slug_is_refused(tmp_path: Path) -> None:
+    manifest, _ = build(tmp_path, spec())
+    source = "The on-call followed runbook-schema-change-in-source."
+    rewrite = "The on-call followed the runbook for schema changes in the source system."
+    found = check_rewrite(only(manifest), source, rewrite, CHECKS)
+    assert "item dropped: runbook-schema-change-in-source" in found, found
+    assert "item dropped" not in " ".join(check_rewrite(only(manifest), source, source, CHECKS))
 
 
 def test_a_rewrite_shorter_than_its_source_is_refused(tmp_path: Path) -> None:
@@ -271,6 +281,12 @@ def test_the_source_reaches_the_model_as_marked_data(tmp_path: Path) -> None:
 def test_required_strings_are_quoted_not_joined_with_a_separator_the_model_copies() -> None:
     user = build_messages("T", None, "2x annual fees", must_contain=["2x", "annual fees"])[1]
     assert '"2x", "annual fees"' in user.content and "|" not in user.content
+
+
+def test_identifiers_and_other_items_slugs_are_required_strings() -> None:
+    source = "Followed runbook-schema-change-in-source; see DATA-106 and #incidents."
+    must = required_strings(source, CHECKS, "postmortem-x")
+    assert {"runbook-schema-change-in-source", "DATA-106", "#incidents"} <= set(must)
 
 
 def test_a_rewrite_edited_by_hand_is_ignored_and_reported(tmp_path: Path) -> None:
