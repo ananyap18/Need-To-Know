@@ -155,7 +155,7 @@ def create_app(
             make_model(
                 settings.llm_spec(),
                 ollama_url=settings.ollama_base_url,
-                groq_api_key=settings.groq_api_key.get_secret_value(),
+                api_keys=settings.hosted_api_keys(),
             ),
             make_embedder(settings.ntk_embedding_model),
             make_reranker(settings.ntk_reranker),

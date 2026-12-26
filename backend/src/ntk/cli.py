@@ -268,7 +268,7 @@ def _eval_answers(args: argparse.Namespace) -> int:
             model = make_model(
                 spec,
                 ollama_url=settings.ollama_base_url,
-                groq_api_key=settings.groq_api_key.get_secret_value(),
+                api_keys=settings.hosted_api_keys(),
             )
             print(f"Asking {model.name} {len(questions.questions)} questions...", flush=True)
             try:

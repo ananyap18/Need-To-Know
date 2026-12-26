@@ -26,8 +26,8 @@ Rules:
    about what else might exist.
 5. Reply with JSON only: {"found": true or false, "answer": "...", "citations": ["S1", ...]}."""
 
-# Structured output for providers that support a JSON schema (Ollama's `format`, Groq's strict
-# `json_schema`, which needs every property required and no others allowed).
+# Structured output for providers that support a JSON schema (Ollama's `format`, the hosted
+# providers' strict `json_schema`, which needs every property required and no others allowed).
 SCHEMA = {
     "type": "object",
     "properties": {

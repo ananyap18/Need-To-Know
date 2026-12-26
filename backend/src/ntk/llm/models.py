@@ -5,13 +5,14 @@
 - `FakeModel`: deterministic, for every unit and integration test (CLAUDE.md rule 5).
   `fake:cite-all` claims an answer citing every source it is shown: end-to-end tests start the
   API with it, so the sources a page shows are exactly what search let the user see.
-- `GroqModel`: open models on Groq's free tier (no card), for the public demo only (D-043).
-  Acme's data is fake; real company data would need a provider decision of its own.
+- `HostedModel`: a hosted model behind an OpenAI-compatible API, for the public demo only:
+  Google Gemini's free tier (D-047) or Groq's (D-043). Acme's data is fake; real company data
+  would need a provider decision of its own.
 - Claude can be added as another provider later.
 
-`make_model("ollama:<model>")`, `make_model("groq:<model>")`, `make_model("fake")` or
-`make_model("fake:cite-all")` picks one; the settings are `LLM_PROVIDER` and `LLM_MODEL` (and
-`GROQ_API_KEY` for Groq).
+`make_model("ollama:<model>")`, `make_model("gemini:<model>")`, `make_model("groq:<model>")`,
+`make_model("fake")` or `make_model("fake:cite-all")` picks one; the settings are `LLM_PROVIDER`
+and `LLM_MODEL` (and `GEMINI_API_KEY` or `GROQ_API_KEY` for a hosted one).
 """
 
 import json
@@ -145,29 +146,48 @@ class OllamaModel:
                     return
 
 
-GROQ_URL = "https://api.groq.com/openai/v1"
+@dataclass(frozen=True)
+class Provider:
+    label: str
+    base_url: str
+    key_name: str  # the setting in .env that holds its API key
 
 
-class GroqModel:
-    """A model on Groq's OpenAI-compatible API (https://console.groq.com/docs/api-reference).
+# Hosted providers with an OpenAI-compatible chat API and a free tier without a card.
+PROVIDERS: Mapping[str, Provider] = {
+    # https://ai.google.dev/gemini-api/docs/openai
+    "gemini": Provider(
+        "Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY"
+    ),
+    # https://console.groq.com/docs/api-reference
+    "groq": Provider("Groq", "https://api.groq.com/openai/v1", "GROQ_API_KEY"),
+}
+
+
+class HostedModel:
+    """A model on a hosted provider's OpenAI-compatible chat API (`PROVIDERS`).
 
     The API key is sent only in the Authorization header and never appears in errors or logs.
-    With a schema it asks for strict `json_schema` output, which Groq supports on some models
-    (e.g. `openai/gpt-oss-20b`); a 429 means the free tier's limit was hit.
+    With a schema it asks for strict `json_schema` output; a 429 means the free tier's limit
+    was hit.
     """
 
     def __init__(
         self,
+        provider: str,
         model: str,
         api_key: str,
-        base_url: str = GROQ_URL,
+        base_url: str | None = None,
         *,
         timeout: float = 60.0,
         temperature: float = 0.0,
     ) -> None:
+        about = PROVIDERS[provider]
         if not api_key:
-            raise ValueError("GROQ_API_KEY is not set: add it to .env (see .env.example)")
-        self.name = f"groq:{model}"
+            raise ValueError(f"{about.key_name} is not set: add it to .env (see .env.example)")
+        self.name = f"{provider}:{model}"
+        self._label = about.label
+        base_url = base_url or about.base_url
         self._model = model
         self._key = api_key
         self._url = base_url.rstrip("/") + "/chat/completions"
@@ -204,7 +224,7 @@ class GroqModel:
                 detail = e.read().decode(errors="replace")[:200]
                 raise ModelError(f"{self.name}: HTTP {e.code}: {detail}") from e
         except (urllib.error.URLError, TimeoutError) as e:
-            raise ModelError(f"{self.name}: can't reach Groq ({type(e).__name__})") from e
+            raise ModelError(f"{self.name}: can't reach {self._label} ({type(e).__name__})") from e
 
     def complete(self, messages: Sequence[Message], *, schema: JsonSchema | None = None) -> str:
         with self._request(messages, stream=False, schema=schema) as response:
@@ -240,9 +260,14 @@ class UnknownModel(ValueError):
 
 
 def make_model(
-    spec: str, *, ollama_url: str = "http://localhost:11434", groq_api_key: str = ""
+    spec: str,
+    *,
+    ollama_url: str = "http://localhost:11434",
+    api_keys: Mapping[str, str] | None = None,
 ) -> ChatModel:
-    """`fake`, `fake:cite-all`, `ollama:<model>` (e.g. `ollama:qwen3:4b`) or `groq:<model>`."""
+    """`fake`, `fake:cite-all`, `ollama:<model>` (e.g. `ollama:qwen3:4b`) or `<provider>:<model>`
+    for a hosted provider in `PROVIDERS` (e.g. `gemini:gemini-3.8-flash`). `api_keys` maps
+    provider names to their keys."""
     if spec == "fake":
         return FakeModel()
     if spec == "fake:cite-all":
@@ -250,8 +275,9 @@ def make_model(
     provider, _, model = spec.partition(":")
     if provider == "ollama" and model:
         return OllamaModel(model, ollama_url)
-    if provider == "groq" and model:
-        return GroqModel(model, groq_api_key)
+    if provider in PROVIDERS and model:
+        return HostedModel(provider, model, (api_keys or {}).get(provider, ""))
+    hosted = ", ".join(f"'{name}:<model>'" for name in PROVIDERS)
     raise UnknownModel(
-        f"unknown model {spec!r}: use 'fake', 'fake:cite-all', 'ollama:<model>' or 'groq:<model>'"
+        f"unknown model {spec!r}: use 'fake', 'fake:cite-all', 'ollama:<model>' or {hosted}"
     )

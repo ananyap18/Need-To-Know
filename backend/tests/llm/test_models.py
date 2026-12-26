@@ -11,8 +11,9 @@ import pytest
 
 from ntk.config import Settings
 from ntk.llm.models import (
+    PROVIDERS,
     FakeModel,
-    GroqModel,
+    HostedModel,
     Message,
     ModelError,
     OllamaModel,
@@ -60,8 +61,8 @@ def test_settings_name_the_model(provider: str, model: str, spec: str) -> None:
 class Stub:
     """A stand-in for a model server: records requests, replies from a script.
 
-    `lines` are sent as JSON lines (Ollama); `raw` replaces them with exact bytes (Groq's JSON
-    or server-sent events), and `headers` are added to the reply.
+    `lines` are sent as JSON lines (Ollama); `raw` replaces them with exact bytes (a hosted
+    API's JSON or server-sent events), and `headers` are added to the reply.
     """
 
     def __init__(self) -> None:
@@ -165,13 +166,20 @@ def test_an_unreachable_server_is_a_model_error() -> None:
 KEY = "test-key-not-real"
 
 
-def test_groq_complete_asks_for_strict_json_with_the_key_in_the_header(
-    stub: tuple[Stub, str],
+@pytest.fixture(params=sorted(PROVIDERS))
+def provider(request: pytest.FixtureRequest) -> str:
+    """Each hosted provider: they share one OpenAI-compatible client."""
+    name: str = request.param
+    return name
+
+
+def test_hosted_complete_asks_for_strict_json_with_the_key_in_the_header(
+    stub: tuple[Stub, str], provider: str
 ) -> None:
     state, url = stub
     state.raw = json.dumps({"choices": [{"message": {"content": '{"answer": "hi"}'}}]}).encode()
     schema = {"type": "object", "properties": {"answer": {"type": "string"}}}
-    assert GroqModel("m", KEY, url).complete(ASK, schema=schema) == '{"answer": "hi"}'
+    assert HostedModel(provider, "m", KEY, url).complete(ASK, schema=schema) == '{"answer": "hi"}'
     (sent,) = state.requests
     assert sent["path"] == "/chat/completions" and sent["authorization"] == f"Bearer {KEY}"
     assert sent["model"] == "m" and sent["stream"] is False and sent["temperature"] == 0.0
@@ -182,33 +190,44 @@ def test_groq_complete_asks_for_strict_json_with_the_key_in_the_header(
     assert sent["messages"][1] == {"role": "user", "content": "Hello?"}
 
 
-def test_groq_streams_server_sent_events_until_done(stub: tuple[Stub, str]) -> None:
+def test_hosted_streams_server_sent_events_until_done(
+    stub: tuple[Stub, str], provider: str
+) -> None:
     state, url = stub
     events = [{"choices": [{"delta": {"content": p}}]} for p in ("Hel", "lo", "")]
     state.raw = (
         b"".join(b"data: " + json.dumps(e).encode() + b"\n\n" for e in events)
         + b"data: [DONE]\n\ndata: ignored\n\n"
     )
-    assert list(GroqModel("m", KEY, url).stream(ASK)) == ["Hel", "lo"]
+    assert list(HostedModel(provider, "m", KEY, url).stream(ASK)) == ["Hel", "lo"]
     assert state.requests[0]["stream"] is True and "response_format" not in state.requests[0]
 
 
-def test_groq_errors_never_show_the_key(stub: tuple[Stub, str]) -> None:
+def test_hosted_errors_never_show_the_key(stub: tuple[Stub, str], provider: str) -> None:
     state, url = stub
     state.status, state.raw, state.headers = 429, b"{}", {"retry-after": "2"}
     with pytest.raises(ModelError, match=r"rate limited \(retry after 2s\)") as limited:
-        GroqModel("m", KEY, url).complete(ASK)
+        HostedModel(provider, "m", KEY, url).complete(ASK)
     state.status, state.raw, state.headers = 401, b'{"error": "invalid key"}', {}
     with pytest.raises(ModelError, match="HTTP 401") as refused:
-        GroqModel("m", KEY, url).complete(ASK)
+        HostedModel(provider, "m", KEY, url).complete(ASK)
     state.status, state.raw = 200, b'{"choices": []}'
     with pytest.raises(ModelError, match="no message content"):
-        GroqModel("m", KEY, url).complete(ASK)
+        HostedModel(provider, "m", KEY, url).complete(ASK)
     for error in (limited.value, refused.value):
         assert KEY not in str(error)
 
 
-def test_groq_needs_a_key() -> None:
-    with pytest.raises(ValueError, match="GROQ_API_KEY"):
-        make_model("groq:openai/gpt-oss-20b")
-    assert make_model("groq:openai/gpt-oss-20b", groq_api_key=KEY).name == "groq:openai/gpt-oss-20b"
+def test_each_hosted_provider_needs_its_own_key(provider: str) -> None:
+    spec = f"{provider}:some-model"
+    with pytest.raises(ValueError, match=PROVIDERS[provider].key_name):
+        make_model(spec)
+    others = {name: KEY for name in PROVIDERS if name != provider}
+    with pytest.raises(ValueError, match=PROVIDERS[provider].key_name):
+        make_model(spec, api_keys=others)
+    assert make_model(spec, api_keys={provider: KEY}).name == spec
+
+
+def test_a_hosted_model_defaults_to_its_providers_address() -> None:
+    gemini = HostedModel("gemini", "gemini-3.8-flash", KEY)
+    assert gemini._url == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"

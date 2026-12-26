@@ -33,7 +33,9 @@ class Settings(BaseSettings):
     # ("cite-all" for the fake that cites every source, used by end-to-end tests).
     llm_provider: str = "ollama"
     llm_model: str = ""
-    # Groq's API key, for LLM_PROVIDER=groq (the public demo's free hosted model, D-043).
+    # Hosted models for the public demo (ntk.llm.models.PROVIDERS): LLM_PROVIDER=gemini (D-047)
+    # or groq (D-043) with that provider's key.
+    gemini_api_key: SecretStr = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
     # Where Ollama listens: this machine only (never expose it; it has no authentication).
     ollama_base_url: str = "http://localhost:11434"
@@ -70,6 +72,13 @@ class Settings(BaseSettings):
         if not self.llm_model:
             raise ValueError("LLM_MODEL is not set: add it to .env (see .env.example)")
         return f"{self.llm_provider}:{self.llm_model}"
+
+    def hosted_api_keys(self) -> dict[str, str]:
+        """Hosted providers' API keys by provider name, for `make_model`."""
+        return {
+            "gemini": self.gemini_api_key.get_secret_value(),
+            "groq": self.groq_api_key.get_secret_value(),
+        }
 
     def api_conninfo(self, dbname: str | None = None) -> str | None:
         """Connection string for the API's login role, or None if its password isn't set.
