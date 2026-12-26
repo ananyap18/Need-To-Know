@@ -16,20 +16,9 @@ from ntk.acl.matrix import PERSONAS, Matrix, pay_item
 from ntk.agent.hr import HrClient, HrUnavailable
 from ntk.agent.tools import NO_PAY, TOOLS, ToolContext, call_tool
 from ntk.ingest.embedding import make_embedder
+from tests.agent.conftest import HR_URL, Calls, via
 from tests.builders import Conn
 from tests.conftest import Token
-
-HR_URL = "http://testserver"  # the TestClient's own host
-Calls = list[tuple[str, dict[str, str]]]
-
-
-def _via(hr: TestClient, calls: Calls) -> Callable[[str, Mapping[str, str]], tuple[int, bytes]]:
-    def fetch(url: str, headers: Mapping[str, str]) -> tuple[int, bytes]:
-        calls.append((url, dict(headers)))
-        response = hr.get(url, headers=dict(headers))
-        return response.status_code, response.content
-
-    return fetch
 
 
 @pytest.fixture
@@ -50,7 +39,7 @@ def pay_of(db: Conn, hr: TestClient, token: Token) -> Callable[..., Any]:
         client = HrClient(
             HR_URL,
             access if access is not None else token(viewer),
-            fetch or _via(hr, calls if calls is not None else []),
+            fetch or via(hr, calls if calls is not None else []),
         )
         ctx = ToolContext(db, uuid4(), make_embedder("fake"), hr=client)
         return call_tool(ctx, "get_compensation", {"employee": employee})

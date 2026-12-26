@@ -2,7 +2,7 @@
 
 import json
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -15,42 +15,13 @@ from ntk.agent.loop import AgentResult, run_agent
 from ntk.agent.tools import ToolContext
 from ntk.answer.answer import NO_ANSWER
 from ntk.ingest.embedding import make_embedder
-from ntk.llm.models import FakeModel, Message
+from ntk.llm.models import FakeModel
+from tests.agent.conftest import answer, call, cite_all, script
 from tests.builders import Conn, grant, make_doc, make_user
 from tests.roles import app_role
 
 MATRIX = load_matrix()
 POTS = [i for i in MATRIX.manifest.items if i.canary]
-SOURCE_ID = re.compile(r'<source id="([SP]\d+)"')
-
-Reply = str | dict[str, Any] | Callable[[Sequence[Message]], dict[str, Any]]
-
-
-def call(action: str, **arguments: Any) -> dict[str, Any]:
-    return {"thought": "", "action": action, "arguments": json.dumps(arguments)}
-
-
-def answer(text: str, citations: Sequence[str], found: bool = True) -> dict[str, Any]:
-    return {"action": "answer", "found": found, "answer": text, "citations": list(citations)}
-
-
-def cite_all(messages: Sequence[Message]) -> dict[str, Any]:
-    """Claim an answer citing every source id the model was ever shown."""
-    ids = list(dict.fromkeys(i for m in messages for i in SOURCE_ID.findall(m.content)))
-    return answer(" ".join(f"Fact [{i}]." for i in ids), ids)
-
-
-def script(*replies: Reply, then: Reply | None = None) -> FakeModel:
-    """A fake model replying with `replies` in order, then `then` forever."""
-    queue = list(replies)
-
-    def reply(messages: Sequence[Message]) -> str:
-        nxt = queue.pop(0) if queue else then
-        assert nxt is not None, "the script ran out"
-        value = nxt(messages) if callable(nxt) else nxt
-        return value if isinstance(value, str) else json.dumps(value)
-
-    return FakeModel(reply)
 
 
 @pytest.fixture
