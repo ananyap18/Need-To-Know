@@ -2,6 +2,14 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-26 — Chapter 4 merged; Chapter 5: agent tools
+- **Merged:** Chapter 4 into `main` (with your OK) after the full backend suite, frontend checks, all 10 browser tests and a review agent (no blocking issues). From the review: the hosted client refuses redirects (urllib would resend the API key) and maps non-JSON replies to a 503; `/ask` keeps a rotated session cookie on errors; `ntk rewrite` gets the hosted keys. Two follow-ups went to Chapter 9 (no localhost redirects in the hosted realm; the password script's command-line passwords).
+- **CI was red on `main`:** a new Pillow advisory (GHSA-rr9w-vmjp-9cg9, ImageMath) with no fixed release. Pillow only comes via fastembed and we never use it, so CI ignores that one advisory with the reason in MEMORY.md, to remove once fixed. The fix is on the Chapter 5 branch, green in CI; `main` stays red until it's merged.
+- **Done (Chapter 5):** `ntk.agent.tools`: `search`, `read_document` and `list_related`, called by name with validated arguments (D-048). Identity only from the caller's context; RLS filters every query; hidden equals missing.
+- **Checked:** every persona × honeypot for reading (allowed exactly per the matrix, otherwise the same reply as a made-up slug); every visible item's related list within the matrix; honeypot searches; token groups narrow all three tools; tools refuse an admin connection; extra arguments (`user_id`, `groups`), bad slugs and unknown tools get an error result. A mutation dropping the token groups fails the tests.
+- **Found:** Acme's items don't mention each other, so `list_related` only finds siblings on Acme; planned as a data task before the multi-step tests.
+- **Next:** `get_compensation` (pay from the mock HR service with the user's own token).
+
 ## 2026-12-26 — Chapter 4: Gemini as the demo's hosted model
 - **Done:** you couldn't sign in to Groq's console, so the demo model is now Google Gemini's free tier (D-047), keyed from Google AI Studio with your Google account. The Groq client became `HostedModel`, one OpenAI-compatible client for both; `gemini:<model>` and `groq:<model>` both work, and its tests run for each provider.
 - **Checked:** lint, types, model/API/answer tests; against a stub server only.

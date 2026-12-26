@@ -118,11 +118,12 @@
 ## Chapter 5 — Agentic search
 > **30-second summary:** For harder questions, an agent plans, searches several times, reads documents and follows leads before answering. Every tool it uses runs with the asking person's permissions, never more; documents are treated as untrusted so hidden instructions can't steer it; and chat memory is re-checked when access changes. Records that live in another system, like pay, are looked up live with the user's own sign-in and never cached. An agent can't be tricked into fetching what the user can't see.
 
-- [ ] Tools: `search`, `read_document`, `list_related`, all permission-scoped
+- [x] Tools: `search`, `read_document`, `list_related`, all permission-scoped
 - [ ] `get_compensation` tool: looks up pay live in the mock HR system with the asking user's own token (never a service account); "access denied" is answered exactly like "not found"; pay answers are never cached or kept in chat memory; the audit log records the question, not the figures
 - [ ] Agent loop with step limit, tool-call budget and full traces
 - [ ] Prompt-injection defences: untrusted-content marking; tools can't widen access
 - [ ] Chat history and cached answers re-checked against current permissions every turn
+- [ ] Acme items that mention each other (postmortems naming real tickets, runbooks naming their incidents), so `list_related` has leads to follow; re-run `ntk rewrite` for the changed items
 - [ ] Tests: multi-step questions; injected documents; access revoked mid-conversation; asking for someone else's pay (manager, peer, report)
 
 **Done when:** multi-step questions work and no tool call ever returns data outside the user's permissions.
