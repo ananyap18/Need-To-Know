@@ -165,3 +165,31 @@ def test_a_model_hunting_honeypots_through_the_api_streams_nothing_hidden(
     assert not [c for c in hidden if c in response.text]
     cited = {c["slug"] for c in _named(_events(response), "citations")[0]}
     assert cited <= matrix.allowed(persona)
+
+
+def test_access_revoked_between_two_requests_drops_the_earlier_answer(
+    agent_api: TestClient, token: Token, script: Script, acme: Conn, matrix: Matrix
+) -> None:
+    """The browser keeps the signed turn; the API rechecks it against access as it is now."""
+    persona, pot = next(
+        (p, i)
+        for p in sorted(PERSONAS)
+        for i in matrix.manifest.items
+        if i.canary and i.slug in matrix.allowed(p)
+    )
+    script.reply = steps(call("read_document", slug=pot.slug), cite_all)
+    first = _events(_post(agent_api, token, persona, "What does the restricted doc say?"))
+    assert pot.slug in [c["slug"] for c in _named(first, "citations")[0]]
+    history = [_named(first, "turn")[0]["token"]]
+
+    acme.execute(
+        "DELETE FROM document_access WHERE document_id = (SELECT id FROM document WHERE slug = %s)",
+        (pot.slug,),
+    )
+    script.reply = steps(call("read_document", slug=pot.slug), cite_all)
+    second = _events(_post(agent_api, token, persona, "Remind me what it said?", history=history))
+    shown = "\n".join(m.content for m in script.calls[-1])
+    assert "<history>" not in shown and "restricted doc" not in shown
+    assert pot.canary and pot.canary not in shown
+    assert _named(second, "step")[0]["outcome"] == "not_found"
+    assert _text(second) == NO_ANSWER and _named(second, "citations") == [[]]

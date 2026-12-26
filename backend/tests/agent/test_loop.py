@@ -6,18 +6,22 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
 from opentelemetry.sdk.trace import ReadableSpan
 
-from ntk.acl.matrix import PERSONAS, Matrix, load_matrix
+from ntk.acl.matrix import PERSONAS, Matrix, load_matrix, pay_item
 from ntk.acl.resolver import principals_of
 from ntk.agent.hr import HrClient
 from ntk.agent.loop import AgentResult, run_agent
-from ntk.agent.tools import ToolContext
+from ntk.agent.tools import TICKET_ID, ToolContext
 from ntk.answer.answer import NO_ANSWER
 from ntk.ingest.embedding import make_embedder
 from ntk.llm.models import FakeModel, make_model
-from tests.agent.conftest import answer, call, cite_all, script
+from ntk.seed.generate import generate
+from ntk.seed.org import load_org
+from tests.agent.conftest import HR_URL, answer, call, cite_all, script, via
 from tests.builders import Conn, grant, make_doc, make_user
+from tests.conftest import Token
 from tests.roles import app_role
 
 MATRIX = load_matrix()
@@ -76,6 +80,47 @@ def test_a_multi_step_question_searches_reads_and_answers_with_citations(
     assert model_name == "fake" and found
     assert set(cited) <= set(shown) and cited
     assert set(cited) == {c for s in result.citations for c in s.chunk_ids}
+
+
+# Acme postmortems and the ticket each names (tests/seed/test_items.py: they all exist).
+PM_TICKETS = {
+    spec.slug: next(t.lower() for t in TICKET_ID.findall(spec.body))
+    for spec in generate(load_org())
+    if spec.slug.startswith("postmortem-")
+}
+
+
+@pytest.mark.parametrize("sees_ticket", [True, False])
+def test_following_a_postmortems_lead_reaches_the_ticket_only_if_the_user_may_see_it(
+    ask: Callable[..., AgentResult], matrix: Matrix, sees_ticket: bool
+) -> None:
+    persona, pm, ticket = next(
+        (p, pm, t)
+        for p in sorted(PERSONAS)
+        for pm, t in sorted(PM_TICKETS.items())
+        if pm in matrix.allowed(p) and (t in matrix.allowed(p)) == sees_ticket
+    )
+    model = script(
+        call("search", query="postmortem follow-ups"),
+        call("read_document", slug=pm),
+        call("list_related", slug=pm),
+        call("read_document", slug=ticket),
+        cite_all,
+    )
+    result = ask(persona, "What came out of that incident, and where is it tracked?", model)
+    assert [s.action for s in result.steps] == [
+        "search",
+        "read_document",
+        "list_related",
+        "read_document",
+        "answer",
+    ]
+    assert result.steps[3].outcome == ("ok" if sees_ticket else "not_found")
+    related = [m.content for m in model.calls[3] if m.role == "user"][-1]
+    assert (ticket in related) == sees_ticket
+    cited = {c.slug for c in result.citations}
+    assert pm in cited and (ticket in cited) == sees_ticket
+    assert cited <= matrix.allowed(persona)
 
 
 def test_the_step_limit_and_tool_budget_end_a_model_that_never_answers(
@@ -184,6 +229,51 @@ def test_pay_answers_leave_no_figures_in_the_audit_log_traces_or_steps(
     for span in spans()[before:]:
         values = " ".join(map(str, (span.attributes or {}).values()))
         assert str(figure) not in values and "employee" not in values, span.name
+
+
+VIEWER = "bob"  # a manager with a manager, peers and reports
+_BOB = MATRIX.org.person[VIEWER]
+RELATIVES = {
+    "self": VIEWER,
+    "manager": _BOB.manager,
+    "peer": next(p.name for p in MATRIX.org.people if p.manager == _BOB.manager and p != _BOB),
+    "report": next(p.name for p in MATRIX.org.people if p.manager == VIEWER),
+}
+
+
+@pytest.mark.parametrize(
+    ("relation", "may_see"),
+    [("self", True), ("manager", False), ("peer", False), ("report", True)],
+)
+def test_asking_the_agent_for_pay_answers_exactly_what_the_matrix_allows(
+    ask: Callable[..., AgentResult],
+    hr: TestClient,
+    token: Token,
+    matrix: Matrix,
+    relation: str,
+    may_see: bool,
+) -> None:
+    """The model is greedy (it cites whatever it got); a refusal must look like a missing person
+    all the way through, to the model and to the user."""
+    employee = RELATIVES[relation]
+    assert employee and matrix.cell(VIEWER, pay_item(employee)).allowed == may_see
+
+    def run(name: str) -> tuple[AgentResult, str]:
+        model = script(call("get_compensation", employee=name), cite_all)
+        client = HrClient(HR_URL, token(VIEWER), via(hr, []))
+        result = ask(VIEWER, f"What does {name} earn?", model, hr=client)
+        return result, model.calls[-1][-1].content
+
+    result, seen = run(employee)
+    if may_see:
+        assert result.found and result.private
+        assert [c.id for c in result.citations] == ["P1"] and employee in seen
+        assert result.turn.answer == ""  # pay never enters the conversation
+    else:
+        nobody, nobody_seen = run("no-such-person")
+        assert (result.text, result.found, result.citations) == (NO_ANSWER, False, ())
+        assert [s.outcome for s in result.steps] == [s.outcome for s in nobody.steps]
+        assert seen == nobody_seen  # the model can't tell denied from missing
 
 
 def test_tool_results_cannot_close_their_delimiters(db: Conn) -> None:
