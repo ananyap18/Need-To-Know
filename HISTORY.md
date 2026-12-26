@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-26 — Chapter 5: prompt-injection defences
+- **Done:** answers from the agent and from `/ask` keep no images and only links that appear exactly in a source the model was shown, so an injected page can't make an answer carry data out through an address (D-051). The web app shows answers as plain text, but MCP and other clients may render markdown.
+- **Checked:** a fake model that obeys every instruction it reads: told to read a hidden document (directly, with `user_id`, via related items, by canary), to look up someone else's pay, and to send bob's notes out in a link. It got "not found" for each hidden thing, invalid arguments for the identity, HR's "no record" for the pay, and its answer lost the tracking image and the exfiltration link. Also: a question or document can't forge delimiters or sources; identity-like arguments (`as`, `role`, `groups`, `view_as`) are refused. Disabling the link filter fails the test.
+- **Found on the way:** the first version would have kept a link copied verbatim from the attacker's page. That's harmless for data (the attacker wrote it), but an image at a fixed address is still a read receipt, so images go entirely.
+- **Next:** re-check chat history and cached answers against current permissions every turn.
+
 ## 2026-12-26 — Chapter 5: the agent loop
 - **Done:** `run_agent` plans and calls tools as the asking user, then answers with checked citations (D-050). A step limit (8) and a tool-call budget (6) end runaway loops; every step is traced without text; the audit log records the chunks the model was shown and cited. Pay results never reach the audit log, traces or the step list, and the result says when a run saw pay so memory and caches can skip it. `ntk agent --as <user> "question"` runs it from the command line and prints each step.
 - **Checked:** with a scripted fake model: a search → read → answer run; the limits; bad replies; citations of sources never shown; tool results that try to close their delimiters; pay kept out of the audit log and traces (two mutations fail the tests). The main leak test: a model hunting all honeypots by slug, canary and neighbours, as every persona, is shown and cites only what that persona may see.
