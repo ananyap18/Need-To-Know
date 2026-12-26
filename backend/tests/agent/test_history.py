@@ -2,13 +2,13 @@
 
 import json
 from collections.abc import Callable
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
 
 from ntk.acl.matrix import PERSONAS, Matrix, load_matrix
 from ntk.acl.resolver import principals_of
-from ntk.agent.history import MAX_AGE, MAX_TURNS, Turn, recheck, sign, verify
+from ntk.agent.history import MAX_AGE, MAX_TOKEN, MAX_TURNS, Turn, recheck, sign, verify
 from ntk.agent.hr import HrClient
 from ntk.agent.loop import AgentResult, run_agent
 from ntk.agent.tools import ToolContext
@@ -25,12 +25,11 @@ POTS = [i for i in MATRIX.manifest.items if i.canary]
 PTO = "handbook-paid-time-off"
 
 
-def _chunks(acme: Conn, slug: str) -> tuple[UUID, ...]:
-    rows = acme.execute(
-        "SELECT c.id FROM chunk c JOIN document d ON d.id = c.document_id WHERE d.slug = %s",
+def _revoke(acme: Conn, slug: str) -> None:
+    acme.execute(
+        "DELETE FROM document_access WHERE document_id = (SELECT id FROM document WHERE slug = %s)",
         (slug,),
-    ).fetchall()
-    return tuple(r[0] for r in rows)
+    )
 
 
 def _ctx(acme: Conn, person: str, groups: list[str] | None = None) -> ToolContext:
@@ -49,7 +48,7 @@ def first_turn(acme: Conn) -> Turn:
     """Bob asks about holidays; the answer cites the paid time off handbook."""
     model = script(call("read_document", slug=PTO), cite_all)
     result = _run(_ctx(acme, "bob"), "How many holidays do I get?", model, [])
-    assert result.found and result.turn.cited
+    assert result.found and result.turn.shown == (PTO,)
     return result.turn
 
 
@@ -62,7 +61,7 @@ def _shown(model: FakeModel) -> str:
 
 def test_a_signed_turn_comes_back_only_for_its_user_and_unchanged() -> None:
     bob, other = uuid4(), uuid4()
-    turn = Turn("q?", "a [S1].", (uuid4(),))
+    turn = Turn("q?", "a [S1].", ("some-doc",))
     token = sign(turn, bob, KEY, now=1000)
     assert verify(token, bob, KEY, now=1000 + MAX_AGE) == turn
     assert verify(token, other, KEY, now=1000) is None
@@ -109,10 +108,7 @@ def test_a_follow_up_sees_the_earlier_answer_while_access_is_unchanged(
 def test_revoking_access_mid_conversation_drops_the_answer_built_on_it(
     acme: Conn, first_turn: Turn
 ) -> None:
-    acme.execute(
-        "DELETE FROM document_access WHERE document_id = (SELECT id FROM document WHERE slug = %s)",
-        (PTO,),
-    )
+    _revoke(acme, PTO)
     model = script(answer("", [], found=False))
     result = _run(_ctx(acme, "bob"), "And how many carry over?", model, [first_turn])
     assert first_turn.question not in _shown(model) and "<history>" not in _shown(model)
@@ -131,10 +127,56 @@ def test_a_turn_citing_a_hidden_honeypot_never_reaches_the_model(
 ) -> None:
     ctx = _ctx(acme, persona)
     for pot in POTS:
-        turn = Turn(f"about {pot.slug}?", f"{pot.canary} [S1]", _chunks(acme, pot.slug))
+        turn = Turn(f"about {pot.slug}?", f"{pot.canary} [S1]", (pot.slug,))
         with app_role(acme):
             kept = recheck(ctx, [turn])
         assert kept == ([turn] if matrix.cell(persona, pot.slug).allowed else []), pot.slug
+
+
+def test_an_answer_rests_on_what_it_was_shown_not_only_what_it_cited(acme: Conn) -> None:
+    """The review's case: the model reads two documents, writes from both, cites one. Losing
+    the uncited one must still drop the answer from the conversation."""
+    hidden = "handbook-expenses-and-reimbursements"
+    model = script(
+        call("read_document", slug=hidden),
+        call("read_document", slug=PTO),
+        answer("Facts from both [S2].", ["S2"]),
+    )
+    first = _run(_ctx(acme, "bob"), "Expenses and holidays?", model, []).turn
+    assert first.answer and first.shown == tuple(sorted({hidden, PTO}))
+    _revoke(acme, hidden)
+    follow_up = script(answer("", [], found=False))
+    _run(_ctx(acme, "bob"), "And then?", follow_up, [first])
+    assert "<history>" not in _shown(follow_up)
+
+
+def test_a_follow_up_rests_on_the_earlier_answers_it_was_shown(
+    acme: Conn, first_turn: Turn
+) -> None:
+    """A second answer may repeat the first; revoking the first's document drops both."""
+    model = script(call("read_document", slug="handbook-expenses-and-reimbursements"), cite_all)
+    second = _run(_ctx(acme, "bob"), "And expenses?", model, [first_turn]).turn
+    assert PTO in second.shown
+    _revoke(acme, PTO)
+    follow_up = script(answer("", [], found=False))
+    _run(_ctx(acme, "bob"), "And then?", follow_up, [first_turn, second])
+    assert "<history>" not in _shown(follow_up)
+
+
+def test_a_turn_never_signs_longer_than_the_api_accepts() -> None:
+    bob = uuid4()
+    for answer_text in ("é" * 20_000, "word " * 10_000):
+        turn = Turn("q?", answer_text, ("some-doc",))
+        token = sign(turn, bob, KEY)
+        back = verify(token, bob, KEY)
+        assert len(token) <= MAX_TOKEN and back is not None
+        assert back.answer and answer_text.startswith(back.answer) and back.shown == turn.shown
+    huge = Turn("q?", "a", tuple(f"doc-{i}" for i in range(5_000)))
+    assert verify(sign(huge, bob, KEY), bob, KEY) == Turn("q?", "", ())
+
+
+def test_a_non_ascii_token_is_ignored_not_an_error() -> None:
+    assert verify("abc.é", uuid4(), KEY) is None
 
 
 def test_only_the_last_turns_are_kept_and_answers_resting_on_nothing_lose_their_text(

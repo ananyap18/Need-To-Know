@@ -32,6 +32,7 @@ from ntk.answer.answer import NO_ANSWER
 from ntk.answer.links import keep_known_links
 from ntk.audit.log import record_answer
 from ntk.llm.models import ChatModel, Message
+from ntk.search.engine import require_app_role
 from ntk.tracing import tracer
 
 MAX_STEPS = 8  # model replies per question
@@ -77,7 +78,7 @@ SCHEMA: JsonDict = {
 }
 
 _TAG = re.compile(
-    r"</?\s*(source|question|tool_result|related|error|history|turn|asked|answered)\b",
+    r"<\s*/?\s*(source|question|tool_result|related|error|history|turn|asked|answered)\b",
     re.IGNORECASE,
 )
 _MARKER = re.compile(r"\s*\[([SP]\d+)\]")
@@ -258,13 +259,14 @@ def _history(turns: Sequence[Turn]) -> str:
     return "<history>\n" + "\n".join(lines) + "\n</history>\n\n" if lines else ""
 
 
-def _turn(
-    question: str, found: bool, text: str, citations: Sequence[Source], private: bool
-) -> Turn:
-    cited = tuple(dict.fromkeys(c for s in citations if not s.private for c in s.chunk_ids))
-    if private or not found or not cited:
+def _turn(question: str, found: bool, text: str, run: _Run, earlier: Sequence[Turn]) -> Turn:
+    """What a follow-up may build on. The answer may repeat anything the model was shown, cited
+    or not, earlier answers included: the turn rests on all of those documents (D-052)."""
+    if run.private or not found:
         return Turn(question, "", ())
-    return Turn(question, text, cited)
+    shown = [s.slug for s in run.sources.values() if not s.private]
+    shown += [slug for t in earlier for slug in t.shown]
+    return Turn(question, text, tuple(sorted(set(shown))))
 
 
 def run_agent(
@@ -282,6 +284,7 @@ def run_agent(
     `history` holds earlier turns (verified with `ntk.agent.history.verify`); they are
     re-checked against the user's current access before the model sees any of them.
     """
+    require_app_role(ctx.conn)  # before history or citations are checked, not at the first tool
     run = _Run()
     earlier = recheck(ctx, history) if history else []
     messages = [
@@ -317,7 +320,8 @@ def run_agent(
                     break
                 tool = TOOLS[reply.action]
                 arguments = _arguments(reply.arguments)
-                shown_args = None if tool.private else arguments
+                # After pay was seen, any argument may echo it: keep none from then on.
+                shown_args = None if tool.private or run.private else arguments
                 if calls >= max_tool_calls:
                     outcome = "budget"
                     feedback = "<error>No tool calls left: answer now.</error>"
@@ -333,8 +337,9 @@ def run_agent(
                     feedback, ids = _render(tool.name, content, run)
                     run.steps.append(Step(tool.name, shown_args, outcome, ids))
                     step_span.set_attribute("ntk.sources", len(ids))
-                if not tool.private and arguments is not None:
-                    step_span.set_attribute("ntk.arguments", json.dumps(arguments))
+                if arguments is not None and not tool.private:
+                    # Names only: values are model-written and may echo documents or pay.
+                    step_span.set_attribute("ntk.argument_names", sorted(arguments))
                 step_span.set_attribute("ntk.outcome", outcome)
                 messages.append(Message("user", feedback))
         span.set_attribute("ntk.steps", len(run.steps))
@@ -360,5 +365,5 @@ def run_agent(
         steps=tuple(run.steps),
         sources=tuple(run.sources.values()),
         private=run.private,
-        turn=_turn(question, found, text, citations, run.private),
+        turn=_turn(question, found, text, run, earlier),
     )

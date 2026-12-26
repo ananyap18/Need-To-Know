@@ -4,6 +4,7 @@ import json
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any
 
+import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
@@ -111,6 +112,9 @@ def test_pay_is_asked_with_the_callers_own_token_and_never_comes_back_in_a_turn(
     first = _named(events, "step")[0]
     assert first == {"action": "get_compensation", "outcome": "ok", "sources": 1}
     assert len(hr_calls) == 1 and hr_calls[0][0].endswith("/pay/bob")
+    sent = hr_calls[0][1]["Authorization"].removeprefix("Bearer ")
+    claims = jwt.decode(sent, options={"verify_signature": False})
+    assert claims["preferred_username"] == "bob"  # the caller's own token, as HR received it
     assert figure in _text(events)
     bob = acme.execute("SELECT id FROM principal WHERE name = 'bob'").fetchone()
     assert bob is not None

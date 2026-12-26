@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field
 import ntk
 from ntk.acl.admin import NotAdmin, explain_for_admin
 from ntk.acl.resolver import Principal, UnknownDocument, UnknownUser
-from ntk.agent.history import MAX_TURNS, sign, verify
+from ntk.agent.history import MAX_TOKEN, MAX_TURNS, sign, verify
 from ntk.agent.hr import Fetch, HrClient, urllib_fetch
 from ntk.agent.loop import AgentResult, run_agent
 from ntk.agent.tools import ToolContext
@@ -82,7 +82,7 @@ class AgentRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=MAX_QUESTION)
     # Earlier turns, as the `turn` events of earlier answers gave them (oldest first).
-    history: list[Annotated[str, Field(max_length=20_000)]] = Field(
+    history: list[Annotated[str, Field(max_length=MAX_TOKEN)]] = Field(
         default_factory=list, max_length=MAX_TURNS
     )
     view_as: str | None = Field(default=None, min_length=1, max_length=64)
