@@ -107,9 +107,9 @@
   - [x] Deterministic `fake:cite-all` answer model the API can be started with (shared with the unit tests' fake)
   - [x] Playwright setup: pinned dependency, config, `npm run e2e`; sampled personas get throwaway Keycloak passwords held in memory and removed afterwards
   - [x] Tests: sign-in and sign-out; each sampled persona × honeypot shows only matrix-allowed sources; "view as"; the explainer for Lucia vs everyone else
-- [ ] Free hosted model tier for the live demo, behind the model interface: Groq (D-043)
-  - [x] `groq:<model>` client with strict JSON output, tested against a stub server
-  - [ ] Check it with a real key: `ntk eval answers --model groq:openai/gpt-oss-20b` (needs your free Groq key in `.env`)
+- [ ] Free hosted model tier for the live demo, behind the model interface: Google Gemini (D-047; Groq kept as an alternative, D-043)
+  - [x] OpenAI-compatible hosted client (`gemini:<model>`, `groq:<model>`) with strict JSON output, tested against a stub server
+  - [ ] Check it with a real key: `ntk eval answers --model gemini:gemini-3.8-flash` (needs your free Gemini key in `.env`)
 - [x] Richer Acme item text generated locally with the chosen model; relax the fixture drift test for rewritten text (from Chapters 1 and 3)
   - [x] Re-seed and re-run `ntk eval retrieval` and `ntk eval answers` on the richer text
 

@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-26 — Chapter 4: Gemini as the demo's hosted model
+- **Done:** you couldn't sign in to Groq's console, so the demo model is now Google Gemini's free tier (D-047), keyed from Google AI Studio with your Google account. The Groq client became `HostedModel`, one OpenAI-compatible client for both; `gemini:<model>` and `groq:<model>` both work, and its tests run for each provider.
+- **Checked:** lint, types, model/API/answer tests; against a stub server only.
+- **You need to:** get a key at https://aistudio.google.com/apikey, run `infra/scripts/make-env.sh --add-missing`, paste it into `.env` as `GEMINI_API_KEY`, and tell me. I'll run `ntk eval answers --model gemini:gemini-3.8-flash`.
+
 ## 2026-12-21 — Chapter 4: evals on the richer Acme text
 - **Done:** removed the background agent's worktree, branch and Postgres container (its rewrites matched ours exactly), reloaded the local seed with the rewritten text (with your OK; local audit rows deleted again) and re-ran both evals.
 - **Retrieval:** unchanged within noise. jina + MiniLM-L-6 is R@5 0.87 (was 0.87), MRR 0.80 (was 0.79); the same three questions miss. D-025/D-028 stand. Still 1,269 chunks: sections fit one chunk each, so the chunks just got longer.
