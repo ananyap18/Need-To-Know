@@ -2,6 +2,7 @@
 
 - `GET /health`: liveness only.
 - `POST /ask`: a cited answer for the signed-in user, streamed as server-sent events.
+- `POST /agent`: the same through the agent (several tool calls; follow-ups with signed history).
 - `POST /admin/explain`: why someone can or can't see a document; search admins only.
 
 `/ask` takes the user's identity only from a verified Keycloak access token, reaches the
@@ -26,6 +27,10 @@ from pydantic import BaseModel, ConfigDict, Field
 import ntk
 from ntk.acl.admin import NotAdmin, explain_for_admin
 from ntk.acl.resolver import Principal, UnknownDocument, UnknownUser
+from ntk.agent.history import MAX_TURNS, sign, verify
+from ntk.agent.hr import Fetch, HrClient, urllib_fetch
+from ntk.agent.loop import AgentResult, run_agent
+from ntk.agent.tools import ToolContext
 from ntk.answer.answer import NO_ANSWER, Answer, Citation, answer
 from ntk.api.auth import Identity, InvalidToken, KeyResolver, identity_from, jwks_resolver
 from ntk.api.db import DatabaseNotConfigured, connect_app
@@ -70,6 +75,16 @@ class AskRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=MAX_QUESTION)
     # Demo only: ask as this persona. Refused unless the server lists the name (NTK_DEMO_VIEW_AS).
+    view_as: str | None = Field(default=None, min_length=1, max_length=64)
+
+
+class AgentRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=MAX_QUESTION)
+    # Earlier turns, as the `turn` events of earlier answers gave them (oldest first).
+    history: list[Annotated[str, Field(max_length=20_000)]] = Field(
+        default_factory=list, max_length=MAX_TURNS
+    )
     view_as: str | None = Field(default=None, min_length=1, max_length=64)
 
 
@@ -127,12 +142,39 @@ def answer_events(result: Answer) -> Iterator[str]:
     yield _event("done", {"found": result.found})
 
 
+def agent_events(result: AgentResult, turn: str | None) -> Iterator[str]:
+    """The agent's steps, the answer in pieces, citations, the signed turn, then `done`.
+
+    Steps name the tool and its outcome only: no arguments, so a pay lookup's subject isn't
+    echoed either.
+    """
+    for step in result.steps:
+        yield _event(
+            "step", {"action": step.action, "outcome": step.outcome, "sources": len(step.sources)}
+        )
+    words = result.text.split(" ")
+    for start in range(0, len(words), PIECE_WORDS):
+        piece = " ".join(words[start : start + PIECE_WORDS])
+        yield _event("answer", {"text": piece if start == 0 else " " + piece})
+    yield _event(
+        "citations",
+        [
+            {"id": c.id, "slug": c.slug, "title": c.title, "private": c.private}
+            for c in result.citations
+        ],
+    )
+    if turn is not None:
+        yield _event("turn", {"token": turn})
+    yield _event("done", {"found": result.found})
+
+
 def create_app(
     settings: Settings | None = None,
     *,
     resolve_key: KeyResolver | None = None,
     connection: ConnectionFactory | None = None,
     components: Components | None = None,
+    hr_fetch: Fetch | None = None,
 ) -> FastAPI:
     """The app. Tests pass fakes; by default models load on the first question, not at startup."""
     settings = settings or get_settings()
@@ -218,6 +260,59 @@ def create_app(
             raise UNAVAILABLE from None
         return StreamingResponse(
             answer_events(result),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.post("/agent", tags=["answers"])
+    def agent(
+        body: AgentRequest,
+        who: Annotated[Identity, Depends(caller)],
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    ) -> StreamingResponse:
+        if body.view_as is not None and body.view_as not in settings.demo_view_as:
+            raise FORBIDDEN  # same reply whether the feature is off or the name isn't listed
+        try:
+            chat, embed, rerank = load_components()
+        except (ValueError, ModelError):
+            raise UNAVAILABLE from None
+        key = settings.ntk_history_key.get_secret_value()
+        # Pay is asked with the caller's own token; viewing as a persona never lends theirs.
+        hr = None
+        if credentials is not None and body.view_as is None:
+            hr = HrClient(settings.hr_base_url, credentials.credentials, hr_fetch or urllib_fetch())
+        turn: str | None = None
+        try:
+            with open_connection() as conn:
+                row = conn.execute(
+                    "SELECT ntk_user_id(%s)", [body.view_as or who.username]
+                ).fetchone()
+                user_id = row[0] if row else None
+                if user_id is None:  # signed in, but not an Acme user: they may see nothing
+                    result = AgentResult(NO_ANSWER, False, (), (), ())
+                else:
+                    history = [t for t in (verify(h, user_id, key) for h in body.history) if t]
+                    ctx = ToolContext(
+                        conn,
+                        user_id,
+                        embed,
+                        rerank,
+                        groups=None if body.view_as else who.groups,
+                        hr=hr,
+                    )
+                    result = run_agent(
+                        ctx,
+                        body.question,
+                        model=chat,
+                        history=history,
+                        acted_by=who.username if body.view_as else None,
+                    )
+                    if key:
+                        turn = sign(result.turn, user_id, key)
+        except (DatabaseNotConfigured, ModelError, psycopg.OperationalError):
+            raise UNAVAILABLE from None
+        return StreamingResponse(
+            agent_events(result, turn),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-store"},
         )
