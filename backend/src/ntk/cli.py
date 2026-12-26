@@ -261,6 +261,7 @@ def _eval_answers(args: argparse.Namespace) -> int:
     reranker = make_reranker(settings.ntk_reranker)
     questions = load_answer_questions()
     scores = []
+    failed = 0
     with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
         people = {q.person for q in questions.questions}
         users = {p: principals_of(conn, p)[p].id for p in people}
@@ -283,16 +284,18 @@ def _eval_answers(args: argparse.Namespace) -> int:
                         pace=args.pace,
                     )
                 )
-            except ModelError as e:
+            except ModelError as e:  # report it and still score the other models
                 print(f"{model.name} failed: {e}", file=sys.stderr)
-                return 1
+                failed += 1
+    if not scores:
+        return 1
     print(format_table(scores))
     for score in scores:
         for o in score.outcomes:
             if not o.ok:
                 print(f"{score.model} {o.id}: {o.reason}")
     print(f"Report: {save_report(scores)}")
-    return 0
+    return 1 if failed else 0
 
 
 def _db_api_password(args: argparse.Namespace) -> int:
