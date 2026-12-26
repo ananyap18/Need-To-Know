@@ -29,6 +29,9 @@ JsonDict = dict[str, Any]
 
 NOT_FOUND: JsonDict = {"error": "not_found", "message": "No document you can see has that slug."}
 
+# Keys starting with "_" are for the server (chunk ids for the audit log), never for the model.
+INTERNAL = "_"
+
 
 @dataclass(frozen=True)
 class ToolContext:
@@ -90,13 +93,19 @@ def search_tool(ctx: ToolContext, args: SearchArgs) -> JsonDict:
                 "heading": h.heading,
                 "lines": f"{h.line_start}-{h.line_end}",
                 "text": h.text,
+                "_chunk_id": h.chunk_id,
             }
             for h in hits
         ]
     }
 
 
-READ_SQL = "SELECT slug, kind, title, body FROM document WHERE slug = %(slug)s"
+READ_SQL = """
+SELECT d.slug, d.kind, d.title, d.body,
+       ARRAY(SELECT c.id FROM chunk c WHERE c.document_id = d.id ORDER BY c.line_start)
+FROM document d
+WHERE d.slug = %(slug)s
+"""
 
 
 def read_document(ctx: ToolContext, args: ReadArgs) -> JsonDict:
@@ -106,9 +115,16 @@ def read_document(ctx: ToolContext, args: ReadArgs) -> JsonDict:
         row = ctx.conn.execute(READ_SQL, {"slug": args.slug}).fetchone()
     if row is None:
         return NOT_FOUND
-    slug, kind, title, body = row
+    slug, kind, title, body, chunk_ids = row
     text, truncated = _cut(body, args.max_chars)
-    return {"slug": slug, "kind": kind, "title": title, "text": text, "truncated": truncated}
+    return {
+        "slug": slug,
+        "kind": kind,
+        "title": title,
+        "text": text,
+        "truncated": truncated,
+        "_chunk_ids": list(chunk_ids),
+    }
 
 
 def _cut(text: str, limit: int) -> tuple[str, bool]:
