@@ -50,7 +50,11 @@ jobs:
         run: uv sync --locked
       - name: Known vulnerabilities (pip-audit, from the Python Packaging Authority)
         # Audits the installed, locked packages. `ntk` itself is skipped: it isn't on PyPI.
-        run: uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages --progress-spinner off
+        # Ignored, each until a fixed release exists (MEMORY.md, "Ignored advisories"):
+        # GHSA-rr9w-vmjp-9cg9: Pillow ImageMath; Pillow comes only via fastembed, text only.
+        run: >-
+          uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages --progress-spinner off
+          --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Lint
         run: uv run ruff check .
       - name: Format

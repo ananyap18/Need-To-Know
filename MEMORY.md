@@ -110,6 +110,8 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - CI pins actions by commit hash with the version in a comment; update hash and comment together.
 - The GitHub CLI is signed in through the macOS keychain. The user's terminal sets `GH_TOKEN`, which overrides it there; to re-authenticate use `env -u GH_TOKEN gh auth login`.
 - `httpx2` is the real successor of `httpx` (same author, `pydantic/httpx2` repo, imported by Starlette's test client), checked on 2026-12-18. Not a typosquat.
+- Ignored advisories (CI's pip-audit `--ignore-vuln`): remove each as soon as a fixed release exists, then `uv lock --upgrade-package <name>`.
+  - GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940, published 2026-12-22): Pillow 13.0.0 `ImageMath` integer division can crash. No fixed release on 2026-12-26. Pillow comes only through fastembed and NeedToKnow embeds text only; nothing imports PIL.
 - `pip-audit -r requirements.txt` builds a temporary venv, and `ensurepip` crashes on this Mac. Audit the installed environment instead: `uvx pip-audit@2.10.1 --path .venv/lib/python3.12/site-packages` (from `backend/`).
 - Updating a pinned image: change the tag and the digest together; get the multi-platform digest with `docker buildx imagetools inspect <image:tag>`.
 - The Render service deploys whatever branch the Blueprint is linked to; `branch:` in `render.yaml` and the Blueprint's branch in the Render dashboard must move to `main` together after a chapter merges. `HEAD /health` returns 405 (GET only); point uptime checks at GET.
