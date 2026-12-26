@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-26 — Chapter 5: the agent loop
+- **Done:** `run_agent` plans and calls tools as the asking user, then answers with checked citations (D-050). A step limit (8) and a tool-call budget (6) end runaway loops; every step is traced without text; the audit log records the chunks the model was shown and cited. Pay results never reach the audit log, traces or the step list, and the result says when a run saw pay so memory and caches can skip it. `ntk agent --as <user> "question"` runs it from the command line and prints each step.
+- **Checked:** with a scripted fake model: a search → read → answer run; the limits; bad replies; citations of sources never shown; tool results that try to close their delimiters; pay kept out of the audit log and traces (two mutations fail the tests). The main leak test: a model hunting all honeypots by slug, canary and neighbours, as every persona, is shown and cites only what that persona may see.
+- **Tried for real:** granite4:3b and gemini-3.5-flash-lite both answered the vacation question correctly with citations. On a two-part runbook question, Gemini was right and granite answered from one search passage and got the escalation contact wrong.
+- **Next:** prompt-injection defences (untrusted-content marking is in; tools can't widen access), then re-checking chat history against current permissions.
+
 ## 2026-12-26 — Chapter 5: pay lookups for the agent
 - **Done:** `get_compensation` asks the HR system live with the asking user's own token (D-049): no service account, no cache, and "not allowed" looks exactly like "no such person". Its results are marked private, for the agent loop to keep out of memory, caches, traces and the audit log. `HR_BASE_URL` joins `.env.example`. The no-redirect opener is now shared (`ntk.net`) and also protects the user's token.
 - **Checked:** against the real mock HR app for every persona × every employee (own, manager's, peer's, reports' pay all match the matrix); bob's own token on every call, every call reaching HR; expired or foreign tokens ask to sign in; HR errors, odd replies and redirects say unavailable without showing the token; odd names (`../admin`, `bob?all=1`) never reach HR.

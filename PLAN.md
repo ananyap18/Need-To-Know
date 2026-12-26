@@ -120,7 +120,7 @@
 
 - [x] Tools: `search`, `read_document`, `list_related`, all permission-scoped
 - [x] `get_compensation` tool: looks up pay live in the mock HR system with the asking user's own token (never a service account); "access denied" is answered exactly like "not found"; pay answers are never cached or kept in chat memory; the audit log records the question, not the figures
-- [ ] Agent loop with step limit, tool-call budget and full traces; private tools' results (pay) never enter memory, caches, traces or the audit log (tested there)
+- [x] Agent loop with step limit, tool-call budget and full traces; private tools' results (pay) never enter memory, caches, traces or the audit log (tested there)
 - [ ] Prompt-injection defences: untrusted-content marking; tools can't widen access
 - [ ] Chat history and cached answers re-checked against current permissions every turn
 - [ ] Acme items that mention each other (postmortems naming real tickets, runbooks naming their incidents), so `list_related` has leads to follow; re-run `ntk rewrite` for the changed items

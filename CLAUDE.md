@@ -25,6 +25,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 ## Commands (available once the Chapter 0 tooling task lands)
 - Tests: `cd backend && uv run pytest`
 - Search as a user (RLS applies): `cd backend && uv run ntk search --as bob "hiring plan"`
+- Ask the agent as a user (RLS applies; prints each step; no pay lookups without a sign-in token): `cd backend && uv run ntk agent --as bob "how many vacation days carry over?"` (`--model gemini:gemini-3.5-flash-lite` or `ollama:granite4:3b`)
 - Compare embedding models: `cd backend && uv run ntk eval retrieval` (downloads models once into `.cache/fastembed`; report in `evals/runs/`)
 - Time search with and without RLS: `cd backend && uv run ntk eval latency` (report in `evals/runs/`)
 - Compare answer models (needs Ollama running locally): `cd backend && uv run ntk eval answers --model ollama:granite4:3b` (repeatable; report in `evals/runs/`)
