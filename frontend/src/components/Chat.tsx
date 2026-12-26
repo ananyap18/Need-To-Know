@@ -16,6 +16,7 @@ type Turn = {
 
 const MAX_QUESTION = 2000;
 const MAX_HISTORY = 6;
+const MAX_TURN_TOKEN = 20_000; // the server never signs longer; never send what it would refuse
 
 /** How a step reads to a person: the tool, and anything other than plain success. */
 const TOOL_NAMES: Record<string, string> = {
@@ -50,7 +51,14 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
   // The agent's signed turns, oldest first, kept in memory only. The API rechecks each against
   // what the user may see now; a new identity (view as) starts a new conversation.
   const [history, setHistory] = useState<string[]>([]);
+  // Bumped on every reset, so a turn still streaming from before it is dropped, not kept.
+  const conversation = useRef(0);
   const busy = useRef(false);
+
+  function startOver() {
+    conversation.current += 1;
+    setHistory([]);
+  }
 
   const update = (index: number, change: (turn: Turn) => Turn) =>
     setTurns((all) => all.map((turn, i) => (i === index ? change(turn) : turn)));
@@ -67,6 +75,7 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
       ...all,
       { question: asked, agent, steps: [], text: "", citations: [], state: "streaming" },
     ]);
+    const mine = conversation.current;
     const payload: Record<string, unknown> = { question: asked };
     if (viewAs) payload.view_as = viewAs;
     if (agent && history.length) payload.history = history;
@@ -92,7 +101,9 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
             update(index, (turn) => ({ ...turn, steps: [...turn.steps, message.step] }));
           } else if (message.type === "turn") {
             const token = message.token;
-            setHistory((all) => [...all, token].slice(-MAX_HISTORY));
+            if (conversation.current === mine && token.length <= MAX_TURN_TOKEN) {
+              setHistory((all) => [...all, token].slice(-MAX_HISTORY));
+            }
           } else if (message.type === "answer") {
             update(index, (turn) => ({ ...turn, text: turn.text + message.text }));
           } else if (message.type === "citations") {
@@ -141,7 +152,7 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
             onChange={(e) => {
               setViewAs(e.target.value);
               setSelected(null);
-              setHistory([]);
+              startOver();
             }}
             className="rounded border border-stone-300 bg-white px-2 py-1"
           >
@@ -238,7 +249,7 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
             checked={agent}
             onChange={(e) => {
               setAgent(e.target.checked);
-              setHistory([]);
+              startOver();
             }}
           />
           Agent (several steps, remembers this conversation)
