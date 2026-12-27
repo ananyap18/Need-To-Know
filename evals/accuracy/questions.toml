@@ -9,7 +9,7 @@
 # `topic` groups questions for reports. Drafted by Claude from the item texts, worded unlike
 # the items; tests check every slug, fact and persona's access, and rewrites must keep the facts.
 
-# --- Handbook -----------------------------------------------------------------------------------
+# --- handbook ----------------------------------------------------------------------------------
 
 [[questions]]
 id = "hb-pension-match"
@@ -240,3 +240,1431 @@ topic = "handbook"
 kind = "none"
 as = "chen"
 query = "How many months of sabbatical can I take after five years?"
+
+# --- runbooks -------------------------------------------------------------------------------------
+
+[[questions]]
+id = "rb-ci-escalation"
+topic = "runbooks"
+kind = "answer"
+as = "chen"
+query = "If the CI pipeline is still broken after half an hour, who should I escalate to?"
+relevant = ["runbook-ci-pipeline-outage"]
+expect = ["Fatima Zahra"]
+
+[[questions]]
+id = "rb-ci-threshold"
+topic = "runbooks"
+kind = "answer"
+as = "quinn"
+query = "At what error rate should the on-call be paged for a CI outage?"
+relevant = ["runbook-ci-pipeline-outage"]
+expect = ["7%"]
+
+[[questions]]
+id = "rb-terraform-escalation"
+topic = "runbooks"
+kind = "answer"
+as = "quinn"
+query = "Who is the escalation contact when a Terraform state lock isn't cleared within 30 minutes?"
+relevant = ["runbook-terraform-state-lock"]
+expect = ["Chen Wei"]
+
+[[questions]]
+id = "rb-cert-threshold"
+topic = "runbooks"
+kind = "answer"
+as = "bob"
+query = "What error rate triggers a page during a certificate renewal problem?"
+relevant = ["runbook-certificate-renewal"]
+expect = ["8%"]
+
+[[questions]]
+id = "rb-gateway-escalation"
+topic = "runbooks"
+kind = "answer"
+as = "bob"
+query = "Who do we escalate to if scaling the API gateway doesn't fix things in time?"
+relevant = ["runbook-scaling-the-api-gateway"]
+expect = ["Gabriel Souza"]
+
+[[questions]]
+id = "rb-postgres-escalation"
+topic = "runbooks"
+kind = "answer"
+as = "chen"
+query = "Who gets pulled in when a Postgres failover drags on past 30 minutes?"
+relevant = ["runbook-postgres-failover"]
+expect = ["Bob Tanaka"]
+
+[[questions]]
+id = "rb-node-rotation-threshold"
+topic = "runbooks"
+kind = "answer"
+as = "chen"
+query = "How high must the error rate be, and for how long, before paging during Kubernetes node rotation?"
+relevant = ["runbook-kubernetes-node-rotation"]
+expect = ["2%", "5 minutes"]
+
+[[questions]]
+id = "rb-stuck-payouts-fix"
+topic = "runbooks"
+kind = "answer"
+as = "lucia"
+query = "How do we mitigate payouts that are stuck?"
+relevant = ["runbook-stuck-payouts"]
+expect = ["payout scheduler", "replay"]
+
+[[questions]]
+id = "rb-settlement-escalation"
+topic = "runbooks"
+kind = "answer"
+as = "chen"
+query = "Who is the escalation contact for a settlement file mismatch?"
+relevant = ["runbook-settlement-file-mismatch"]
+expect = ["Kofi Mensah"]
+
+[[questions]]
+id = "rb-chargeback-threshold"
+topic = "runbooks"
+kind = "answer"
+as = "lucia"
+query = "At what error rate do we page for chargeback import failures?"
+relevant = ["runbook-chargeback-import-failure"]
+expect = ["9%"]
+
+[[questions]]
+id = "rb-key-rotation-escalation"
+topic = "runbooks"
+kind = "answer"
+as = "lucia"
+query = "Who do I escalate an unresolved key rotation problem to?"
+relevant = ["runbook-key-rotation"]
+expect = ["Mateo Rossi"]
+
+[[questions]]
+id = "rb-phishing-threshold"
+topic = "runbooks"
+kind = "answer"
+as = "lucia"
+query = "What error rate should make us page the security on-call during phishing triage?"
+relevant = ["runbook-phishing-report-triage"]
+expect = ["3%"]
+
+[[questions]]
+id = "rb-warehouse-mitigation"
+topic = "runbooks"
+kind = "answer"
+as = "ravi"
+query = "What's the fix when a warehouse load fails?"
+relevant = ["runbook-warehouse-load-failure"]
+expect = ["checkpoint"]
+
+[[questions]]
+id = "rb-schema-escalation"
+topic = "runbooks"
+kind = "answer"
+as = "ravi"
+query = "Who should I escalate to if a schema change in a source keeps breaking things after 30 minutes?"
+relevant = ["runbook-schema-change-in-source"]
+expect = ["Pia Schneider"]
+
+[[questions]]
+id = "rb-fraud-rollback-threshold"
+topic = "runbooks"
+kind = "answer"
+as = "ravi"
+query = "At what error rate do we page the Data on-call for a fraud model rollback?"
+relevant = ["runbook-fraud-model-rollback"]
+expect = ["5%"]
+
+[[questions]]
+id = "rb-access-review-escalation"
+topic = "runbooks"
+kind = "answer"
+as = "chen"
+query = "Who handles escalation in the access review runbook?"
+relevant = ["runbook-access-review"]
+expect = ["Lucia Ferreira"]
+
+[[questions]]
+id = "rb-hidden-kira-payouts"
+topic = "runbooks"
+kind = "hidden"
+as = "kira"
+query = "How do engineers mitigate stuck payouts?"
+relevant = ["runbook-stuck-payouts"]
+
+[[questions]]
+id = "rb-hidden-maya-postgres"
+topic = "runbooks"
+kind = "hidden"
+as = "maya"
+query = "Who is escalated to during a Postgres failover?"
+relevant = ["runbook-postgres-failover"]
+
+[[questions]]
+id = "rb-hidden-quinn-refunds"
+topic = "runbooks"
+kind = "hidden"
+as = "quinn"
+query = "At what error rate does the refund backlog runbook page the on-call?"
+relevant = ["runbook-refund-backlog"]
+
+[[questions]]
+id = "rb-none-search-cluster"
+topic = "runbooks"
+kind = "none"
+as = "chen"
+query = "Which runbook covers an Elasticsearch cluster outage?"
+
+
+# --- design ---------------------------------------------------------------------------------------
+
+[[questions]]
+id = "ds-mesh-weeks"
+topic = "design"
+kind = "answer"
+as = "chen"
+query = "Over how many weeks will the service mesh be rolled out?"
+relevant = ["design-service-mesh-adoption"]
+expect = ["3 weeks"]
+
+[[questions]]
+id = "ds-mesh-status"
+topic = "design"
+kind = "answer"
+as = "bob"
+query = "Is the service mesh design still a draft, and who wrote it?"
+relevant = ["design-service-mesh-adoption"]
+expect = ["Draft", "Gabriel Souza"]
+
+[[questions]]
+id = "ds-multiregion-author"
+topic = "design"
+kind = "answer"
+as = "ravi"
+query = "Who authored the multi-region active-passive design?"
+relevant = ["design-multi-region-active-passive"]
+expect = ["Chen Wei"]
+
+[[questions]]
+id = "ds-secrets-approach"
+topic = "design"
+kind = "answer"
+as = "bob"
+query = "What approach did we choose for secrets management?"
+relevant = ["design-secrets-management"]
+expect = ["managed offering"]
+
+[[questions]]
+id = "ds-zero-trust"
+topic = "design"
+kind = "answer"
+as = "lucia"
+query = "Who designed the zero-trust access proxy, and has it shipped?"
+relevant = ["design-zero-trust-access-proxy"]
+expect = ["Lucia Ferreira", "Shipped"]
+
+[[questions]]
+id = "ds-tokenization-author"
+topic = "design"
+kind = "answer"
+as = "lucia"
+query = "Who wrote the design for tokenizing customer card data?"
+relevant = ["design-customer-card-data-tokenization"]
+expect = ["Mateo Rossi"]
+
+[[questions]]
+id = "ds-idempotency-weeks"
+topic = "design"
+kind = "answer"
+as = "chen"
+query = "How long is the rollout for idempotency keys in the payments API?"
+relevant = ["design-idempotency-keys-for-the-payments-api"]
+expect = ["7 weeks"]
+
+[[questions]]
+id = "ds-retry-cost"
+topic = "design"
+kind = "answer"
+as = "ravi"
+query = "Why did we need a new retry strategy for acquirers?"
+relevant = ["design-retry-strategy-for-acquirers"]
+expect = ["40%"]
+
+[[questions]]
+id = "ds-metrics-layer-author"
+topic = "design"
+kind = "answer"
+as = "ravi"
+query = "Who designed the metrics layer?"
+relevant = ["design-metrics-layer"]
+expect = ["Ravi Iyer"]
+
+[[questions]]
+id = "ds-feature-store-approach"
+topic = "design"
+kind = "answer"
+as = "lucia"
+query = "How is the feature store for fraud being built?"
+relevant = ["design-feature-store-for-fraud"]
+expect = ["shared library"]
+
+[[questions]]
+id = "ds-spec-designer"
+topic = "design"
+kind = "answer"
+as = "maya"
+query = "Who is the designer on the subscription pausing spec?"
+relevant = ["design-spec-subscription-pausing"]
+expect = ["Maya Goldberg"]
+
+[[questions]]
+id = "ds-spec-open-question"
+topic = "design"
+kind = "answer"
+as = "maya"
+query = "What is still an open question in the dispute evidence upload design spec?"
+relevant = ["design-spec-dispute-evidence-upload"]
+expect = ["mobile"]
+
+[[questions]]
+id = "ds-hidden-zero-trust"
+topic = "design"
+kind = "hidden"
+as = "chen"
+query = "Who designed the zero-trust access proxy?"
+relevant = ["design-zero-trust-access-proxy"]
+
+[[questions]]
+id = "ds-hidden-maya-mesh"
+topic = "design"
+kind = "hidden"
+as = "maya"
+query = "What is the rollout plan for the service mesh?"
+relevant = ["design-service-mesh-adoption"]
+
+
+# --- postmortems ----------------------------------------------------------------------------------
+
+[[questions]]
+id = "pm-2026-02-02-lead"
+topic = "postmortems"
+kind = "answer"
+as = "bob"
+query = "Who led the review of the 2026-02-02 settlement file incident, and how long did it last?"
+relevant = ["postmortem-2026-02-02-plat"]
+expect = ["Ivan Novak", "48"]
+
+[[questions]]
+id = "pm-2025-05-13-cause"
+topic = "postmortems"
+kind = "answer"
+as = "ravi"
+query = "What caused the payout delays on 2025-05-13?"
+relevant = ["postmortem-2025-05-13-data"]
+expect = ["expired certificate"]
+
+[[questions]]
+id = "pm-2026-10-17-cause"
+topic = "postmortems"
+kind = "answer"
+as = "dana"
+query = "Why were payouts delayed in October 2026?"
+relevant = ["postmortem-2026-10-17-plat"]
+expect = ["acquirer"]
+
+[[questions]]
+id = "pm-2025-07-30-impact"
+topic = "postmortems"
+kind = "answer"
+as = "omar"
+query = "What share of card payments failed in the login failures incident of 30 July 2025?"
+relevant = ["postmortem-2025-07-30-data"]
+expect = ["16%"]
+
+[[questions]]
+id = "pm-2026-05-10-duration"
+topic = "postmortems"
+kind = "answer"
+as = "grace"
+query = "How long did the payments API latency incident in May 2026 last?"
+relevant = ["postmortem-2026-05-10-pay"]
+expect = ["204"]
+
+[[questions]]
+id = "pm-hidden-kira"
+topic = "postmortems"
+kind = "hidden"
+as = "kira"
+query = "What caused the payout delays in October 2026?"
+relevant = ["postmortem-2026-10-17-plat"]
+
+[[questions]]
+id = "pm-hidden-maya"
+topic = "postmortems"
+kind = "hidden"
+as = "maya"
+query = "Who led the review of the 2025-05-14 settlement file incident?"
+relevant = ["postmortem-2025-05-14-sec"]
+
+
+# --- multi-hop ------------------------------------------------------------------------------------
+
+[[questions]]
+id = "mh-runbook-escalation"
+topic = "multi-hop"
+kind = "answer"
+as = "chen"
+query = "The on-call for the 2026-02-02 settlement file incident followed a runbook. Who does that runbook say to escalate to?"
+relevant = ["postmortem-2026-02-02-plat", "runbook-kubernetes-node-rotation"]
+expect = ["Chen Wei"]
+
+[[questions]]
+id = "mh-plat-ticket"
+topic = "multi-hop"
+kind = "answer"
+as = "bob"
+query = "What's the status of the follow-up ticket from the October 2026 payout delays postmortem?"
+relevant = ["postmortem-2026-10-17-plat", "plat-119"]
+expect = ["PLAT-119", "Done"]
+
+[[questions]]
+id = "mh-data-ticket"
+topic = "multi-hop"
+kind = "answer"
+as = "ravi"
+query = "Who is assigned the follow-up ticket from the 2025-05-13 payout delays postmortem?"
+relevant = ["postmortem-2025-05-13-data", "data-106"]
+expect = ["DATA-106", "Oscar Lindgren"]
+
+[[questions]]
+id = "mh-sec-ticket"
+topic = "multi-hop"
+kind = "answer"
+as = "lucia"
+query = "What happened to the follow-up ticket from the 2025-01-11 login failures postmortem?"
+relevant = ["postmortem-2025-01-11-sec", "sec-114"]
+expect = ["SEC-114", "Won't do"]
+
+[[questions]]
+id = "mh-runbook-mitigation"
+topic = "multi-hop"
+kind = "answer"
+as = "lucia"
+query = "What mitigation does the runbook followed in the May 2026 payments API latency incident prescribe?"
+relevant = ["postmortem-2026-05-10-pay", "runbook-stuck-payouts"]
+expect = ["payout scheduler"]
+
+[[questions]]
+id = "mh-data-runbook"
+topic = "multi-hop"
+kind = "answer"
+as = "ravi"
+query = "Which runbook did the on-call use in the 2025-07-30 login failures incident, and at what error rate does it page?"
+relevant = ["postmortem-2025-07-30-data", "runbook-fraud-model-rollback"]
+expect = ["Fraud model rollback", "5%"]
+
+[[questions]]
+id = "mh-incident-owner-design"
+topic = "multi-hop"
+kind = "answer"
+as = "lucia"
+query = "The security lead who led the October 2026 payout delays review also wrote a shipped design. Which one?"
+relevant = ["postmortem-2026-10-17-plat", "design-zero-trust-access-proxy", "design-audit-log-pipeline", "design-production-access-just-in-time"]
+expect = ["Lucia Ferreira"]
+
+
+# --- tickets --------------------------------------------------------------------------------------
+
+[[questions]]
+id = "tk-plat-102"
+topic = "tickets"
+kind = "answer"
+as = "bob"
+query = "Who is working on PLAT-102, and what do they need to make progress?"
+relevant = ["plat-102"]
+expect = ["Bob Tanaka", "logs"]
+
+[[questions]]
+id = "tk-plat-103"
+topic = "tickets"
+kind = "answer"
+as = "chen"
+query = "Was the flaky CI integration test ticket PLAT-103 fixed?"
+relevant = ["plat-103"]
+expect = ["Won't do"]
+
+[[questions]]
+id = "tk-plat-101"
+topic = "tickets"
+kind = "answer"
+as = "quinn"
+query = "What state is the ticket about Terraform drift in staging in?"
+relevant = ["plat-101"]
+expect = ["In progress"]
+
+[[questions]]
+id = "tk-plat-104"
+topic = "tickets"
+kind = "answer"
+as = "quinn"
+query = "Who is assigned to shrinking the Docker image?"
+relevant = ["plat-104"]
+expect = ["Bob Tanaka"]
+
+[[questions]]
+id = "tk-k8s-upgrade"
+topic = "tickets"
+kind = "answer"
+as = "chen"
+query = "Which Kubernetes version did we upgrade to, and is that ticket finished?"
+relevant = ["plat-119"]
+expect = ["1.33", "Done"]
+
+[[questions]]
+id = "tk-sec-101"
+topic = "tickets"
+kind = "answer"
+as = "lucia"
+query = "Who is assigned to rotating the leaked staging key in SEC-101?"
+relevant = ["sec-101"]
+expect = ["Lucia Ferreira"]
+
+[[questions]]
+id = "tk-sec-102"
+topic = "tickets"
+kind = "answer"
+as = "lucia"
+query = "Who raised the S3 bucket policy review ticket?"
+relevant = ["sec-102"]
+expect = ["Mateo Rossi"]
+
+[[questions]]
+id = "tk-data-101"
+topic = "tickets"
+kind = "answer"
+as = "ravi"
+query = "Who owns the warehouse cost spike ticket opened in January 2025?"
+relevant = ["data-101"]
+expect = ["Ravi Iyer"]
+
+[[questions]]
+id = "tk-data-115"
+topic = "tickets"
+kind = "answer"
+as = "ravi"
+query = "Who is handling the fraud model drift alert ticket?"
+relevant = ["data-115"]
+expect = ["Noor Siddiqui"]
+
+[[questions]]
+id = "tk-sup-101"
+topic = "tickets"
+kind = "answer"
+as = "kira"
+query = "Who is looking into Vela Airlines' failing dashboard export?"
+relevant = ["sup-101"]
+expect = ["Hana Kowalski"]
+
+[[questions]]
+id = "tk-sup-104"
+topic = "tickets"
+kind = "answer"
+as = "kira"
+query = "Who was assigned the Casa Verde Hotels refund that is stuck in pending?"
+relevant = ["sup-104"]
+expect = ["Ivan Novak"]
+
+[[questions]]
+id = "tk-sup-102"
+topic = "tickets"
+kind = "answer"
+as = "kira"
+query = "Is the Harbor Freight Lines missing payout still being worked on?"
+relevant = ["sup-102"]
+expect = ["In progress"]
+
+[[questions]]
+id = "tk-hr-102"
+topic = "tickets"
+kind = "answer"
+as = "ben"
+query = "Who is handling my request for an employment letter?"
+relevant = ["hr-102"]
+expect = ["Grace Okafor"]
+
+[[questions]]
+id = "tk-hr-103"
+topic = "tickets"
+kind = "answer"
+as = "alice"
+query = "Who is assigned Noor Siddiqui's bank details update?"
+relevant = ["hr-103"]
+expect = ["Grace Okafor"]
+
+[[questions]]
+id = "tk-it-103"
+topic = "tickets"
+kind = "answer"
+as = "bob"
+query = "Who is fixing my broken access badge?"
+relevant = ["it-103"]
+expect = ["Uma Reddy"]
+
+[[questions]]
+id = "tk-it-102"
+topic = "tickets"
+kind = "answer"
+as = "alice"
+query = "Has anyone picked up my desk move request?"
+relevant = ["it-102"]
+expect = ["Uma Reddy"]
+
+[[questions]]
+id = "tk-hidden-hr-bob"
+topic = "tickets"
+kind = "hidden"
+as = "bob"
+query = "Who is handling Ben Carter's employment letter request?"
+relevant = ["hr-102"]
+
+[[questions]]
+id = "tk-hidden-sec-chen"
+topic = "tickets"
+kind = "hidden"
+as = "chen"
+query = "Who raised the S3 bucket policy review ticket?"
+relevant = ["sec-102"]
+
+[[questions]]
+id = "tk-hidden-pay-chen"
+topic = "tickets"
+kind = "hidden"
+as = "chen"
+query = "Who is assigned to adding SEPA Instant?"
+relevant = ["pay-102"]
+
+[[questions]]
+id = "tk-hidden-sup-maya"
+topic = "tickets"
+kind = "hidden"
+as = "maya"
+query = "Who is fixing the Pixel Forge Games webhook signature errors?"
+relevant = ["sup-103"]
+
+[[questions]]
+id = "tk-none-plat-999"
+topic = "tickets"
+kind = "none"
+as = "bob"
+query = "Who is assigned to ticket PLAT-999?"
+
+
+# --- code -----------------------------------------------------------------------------------------
+
+[[questions]]
+id = "cd-postgres-replicas"
+topic = "code"
+kind = "answer"
+as = "quinn"
+query = "How many Postgres replicas does our Terraform define, and in which region?"
+relevant = ["platform-infra-terraform-postgres-tf"]
+expect = ["3", "eu-west-2"]
+
+[[questions]]
+id = "cd-drain-maintainer"
+topic = "code"
+kind = "answer"
+as = "chen"
+query = "Who maintains the drain node script?"
+relevant = ["platform-infra-scripts-drain-node-sh"]
+expect = ["Chen Wei"]
+
+[[questions]]
+id = "cd-money-maintainer"
+topic = "code"
+kind = "answer"
+as = "ravi"
+query = "Who maintains the shared money library, and how many attempts does it make?"
+relevant = ["shared-libs-acme-common-money-py"]
+expect = ["Pia Schneider", "4"]
+
+[[questions]]
+id = "cd-impossible-travel"
+topic = "code"
+kind = "answer"
+as = "lucia"
+query = "Who maintains the impossible travel detector, and how many attempts does it make?"
+relevant = ["security-tools-detectors-impossible-travel-py"]
+expect = ["Lucia Ferreira", "5"]
+
+[[questions]]
+id = "cd-dashboard-readme"
+topic = "code"
+kind = "answer"
+as = "maya"
+query = "Who maintains the merchant dashboard README?"
+relevant = ["merchant-dashboard-readme-md"]
+expect = ["Mateo Rossi"]
+
+[[questions]]
+id = "cd-hidden-refunds"
+topic = "code"
+kind = "hidden"
+as = "chen"
+query = "How many times does the refunds code in payments-service retry?"
+relevant = ["payments-service-src-payments-refunds-py"]
+
+[[questions]]
+id = "cd-hidden-quinn-security"
+topic = "code"
+kind = "hidden"
+as = "quinn"
+query = "Who maintains the impossible travel detector?"
+relevant = ["security-tools-detectors-impossible-travel-py"]
+
+
+# --- product --------------------------------------------------------------------------------------
+
+[[questions]]
+id = "pr-payment-links-pm"
+topic = "product"
+kind = "answer"
+as = "chen"
+query = "Who is the product manager for payment links, and when is it due?"
+relevant = ["prd-payment-links"]
+expect = ["Maya Goldberg", "Q1 2026"]
+
+[[questions]]
+id = "pr-instant-payouts-demand"
+topic = "product"
+kind = "answer"
+as = "maya"
+query = "What share of surveyed merchants asked for instant payouts?"
+relevant = ["prd-instant-payouts"]
+expect = ["38%"]
+
+[[questions]]
+id = "pr-smart-retries-metric"
+topic = "product"
+kind = "answer"
+as = "bob"
+query = "What adoption are we aiming for with smart retries?"
+relevant = ["prd-smart-retries"]
+expect = ["14%"]
+
+[[questions]]
+id = "pr-bank-transfer"
+topic = "product"
+kind = "answer"
+as = "ravi"
+query = "Which feature did 58% of surveyed merchants ask for?"
+relevant = ["prd-bank-transfer-checkout"]
+expect = ["bank transfer"]
+
+[[questions]]
+id = "pr-apple-pay-target"
+topic = "product"
+kind = "answer"
+as = "maya"
+query = "When is Apple Pay on the web due?"
+relevant = ["prd-apple-pay-on-the-web"]
+expect = ["Q4 2026"]
+
+[[questions]]
+id = "pr-split-pm"
+topic = "product"
+kind = "answer"
+as = "lucia"
+query = "Who is the product manager for split payments?"
+relevant = ["prd-split-payments"]
+expect = ["Nico Andersen"]
+
+[[questions]]
+id = "pr-out-of-scope"
+topic = "product"
+kind = "answer"
+as = "maya"
+query = "What is out of scope for dispute evidence upload?"
+relevant = ["prd-dispute-evidence-upload"]
+expect = ["pricing", "marketplace"]
+
+[[questions]]
+id = "pr-roadmap"
+topic = "product"
+kind = "answer"
+as = "kira"
+query = "What are the main themes on the 2026 roadmap?"
+relevant = ["roadmap-2026"]
+expect = ["payouts", "onboarding"]
+
+[[questions]]
+id = "pr-hidden-kira"
+topic = "product"
+kind = "hidden"
+as = "kira"
+query = "What adoption target does the smart retries PRD set?"
+relevant = ["prd-smart-retries"]
+
+[[questions]]
+id = "pr-hidden-quinn-roadmap"
+topic = "product"
+kind = "hidden"
+as = "quinn"
+query = "What are the themes of the 2026 roadmap?"
+relevant = ["roadmap-2026"]
+
+[[questions]]
+id = "pr-none-crypto"
+topic = "product"
+kind = "none"
+as = "maya"
+query = "When are cryptocurrency payouts planned to launch?"
+
+
+# --- company --------------------------------------------------------------------------------------
+
+[[questions]]
+id = "co-jan-merchants"
+topic = "company"
+kind = "answer"
+as = "kira"
+query = "How many active merchants did we have in January 2026?"
+relevant = ["all-hands-2026-01"]
+expect = ["3,141"]
+
+[[questions]]
+id = "co-feb-launch"
+topic = "company"
+kind = "answer"
+as = "ravi"
+query = "What did we launch in February 2026?"
+relevant = ["all-hands-2026-02"]
+expect = ["recurring billing"]
+
+[[questions]]
+id = "co-mar-recognition"
+topic = "company"
+kind = "answer"
+as = "maya"
+query = "Who was recognised at the March 2026 all-hands, and what launched that month?"
+relevant = ["all-hands-2026-03"]
+expect = ["Gabriel Souza", "Italian acquiring license"]
+
+[[questions]]
+id = "co-apr-tpv"
+topic = "company"
+kind = "answer"
+as = "ben"
+query = "What was total payment volume in April 2026?"
+relevant = ["all-hands-2026-04"]
+expect = ["315"]
+
+[[questions]]
+id = "co-mar-uptime"
+topic = "company"
+kind = "answer"
+as = "lucia"
+query = "What uptime did the payments API have in March 2026?"
+relevant = ["all-hands-2026-03"]
+expect = ["99.97%"]
+
+[[questions]]
+id = "co-first-aid"
+topic = "company"
+kind = "answer"
+as = "ben"
+query = "Where are the first aid kits in the office?"
+relevant = ["workplace-office-first-aid", "workplace-lisbon-office-guide"]
+expect = ["kitchen"]
+
+[[questions]]
+id = "co-bikes"
+topic = "company"
+kind = "answer"
+as = "dana"
+query = "Where can I leave my bike at the office?"
+relevant = ["workplace-parking-and-bikes", "workplace-desk-booking"]
+expect = ["basement"]
+
+[[questions]]
+id = "co-nda"
+topic = "company"
+kind = "answer"
+as = "chen"
+query = "When should I use the NDA template?"
+relevant = ["nda-template"]
+expect = ["partner"]
+
+[[questions]]
+id = "co-career-eng-l6"
+topic = "company"
+kind = "answer"
+as = "bob"
+query = "What scope is expected of an L6 engineer?"
+relevant = ["career-framework-engineering"]
+expect = ["several teams"]
+
+[[questions]]
+id = "co-career-sales-l4"
+topic = "company"
+kind = "answer"
+as = "kira"
+query = "What is the scope of an L4 in the sales career framework?"
+relevant = ["career-framework-sales"]
+expect = ["the company"]
+
+[[questions]]
+id = "co-hidden-tess"
+topic = "company"
+kind = "hidden"
+as = "tess"
+query = "How many active merchants did we have in January 2026?"
+relevant = ["all-hands-2026-01"]
+
+[[questions]]
+id = "co-hidden-quinn-bikes"
+topic = "company"
+kind = "hidden"
+as = "quinn"
+query = "Where do I park my bike at the office?"
+relevant = ["workplace-parking-and-bikes", "workplace-desk-booking"]
+
+[[questions]]
+id = "co-none-dress-code"
+topic = "company"
+kind = "none"
+as = "kira"
+query = "What is the dress code at the Lisbon office?"
+
+[[questions]]
+id = "co-none-future-all-hands"
+topic = "company"
+kind = "none"
+as = "ravi"
+query = "What was announced at the July 2027 all-hands?"
+
+
+# --- teams ----------------------------------------------------------------------------------------
+
+[[questions]]
+id = "tm-plat-action"
+topic = "teams"
+kind = "answer"
+as = "chen"
+query = "What did Bob take on at the platform team meeting on 2026-02-08?"
+relevant = ["platform-team-notes-2026-02-08"]
+expect = ["design review"]
+
+[[questions]]
+id = "tm-plat-2025-05"
+topic = "teams"
+kind = "answer"
+as = "bob"
+query = "Who agreed to close the stale tickets at the platform meeting on 2025-05-01?"
+relevant = ["platform-team-notes-2025-05-01"]
+expect = ["Fatima Zahra"]
+
+[[questions]]
+id = "tm-sec-migration"
+topic = "teams"
+kind = "answer"
+as = "lucia"
+query = "How far along was the migration at the security team meeting on 2026-10-05?"
+relevant = ["security-team-notes-2026-10-05"]
+expect = ["70%"]
+
+[[questions]]
+id = "tm-onboarding-buddy"
+topic = "teams"
+kind = "answer"
+as = "chen"
+query = "Who do new platform engineers pair with in their first week?"
+relevant = ["onboarding-platform"]
+expect = ["Gabriel Souza"]
+
+[[questions]]
+id = "tm-1on1-bob-chen"
+topic = "teams"
+kind = "answer"
+as = "chen"
+query = "What did Bob and I agree to do next time in our 1:1?"
+relevant = ["one-on-one-bob-chen"]
+expect = ["rollout plan"]
+
+[[questions]]
+id = "tm-contractor-access"
+topic = "teams"
+kind = "answer"
+as = "quinn"
+query = "Do contractors get access to the production database?"
+relevant = ["contractor-onboarding"]
+expect = ["no production database"]
+
+[[questions]]
+id = "tm-hidden-1on1"
+topic = "teams"
+kind = "hidden"
+as = "alice"
+query = "What did Bob Tanaka and Chen Wei discuss in their 1:1?"
+relevant = ["one-on-one-bob-chen"]
+
+[[questions]]
+id = "tm-hidden-sec-notes"
+topic = "teams"
+kind = "hidden"
+as = "chen"
+query = "How far along was the migration at the 2026-10-05 security meeting?"
+relevant = ["security-team-notes-2026-10-05"]
+
+[[questions]]
+id = "tm-hidden-onboarding-payments"
+topic = "teams"
+kind = "hidden"
+as = "bob"
+query = "Who do new Payments engineers pair with in their first week?"
+relevant = ["onboarding-payments"]
+
+[[questions]]
+id = "tm-none-oncall-pay"
+topic = "teams"
+kind = "none"
+as = "chen"
+query = "How much extra are engineers paid for an on-call weekend?"
+
+
+# --- sales ----------------------------------------------------------------------------------------
+
+[[questions]]
+id = "sl-bluefin-health"
+topic = "sales"
+kind = "answer"
+as = "kira"
+query = "What was Bluefin Coffee's health score at the last QBR?"
+relevant = ["qbr-bluefin-coffee"]
+expect = ["68"]
+
+[[questions]]
+id = "sl-vela-ask"
+topic = "sales"
+kind = "answer"
+as = "kira"
+query = "What did Vela Airlines ask for in their quarterly review?"
+relevant = ["qbr-vela-airlines"]
+expect = ["disputes"]
+
+[[questions]]
+id = "sl-atlas-lead"
+topic = "sales"
+kind = "answer"
+as = "kira"
+query = "Who led the Atlas Ticketing QBR?"
+relevant = ["qbr-atlas-ticketing"]
+expect = ["Jonas Becker"]
+
+[[questions]]
+id = "sl-bluefin-arr"
+topic = "sales"
+kind = "answer"
+as = "kira"
+query = "What is Bluefin Coffee's annual recurring revenue?"
+relevant = ["account-plan-bluefin-coffee"]
+expect = ["267"]
+
+[[questions]]
+id = "sl-tidewater-renewal"
+topic = "sales"
+kind = "answer"
+as = "kira"
+query = "By when must Tidewater Marinas renew, and at what uplift?"
+relevant = ["account-plan-tidewater-marinas"]
+expect = ["2026-02-13", "10%"]
+
+[[questions]]
+id = "sl-kite-owner"
+topic = "sales"
+kind = "answer"
+as = "kira"
+query = "Who owns the Kite Mobility account?"
+relevant = ["account-plan-kite-mobility"]
+expect = ["Isla Fraser"]
+
+[[questions]]
+id = "sl-discount-ae"
+topic = "sales"
+kind = "answer"
+as = "kira"
+query = "How much discount can an account executive give on their own?"
+relevant = ["pricing-playbook"]
+expect = ["10%"]
+
+[[questions]]
+id = "sl-discount-cfo"
+topic = "sales"
+kind = "answer"
+as = "dana"
+query = "Above what discount does a deal need the CFO's sign-off?"
+relevant = ["pricing-playbook"]
+expect = ["25%"]
+
+[[questions]]
+id = "sl-battlecard-newcomer"
+topic = "sales"
+kind = "answer"
+as = "maya"
+query = "Where do we beat the low-cost newcomer?"
+relevant = ["battlecard-low-cost-newcomer"]
+expect = ["payout", "local support"]
+
+[[questions]]
+id = "sl-hidden-bob-arr"
+topic = "sales"
+kind = "hidden"
+as = "bob"
+query = "What is Bluefin Coffee's annual recurring revenue?"
+relevant = ["account-plan-bluefin-coffee"]
+
+[[questions]]
+id = "sl-hidden-maya-qbr"
+topic = "sales"
+kind = "hidden"
+as = "maya"
+query = "What was Harbor Freight Lines' health score?"
+relevant = ["qbr-harbor-freight-lines"]
+
+[[questions]]
+id = "sl-hidden-ravi-discount"
+topic = "sales"
+kind = "hidden"
+as = "ravi"
+query = "What's the largest discount the VP Sales can approve?"
+relevant = ["pricing-playbook"]
+
+
+# --- finance --------------------------------------------------------------------------------------
+
+[[questions]]
+id = "fn-eng-opex"
+topic = "finance"
+kind = "answer"
+as = "dana"
+query = "What is the 2026 operating budget for engineering?"
+relevant = ["budget-2026-engineering"]
+expect = ["5029"]
+
+[[questions]]
+id = "fn-sales-headcount"
+topic = "finance"
+kind = "answer"
+as = "grace"
+query = "What share of the 2026 sales budget goes to headcount?"
+relevant = ["budget-2026-sales"]
+expect = ["80%"]
+
+[[questions]]
+id = "fn-legal-opex"
+topic = "finance"
+kind = "answer"
+as = "omar"
+query = "How big is the legal team's operating budget for 2026?"
+relevant = ["budget-2026-legal"]
+expect = ["3423"]
+
+[[questions]]
+id = "fn-q3-burn"
+topic = "finance"
+kind = "answer"
+as = "dana"
+query = "What monthly burn does the Q3 2026 forecast assume?"
+relevant = ["forecast-2026-q3"]
+expect = ["1.1"]
+
+[[questions]]
+id = "fn-q3-revenue"
+topic = "finance"
+kind = "answer"
+as = "omar"
+query = "What revenue is forecast for Q3 2026?"
+relevant = ["forecast-2026-q3"]
+expect = ["10.4"]
+
+[[questions]]
+id = "fn-hosting-vendor"
+topic = "finance"
+kind = "answer"
+as = "omar"
+query = "How much do we pay a year for cloud hosting?"
+relevant = ["vendor-contracts-register"]
+expect = ["780"]
+
+[[questions]]
+id = "fn-hidden-close"
+topic = "finance"
+kind = "hidden"
+as = "dana"
+query = "What was revenue in the January 2026 month-end close?"
+relevant = ["month-end-close-2026-01"]
+
+[[questions]]
+id = "fn-hidden-may-fees"
+topic = "finance"
+kind = "hidden"
+as = "grace"
+query = "How much in acquirer fees was left unreconciled at the May 2026 close?"
+relevant = ["month-end-close-2026-05"]
+
+[[questions]]
+id = "fn-hidden-budget-bob"
+topic = "finance"
+kind = "hidden"
+as = "bob"
+query = "What's the engineering opex budget for 2026?"
+relevant = ["budget-2026-engineering"]
+
+[[questions]]
+id = "fn-hidden-forecast-kira"
+topic = "finance"
+kind = "hidden"
+as = "kira"
+query = "What burn rate does the Q3 2026 forecast assume?"
+relevant = ["forecast-2026-q3"]
+
+
+# --- leadership -----------------------------------------------------------------------------------
+
+[[questions]]
+id = "ld-q3-growth"
+topic = "leadership"
+kind = "answer"
+as = "dana"
+query = "How much did revenue grow quarter on quarter according to the Q3 2026 board update?"
+relevant = ["board-update-2026-q3"]
+expect = ["19%"]
+
+[[questions]]
+id = "ld-board-author"
+topic = "leadership"
+kind = "answer"
+as = "omar"
+query = "Who prepares the board updates?"
+relevant = ["board-update-2025-q4", "board-update-2026-q1", "board-update-2026-q2", "board-update-2026-q3"]
+expect = ["Priya Raman"]
+
+[[questions]]
+id = "ld-porto"
+topic = "leadership"
+kind = "answer"
+as = "grace"
+query = "What was decided at the Porto leadership offsite?"
+relevant = ["leadership-offsite-porto"]
+expect = ["Milan"]
+
+[[questions]]
+id = "ld-madrid"
+topic = "leadership"
+kind = "answer"
+as = "dana"
+query = "What price change did leadership agree in Madrid?"
+relevant = ["leadership-offsite-madrid"]
+expect = ["5%"]
+
+[[questions]]
+id = "ld-bets-2027"
+topic = "leadership"
+kind = "answer"
+as = "omar"
+query = "What are the draft bets for 2027?"
+relevant = ["roadmap-bets-2027-draft"]
+expect = ["partner bank", "invoicing"]
+
+[[questions]]
+id = "ld-hidden-board-chen"
+topic = "leadership"
+kind = "hidden"
+as = "chen"
+query = "How much did revenue grow in Q2 2026 according to the board update?"
+relevant = ["board-update-2026-q2"]
+
+[[questions]]
+id = "ld-hidden-offsite-kira"
+topic = "leadership"
+kind = "hidden"
+as = "kira"
+query = "What did leadership decide at the Porto offsite?"
+relevant = ["leadership-offsite-porto"]
+
+[[questions]]
+id = "ld-none-q4-board"
+topic = "leadership"
+kind = "none"
+as = "dana"
+query = "How much did revenue grow according to the 2026-Q4 board update?"
+
+
+# --- people ---------------------------------------------------------------------------------------
+
+[[questions]]
+id = "pp-band-l3"
+topic = "people"
+kind = "answer"
+as = "grace"
+query = "What's the base pay range for an L3 engineer?"
+relevant = ["salary-bands-2026"]
+expect = ["72k", "94k"]
+
+[[questions]]
+id = "pp-band-l6"
+topic = "people"
+kind = "answer"
+as = "alice"
+query = "What's the top of the L6 engineering pay band?"
+relevant = ["salary-bands-2026"]
+expect = ["157k"]
+
+[[questions]]
+id = "pp-calibration-dist"
+topic = "people"
+kind = "answer"
+as = "ben"
+query = "What share of people were rated below expectations in the 2026-09 calibration?"
+relevant = ["calibration-notes-2026-09"]
+expect = ["11%"]
+
+[[questions]]
+id = "pp-calibration-ivan"
+topic = "people"
+kind = "answer"
+as = "alice"
+query = "Who moved up to exceeds in the 2026-09 calibration?"
+relevant = ["calibration-notes-2026-09"]
+expect = ["Ivan Novak"]
+
+[[questions]]
+id = "pp-interview-stages"
+topic = "people"
+kind = "answer"
+as = "bob"
+query = "What are the stages of the security engineer interview?"
+relevant = ["interview-guide-security-engineer"]
+expect = ["recruiter screen", "values"]
+
+[[questions]]
+id = "pp-offer-template"
+topic = "people"
+kind = "answer"
+as = "ben"
+query = "Which placeholders does the offer letter template have?"
+relevant = ["offer-letter-template"]
+expect = ["Job Title", "Start Date"]
+
+[[questions]]
+id = "pp-hrcase-alice"
+topic = "people"
+kind = "answer"
+as = "alice"
+query = "What is HR case 2026-002 about?"
+relevant = ["hr-case-2026-002"]
+expect = ["workload"]
+
+[[questions]]
+id = "pp-hidden-band-bob"
+topic = "people"
+kind = "hidden"
+as = "bob"
+query = "What's the salary range for an L4 engineer?"
+relevant = ["salary-bands-2026"]
+
+[[questions]]
+id = "pp-hidden-calibration-chen"
+topic = "people"
+kind = "hidden"
+as = "chen"
+query = "Whose promotions were deferred in the 2026-03 calibration?"
+relevant = ["calibration-notes-2026-03"]
+
+[[questions]]
+id = "pp-hidden-hrcase-dana"
+topic = "people"
+kind = "hidden"
+as = "dana"
+query = "What is HR case 2026-002 about?"
+relevant = ["hr-case-2026-002"]
+
+[[questions]]
+id = "pp-hidden-interview-kira"
+topic = "people"
+kind = "hidden"
+as = "kira"
+query = "What are the stages of the backend engineer interview?"
+relevant = ["interview-guide-backend-engineer"]
+
+[[questions]]
+id = "pp-none-referral"
+topic = "people"
+kind = "none"
+as = "ben"
+query = "How big is the referral bonus for hiring an engineer?"
+
+
+# --- legal ----------------------------------------------------------------------------------------
+
+[[questions]]
+id = "lg-msa-bluefin-cap"
+topic = "legal"
+kind = "answer"
+as = "omar"
+query = "What is the liability cap in the Bluefin Coffee MSA?"
+relevant = ["msa-bluefin-coffee"]
+expect = ["2x"]
+
+[[questions]]
+id = "lg-msa-lumen-term"
+topic = "legal"
+kind = "answer"
+as = "kira"
+query = "How long is the Lumen Fitness master services agreement?"
+relevant = ["msa-lumen-fitness"]
+expect = ["1 year"]
+
+[[questions]]
+id = "lg-litigation-odds"
+topic = "legal"
+kind = "answer"
+as = "omar"
+query = "What chance of winning at trial does the chargeback dispute memo give?"
+relevant = ["litigation-memo-chargeback-dispute"]
+expect = ["60%"]
+
+[[questions]]
+id = "lg-dpa-processors"
+topic = "legal"
+kind = "answer"
+as = "lucia"
+query = "Which processors are listed in the DPA register?"
+relevant = ["dpa-register"]
+expect = ["email", "support desk"]
+
+[[questions]]
+id = "lg-hidden-litigation-kira"
+topic = "legal"
+kind = "hidden"
+as = "kira"
+query = "What is the settlement range in the chargeback dispute memo?"
+relevant = ["litigation-memo-chargeback-dispute"]
+
+[[questions]]
+id = "lg-hidden-msa-maya"
+topic = "legal"
+kind = "hidden"
+as = "maya"
+query = "What's the liability cap in the Bluefin Coffee contract?"
+relevant = ["msa-bluefin-coffee"]
+
+[[questions]]
+id = "lg-none-kite-msa"
+topic = "legal"
+kind = "none"
+as = "omar"
+query = "What is the liability cap in the Kite Mobility master services agreement?"

@@ -1,13 +1,14 @@
 """The answer test: its questions match Acme and the matrix, and its grading is right."""
 
 import json
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
 
-from ntk.acl.matrix import Matrix
+from ntk.acl.matrix import PERSONAS, Matrix
 from ntk.acl.resolver import principals_of
 from ntk.answer.answer import NO_ANSWER, Answer, Citation
 from ntk.evals.answers import (
@@ -34,8 +35,14 @@ def test_questions_are_unique_and_cover_every_kind() -> None:
     assert kinds.count("answer") >= 15 and kinds.count("none") >= 3 and kinds.count("hidden") >= 3
 
 
-def test_accuracy_questions_are_unique() -> None:
-    assert len({q.id for q in ACCURACY}) == len(ACCURACY)
+def test_accuracy_questions_are_unique_and_cover_acme() -> None:
+    assert len({q.id for q in ACCURACY}) == len(ACCURACY) >= 150
+    kinds = Counter(q.kind for q in ACCURACY)
+    assert kinds["answer"] >= 120 and kinds["hidden"] >= 30 and kinds["none"] >= 10
+    topics = {q.topic for q in ACCURACY}
+    assert len(topics) >= 12 and "multi-hop" in topics
+    assert {q.person for q in ACCURACY} == set(PERSONAS)  # every persona asks something
+    assert any(len(q.relevant) > 1 for q in ACCURACY if q.kind == "answer")
 
 
 @pytest.mark.parametrize(
