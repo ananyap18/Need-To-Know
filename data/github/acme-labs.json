@@ -1,0 +1,289 @@
+{
+ "_note": "Recorded-style GitHub REST responses for the fake org acme-labs: hand-written in GitHub's response shapes (no real org yet). Keys are API paths.",
+ "responses": {
+  "/orgs/acme-labs": {
+   "login": "acme-labs",
+   "default_repository_permission": "none"
+  },
+  "/orgs/acme-labs/members?role=admin": [
+   {
+    "login": "dwhitfield",
+    "type": "User"
+   }
+  ],
+  "/orgs/acme-labs/members": [
+   {
+    "login": "dwhitfield",
+    "type": "User"
+   },
+   {
+    "login": "btanaka",
+    "type": "User"
+   },
+   {
+    "login": "chenwei",
+    "type": "User"
+   },
+   {
+    "login": "lferreira",
+    "type": "User"
+   },
+   {
+    "login": "riyer",
+    "type": "User"
+   },
+   {
+    "login": "mgoldberg",
+    "type": "User"
+   },
+   {
+    "login": "ghost-gina",
+    "type": "User"
+   }
+  ],
+  "/orgs/acme-labs/teams": [
+   {
+    "slug": "engineering",
+    "name": "Engineering",
+    "parent": null
+   },
+   {
+    "slug": "platform",
+    "name": "Platform",
+    "parent": {
+     "slug": "engineering"
+    }
+   },
+   {
+    "slug": "infra",
+    "name": "Infra",
+    "parent": {
+     "slug": "platform"
+    }
+   },
+   {
+    "slug": "security",
+    "name": "Security",
+    "parent": null
+   },
+   {
+    "slug": "data",
+    "name": "Data",
+    "parent": null
+   },
+   {
+    "slug": "design",
+    "name": "Design",
+    "parent": null
+   }
+  ],
+  "/orgs/acme-labs/teams/engineering/members": [
+   {
+    "login": "btanaka",
+    "type": "User"
+   },
+   {
+    "login": "chenwei",
+    "type": "User"
+   }
+  ],
+  "/orgs/acme-labs/teams/engineering/repos": [
+   {
+    "name": "design-system"
+   }
+  ],
+  "/orgs/acme-labs/teams/platform/members": [
+   {
+    "login": "btanaka",
+    "type": "User"
+   },
+   {
+    "login": "chenwei",
+    "type": "User"
+   }
+  ],
+  "/orgs/acme-labs/teams/platform/repos": [
+   {
+    "name": "platform-api"
+   }
+  ],
+  "/orgs/acme-labs/teams/infra/members": [
+   {
+    "login": "chenwei",
+    "type": "User"
+   }
+  ],
+  "/orgs/acme-labs/teams/infra/repos": [
+   {
+    "name": "infra-terraform"
+   }
+  ],
+  "/orgs/acme-labs/teams/security/members": [
+   {
+    "login": "lferreira",
+    "type": "User"
+   }
+  ],
+  "/orgs/acme-labs/teams/security/repos": [
+   {
+    "name": "security-audits"
+   }
+  ],
+  "/orgs/acme-labs/teams/data/members": [
+   {
+    "login": "riyer",
+    "type": "User"
+   }
+  ],
+  "/orgs/acme-labs/teams/data/repos": [
+   {
+    "name": "data-pipelines"
+   }
+  ],
+  "/orgs/acme-labs/teams/design/members": [
+   {
+    "login": "mgoldberg",
+    "type": "User"
+   }
+  ],
+  "/orgs/acme-labs/teams/design/repos": [
+   {
+    "name": "design-system"
+   }
+  ],
+  "/orgs/acme-labs/repos?type=all": [
+   {
+    "name": "acme-website",
+    "visibility": "public",
+    "private": false
+   },
+   {
+    "name": "engineering-handbook",
+    "visibility": "internal",
+    "private": true
+   },
+   {
+    "name": "platform-api",
+    "visibility": "private",
+    "private": true
+   },
+   {
+    "name": "infra-terraform",
+    "visibility": "private",
+    "private": true
+   },
+   {
+    "name": "security-audits",
+    "visibility": "private",
+    "private": true
+   },
+   {
+    "name": "design-system",
+    "visibility": "private",
+    "private": true
+   },
+   {
+    "name": "data-pipelines",
+    "visibility": "private",
+    "private": true
+   }
+  ],
+  "/repos/acme-labs/acme-website/collaborators?affiliation=direct": [],
+  "/repos/acme-labs/acme-website/readme": {
+   "name": "README.md",
+   "encoding": "base64",
+   "content": "IyBhY21lLXdlYnNpdGUKClRoZSBwdWJsaWMgbWFya2V0aW5nIHNpdGUuIERlcGxveXMgb24gbWVyZ2UgdG8gbWFpbi4K"
+  },
+  "/repos/acme-labs/acme-website/issues?state=all": [
+   {
+    "number": 1,
+    "title": "Fix the footer links",
+    "body": "The careers link 404s.",
+    "state": "open"
+   }
+  ],
+  "/repos/acme-labs/engineering-handbook/collaborators?affiliation=direct": [],
+  "/repos/acme-labs/engineering-handbook/readme": {
+   "name": "README.md",
+   "encoding": "base64",
+   "content": "IyBFbmdpbmVlcmluZyBoYW5kYm9vawoKQ29kZSByZXZpZXc6IHR3byBhcHByb3ZhbHMgZm9yIGFueXRoaW5nIHRvdWNoaW5nIHBheW1lbnRzLgo="
+  },
+  "/repos/acme-labs/engineering-handbook/issues?state=all": [],
+  "/repos/acme-labs/platform-api/collaborators?affiliation=direct": [],
+  "/repos/acme-labs/platform-api/readme": {
+   "name": "README.md",
+   "encoding": "base64",
+   "content": "IyBwbGF0Zm9ybS1hcGkKClRoZSBwdWJsaWMgQVBJIGdhdGV3YXkuIFJhdGUgbGltaXQ6IDYwMCByZXF1ZXN0cyBhIG1pbnV0ZSBwZXIgbWVyY2hhbnQuCg=="
+  },
+  "/repos/acme-labs/platform-api/issues?state=all": [
+   {
+    "number": 12,
+    "title": "Gateway drops idle connections",
+    "body": "Idle connections close after 55 seconds; the load balancer expects 60.",
+    "state": "open"
+   },
+   {
+    "number": 13,
+    "title": "Add request ids to errors",
+    "body": "Done in v2.4.",
+    "state": "closed"
+   },
+   {
+    "number": 14,
+    "title": "Bump the HTTP library",
+    "body": "Opened as a pull request.",
+    "state": "open",
+    "pull_request": {
+     "url": "https://api.github.com/repos/acme-labs/x/pulls/14"
+    }
+   }
+  ],
+  "/repos/acme-labs/infra-terraform/collaborators?affiliation=direct": [
+   {
+    "login": "quinn-contracts",
+    "type": "User"
+   }
+  ],
+  "/repos/acme-labs/infra-terraform/readme": {
+   "name": "README.md",
+   "encoding": "base64",
+   "content": "IyBpbmZyYS10ZXJyYWZvcm0KClN0YXRlIGxpdmVzIGluIHRoZSBldS13ZXN0LTIgYnVja2V0OyBsb2NrcyBpbiBEeW5hbW9EQiB0YWJsZSB0Zi1sb2Nrcy4K"
+  },
+  "/repos/acme-labs/infra-terraform/issues?state=all": [
+   {
+    "number": 3,
+    "title": "Rotate the CI deploy role",
+    "body": "The deploy role's trust policy still allows the old runner account.",
+    "state": "open"
+   }
+  ],
+  "/repos/acme-labs/security-audits/collaborators?affiliation=direct": [],
+  "/repos/acme-labs/security-audits/readme": {
+   "name": "README.md",
+   "encoding": "base64",
+   "content": "IyBzZWN1cml0eS1hdWRpdHMKCkZpbmRpbmdzIGZyb20gaW50ZXJuYWwgYXVkaXRzLiBPcGVuIGZpbmRpbmcgU0EtMjAyNi0wNDogc2hhcmVkIGFkbWluIHBhc3N3b3JkIG9uIHRoZSBvbGQgVlBOLgo="
+  },
+  "/repos/acme-labs/security-audits/issues?state=all": [],
+  "/repos/acme-labs/design-system/collaborators?affiliation=direct": [],
+  "/repos/acme-labs/design-system/readme": {
+   "name": "README.md",
+   "encoding": "base64",
+   "content": "IyBkZXNpZ24tc3lzdGVtCgpUb2tlbnMgYW5kIGNvbXBvbmVudHMuIFByaW1hcnkgY29sb3VyOiAjM0I1QkRCLgo="
+  },
+  "/repos/acme-labs/design-system/issues?state=all": [],
+  "/repos/acme-labs/data-pipelines/collaborators?affiliation=direct": [],
+  "/repos/acme-labs/data-pipelines/readme": {
+   "name": "README.md",
+   "encoding": "base64",
+   "content": "IyBkYXRhLXBpcGVsaW5lcwoKTmlnaHRseSBsb2FkcyBzdGFydCBhdCAwMjowMCBVVEMuCg=="
+  },
+  "/repos/acme-labs/data-pipelines/issues?state=all": [
+   {
+    "number": 5,
+    "title": "Late revenue table",
+    "body": "The revenue table lands at 07:40, after the 07:00 dashboard refresh.",
+    "state": "open"
+   }
+  ]
+ }
+}

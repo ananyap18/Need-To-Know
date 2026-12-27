@@ -1,4 +1,4 @@
-"""GitHub's read access, as NeedToKnow groups and access lists (D-058).
+"""GitHub's read access, as NeedToKnow groups and access lists (D-059).
 
 Who may read a repository, by GitHub's rules:
 - public: anyone. Its items go to `gh-public`, which the writer fills with every user.
