@@ -39,6 +39,34 @@ def _seed(args: argparse.Namespace) -> int:
     return 0
 
 
+def _github_sync(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from ntk.github.rest import fixture, snapshot
+    from ntk.github.sync import SyncError, link_accounts, load_accounts, sync
+    from ntk.ingest.embedding import make_embedder
+    from ntk.seed.org import REPO_ROOT
+
+    data = REPO_ROOT / "data" / "github"
+    accounts = load_accounts(Path(args.accounts) if args.accounts else data / "accounts.toml")
+    settings = get_settings()
+    recorded = Path(args.fixture) if args.fixture else data / f"{args.org}.json"
+    org = snapshot(args.org, fixture(recorded))
+    embedder = make_embedder(settings.ntk_embedding_model)
+    with psycopg.connect(settings.admin_conninfo()) as conn:
+        try:
+            with conn.transaction(force_rollback=args.dry_run):
+                linked = link_accounts(conn, accounts)
+                changes = sync(conn, org, embedder)
+        except SyncError as err:
+            print(f"Nothing changed: {err}")
+            return 1
+    done = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in vars(changes).items() if v)
+    verb = "Would change" if args.dry_run else "Changed"
+    print(f"{linked} GitHub accounts linked. {verb}: {done or 'nothing'}.")
+    return 0
+
+
 def _generate(args: argparse.Namespace) -> int:
     from ntk.seed.generate import generate, write
     from ntk.seed.org import load_org
@@ -589,6 +617,17 @@ def build_parser() -> argparse.ArgumentParser:
     lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
     lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")
     lat.set_defaults(run=_eval_latency)
+
+    gh = commands.add_parser("github", help="the GitHub connector (admin only)")
+    gh_commands = gh.add_subparsers(dest="github_command", required=True)
+    ghs = gh_commands.add_parser(
+        "sync", help="link GitHub accounts and sync an org's access and documents"
+    )
+    ghs.add_argument("--org", default="acme-labs", help="the organisation's login")
+    ghs.add_argument("--fixture", help="recorded responses (default data/github/<org>.json)")
+    ghs.add_argument("--accounts", help="login -> username (default data/github/accounts.toml)")
+    ghs.add_argument("--dry-run", action="store_true", help="report the changes, then undo them")
+    ghs.set_defaults(run=_github_sync)
 
     db = commands.add_parser("db", help="database setup (admin only)")
     db_commands = db.add_subparsers(dest="db_command", required=True)
