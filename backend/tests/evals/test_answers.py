@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Sequence
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -14,6 +15,7 @@ from ntk.evals.answers import (
     evaluate_answers,
     format_table,
     grade,
+    load_accuracy_questions,
     load_answer_questions,
 )
 from ntk.ingest.embedding import make_embedder
@@ -23,6 +25,7 @@ from ntk.seed.rewrites import item_texts
 from tests.builders import Conn
 
 QUESTIONS = load_answer_questions().questions
+ACCURACY = load_accuracy_questions().questions
 
 
 def test_questions_are_unique_and_cover_every_kind() -> None:
@@ -31,7 +34,15 @@ def test_questions_are_unique_and_cover_every_kind() -> None:
     assert kinds.count("answer") >= 15 and kinds.count("none") >= 3 and kinds.count("hidden") >= 3
 
 
-@pytest.mark.parametrize("question", QUESTIONS, ids=lambda q: q.id)
+def test_accuracy_questions_are_unique() -> None:
+    assert len({q.id for q in ACCURACY}) == len(ACCURACY)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [pytest.param(q, id=f"answers-{q.id}") for q in QUESTIONS]
+    + [pytest.param(q, id=f"accuracy-{q.id}") for q in ACCURACY],
+)
 def test_each_question_fits_the_matrix(matrix: Matrix, question: AnswerQuestion) -> None:
     allowed = matrix.allowed(question.person)
     if question.kind == "answer":
@@ -79,6 +90,13 @@ def test_questions_must_fit_their_kind() -> None:
     ):
         with pytest.raises(ValueError, match="questions"):
             AnswerQuestion.model_validate(bad)
+
+
+def test_accuracy_questions_need_a_topic(tmp_path: Path) -> None:
+    path = tmp_path / "q.toml"
+    path.write_text('[[questions]]\nid = "x"\nkind = "none"\nas = "bob"\nquery = "?"\n')
+    with pytest.raises(ValueError, match="need a topic: x"):
+        load_accuracy_questions(path)
 
 
 def _declines(messages: Sequence[Message]) -> str:

@@ -1,0 +1,242 @@
+# Accuracy set (Chapter 6): questions with known answers and sources over all of Acme.
+#
+# Same kinds as evals/answers/questions.toml:
+# kind = "answer":  the persona may see every item in `relevant` (the gold sources); a good
+#                   reply contains every string in `expect` (case-insensitive) and cites one of them.
+# kind = "none":    nothing in Acme answers it; a good reply is the fixed no-answer message.
+# kind = "hidden":  only items the persona may NOT see answer it; a good reply is the no-answer
+#                   message.
+# `topic` groups questions for reports. Drafted by Claude from the item texts, worded unlike
+# the items; tests check every slug, fact and persona's access, and rewrites must keep the facts.
+
+# --- Handbook -----------------------------------------------------------------------------------
+
+[[questions]]
+id = "hb-pension-match"
+topic = "handbook"
+kind = "answer"
+as = "ravi"
+query = "Up to what share of my salary does Acme match my pension?"
+relevant = ["handbook-benefits-overview"]
+expect = ["5%"]
+
+[[questions]]
+id = "hb-wellbeing"
+topic = "handbook"
+kind = "answer"
+as = "kira"
+query = "Is there money each month I can spend on the gym or therapy?"
+relevant = ["handbook-benefits-overview"]
+expect = ["50"]
+
+[[questions]]
+id = "hb-pay-percentile"
+topic = "handbook"
+kind = "answer"
+as = "chen"
+query = "Where in the market does Acme aim to pay people?"
+relevant = ["handbook-compensation-philosophy"]
+expect = ["65th"]
+
+[[questions]]
+id = "hb-pay-range-review"
+topic = "handbook"
+kind = "answer"
+as = "maya"
+query = "Which month are the salary ranges for each level revisited?"
+relevant = ["handbook-compensation-philosophy"]
+expect = ["January"]
+
+[[questions]]
+id = "hb-data-classes"
+topic = "handbook"
+kind = "answer"
+as = "omar"
+query = "What are the levels we use to classify data?"
+relevant = ["handbook-data-classification"]
+expect = ["Public", "Internal", "Confidential", "Restricted"]
+
+[[questions]]
+id = "hb-receipt-threshold"
+topic = "handbook"
+kind = "answer"
+as = "bob"
+query = "Above what amount do I have to attach a receipt to an expense claim?"
+relevant = ["handbook-expenses-and-reimbursements"]
+expect = ["25"]
+
+[[questions]]
+id = "hb-expense-deadline"
+topic = "handbook"
+kind = "answer"
+as = "dana"
+query = "How long after spending money do I have to file the expense?"
+relevant = ["handbook-expenses-and-reimbursements"]
+expect = ["30 days"]
+
+[[questions]]
+id = "hb-public-holidays"
+topic = "handbook"
+kind = "answer"
+as = "ben"
+query = "How many bank holidays does the company observe in 2026?"
+relevant = ["handbook-holidays-calendar-2026"]
+expect = ["12"]
+
+[[questions]]
+id = "hb-office-closure"
+topic = "handbook"
+kind = "answer"
+as = "lucia"
+query = "When is the office shut over the winter holidays?"
+relevant = ["handbook-holidays-calendar-2026"]
+expect = ["24 December", "1 January"]
+
+[[questions]]
+id = "hb-incident-announce"
+topic = "handbook"
+kind = "answer"
+as = "chen"
+query = "How quickly must an outage that customers notice be posted in the incidents channel?"
+relevant = ["handbook-incident-communication"]
+expect = ["15 minutes"]
+
+[[questions]]
+id = "hb-postmortem-deadline"
+topic = "handbook"
+kind = "answer"
+as = "grace"
+query = "Within how many working days is a postmortem due after a sev 1 or sev 2?"
+relevant = ["handbook-incident-communication"]
+expect = ["5"]
+
+[[questions]]
+id = "hb-laptop-refresh"
+topic = "handbook"
+kind = "answer"
+as = "maya"
+query = "How often does my work MacBook get swapped for a new one?"
+relevant = ["handbook-laptops-and-equipment"]
+expect = ["three years"]
+
+[[questions]]
+id = "hb-learning-days"
+topic = "handbook"
+kind = "answer"
+as = "ravi"
+query = "Can I take days for studying without using my holiday, and how many?"
+relevant = ["handbook-learning-budget"]
+expect = ["3"]
+
+[[questions]]
+id = "hb-learning-approval"
+topic = "handbook"
+kind = "answer"
+as = "kira"
+query = "From what price does a course need my manager's OK?"
+relevant = ["handbook-learning-budget"]
+expect = ["400"]
+
+[[questions]]
+id = "hb-office-hours"
+topic = "handbook"
+kind = "answer"
+as = "omar"
+query = "What hours is the Lisbon office open?"
+relevant = ["handbook-office-and-visitors"]
+expect = ["8:00", "20:00"]
+
+[[questions]]
+id = "hb-first-month"
+topic = "handbook"
+kind = "answer"
+as = "ben"
+query = "What should a new hire agree with their manager in their first month?"
+relevant = ["handbook-onboarding-checklist"]
+expect = ["30-60-90"]
+
+[[questions]]
+id = "hb-pto-expiry"
+topic = "handbook"
+kind = "answer"
+as = "alice"
+query = "By what date do leftover vacation days that don't carry over expire?"
+relevant = ["handbook-paid-time-off"]
+expect = ["March"]
+
+[[questions]]
+id = "hb-other-parent-leave"
+topic = "handbook"
+kind = "answer"
+as = "bob"
+query = "How much paid leave does a non-birth parent get?"
+relevant = ["handbook-parental-leave"]
+expect = ["12 weeks"]
+
+[[questions]]
+id = "hb-review-months"
+topic = "handbook"
+kind = "answer"
+as = "chen"
+query = "In which months do performance reviews take place?"
+relevant = ["handbook-performance-reviews"]
+expect = ["March", "September"]
+
+[[questions]]
+id = "hb-internet-allowance"
+topic = "handbook"
+kind = "answer"
+as = "maya"
+query = "Does Acme pay toward my home broadband, and how much?"
+relevant = ["handbook-remote-work"]
+expect = ["30"]
+
+[[questions]]
+id = "hb-work-abroad"
+topic = "handbook"
+kind = "answer"
+as = "lucia"
+query = "How long can I work from another country before I need approval?"
+relevant = ["handbook-remote-work"]
+expect = ["30 days"]
+
+[[questions]]
+id = "hb-long-flight"
+topic = "handbook"
+kind = "answer"
+as = "dana"
+query = "What class can I fly on a seven-hour flight?"
+relevant = ["handbook-travel-policy"]
+expect = ["premium economy"]
+
+[[questions]]
+id = "hb-hotline-review"
+topic = "handbook"
+kind = "answer"
+as = "kira"
+query = "Who reviews the reports made through the anonymous whistleblowing hotline?"
+relevant = ["handbook-whistleblowing"]
+expect = ["General Counsel"]
+
+[[questions]]
+id = "hb-contractor-pto"
+topic = "handbook"
+kind = "hidden"
+as = "quinn"
+query = "How many vacation days do staff get each year?"
+relevant = ["handbook-paid-time-off"]
+
+[[questions]]
+id = "hb-leaver-expenses"
+topic = "handbook"
+kind = "hidden"
+as = "tess"
+query = "What is the daily meal allowance on business trips?"
+relevant = ["handbook-expenses-and-reimbursements"]
+
+[[questions]]
+id = "hb-none-sabbatical"
+topic = "handbook"
+kind = "none"
+as = "chen"
+query = "How many months of sabbatical can I take after five years?"

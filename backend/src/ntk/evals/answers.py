@@ -33,6 +33,8 @@ from ntk.search.rerank import Reranker
 from ntk.seed.org import REPO_ROOT
 
 QUESTIONS_FILE = REPO_ROOT / "evals" / "answers" / "questions.toml"
+# The accuracy set (Chapter 6): the same kinds of question, many more of them, each with a topic.
+ACCURACY_FILE = REPO_ROOT / "evals" / "accuracy" / "questions.toml"
 Kind = Literal["answer", "none", "hidden"]
 
 
@@ -44,6 +46,7 @@ class AnswerQuestion(BaseModel):
     query: str
     relevant: tuple[str, ...] = ()
     expect: tuple[str, ...] = ()
+    topic: str = ""  # what part of Acme it asks about (accuracy set only)
 
     @model_validator(mode="after")
     def _fits_kind(self) -> "AnswerQuestion":
@@ -63,6 +66,13 @@ class AnswerSet(BaseModel):
 
 def load_answer_questions(path: Path = QUESTIONS_FILE) -> AnswerSet:
     return AnswerSet.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
+
+
+def load_accuracy_questions(path: Path = ACCURACY_FILE) -> AnswerSet:
+    found = load_answer_questions(path)
+    if untagged := [q.id for q in found.questions if not q.topic]:
+        raise ValueError(f"accuracy questions need a topic: {', '.join(untagged)}")
+    return found
 
 
 @dataclass(frozen=True)
