@@ -170,28 +170,37 @@ class ModelScore:
     outcomes: tuple[Outcome, ...]
 
 
-def evaluate_answers(
+@dataclass(frozen=True)
+class Asked:
+    question: AnswerQuestion
+    result: Answer
+    replies: tuple[str, ...]  # the model's raw replies for this question
+    seconds: float
+
+
+def ask_each(
     admin: psycopg.Connection[Any],
     users: dict[str, UUID],
-    questions: AnswerSet,
+    questions: Sequence[AnswerQuestion],
     model: ChatModel,
     *,
     embedder: Embedder,
     reranker: Reranker | None,
     pace: float = 0.0,
     sleep: Callable[[float], None] = time.sleep,
-) -> ModelScore:
-    """Ask every question as its persona. `admin` is the admin connection; left as admin.
+) -> list[Asked]:
+    """Ask every question as its persona through the real answer path, under Row-Level Security.
+    `admin` is the admin connection; it acts as the app role meanwhile and is left as admin.
 
     `pace` is the least time in seconds from one question's start to the next, for free hosted
     tiers that allow few requests a minute; the wait isn't counted in the timings.
     """
     recorder = _Recorder(model)
-    outcomes = []
+    asked = []
     previous: float | None = None
     admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(APP_ROLE)))
     try:
-        for q in questions.questions:
+        for q in questions:
             if previous is not None and (wait := pace - (time.perf_counter() - previous)) > 0:
                 sleep(wait)
             calls = len(recorder.replies)
@@ -204,19 +213,55 @@ def evaluate_answers(
                 model=recorder,
                 reranker=reranker,
             )
-            seconds = time.perf_counter() - started
-            new = recorder.replies[calls:]
-            ok, reason = grade(q, result)
-            valid = all(parse_reply(r) is not None for r in new)
-            outcomes.append(
-                Outcome(q.id, q.kind, ok, reason, round(seconds, 2), valid, result.text)
-            )
+            seconds = round(time.perf_counter() - started, 2)
+            asked.append(Asked(q, result, tuple(recorder.replies[calls:]), seconds))
     finally:
         admin.execute("RESET ROLE")
+    return asked
+
+
+def percentiles(times: Sequence[float]) -> tuple[float, float]:
+    """Median and 95th percentile, 0 for none."""
+    ordered = sorted(times)
+    if not ordered:
+        return 0.0, 0.0
+    p95 = ordered[min(len(ordered) - 1, round(0.95 * (len(ordered) - 1)))]
+    return round(statistics.median(ordered), 2), p95
+
+
+def evaluate_answers(
+    admin: psycopg.Connection[Any],
+    users: dict[str, UUID],
+    questions: AnswerSet,
+    model: ChatModel,
+    *,
+    embedder: Embedder,
+    reranker: Reranker | None,
+    pace: float = 0.0,
+    sleep: Callable[[float], None] = time.sleep,
+) -> ModelScore:
+    """Ask every question as its persona (see `ask_each`) and grade the replies."""
+    asked = ask_each(
+        admin,
+        users,
+        questions.questions,
+        model,
+        embedder=embedder,
+        reranker=reranker,
+        pace=pace,
+        sleep=sleep,
+    )
+    outcomes = []
+    for a in asked:
+        ok, reason = grade(a.question, a.result)
+        valid = all(parse_reply(r) is not None for r in a.replies)
+        outcomes.append(
+            Outcome(a.question.id, a.question.kind, ok, reason, a.seconds, valid, a.result.text)
+        )
     answers = [o for o in outcomes if o.kind == "answer"]
     declines = [o for o in outcomes if o.kind != "answer"]
-    replies = recorder.replies
-    times = sorted(o.seconds for o in outcomes)
+    replies = [r for a in asked for r in a.replies]
+    median, p95 = percentiles([o.seconds for o in outcomes])
     return ModelScore(
         model=model.name,
         answered=round(sum(o.ok for o in answers) / max(len(answers), 1), 3),
@@ -225,8 +270,8 @@ def evaluate_answers(
         valid_json=round(
             sum(parse_reply(r) is not None for r in replies) / max(len(replies), 1), 3
         ),
-        median_seconds=round(statistics.median(times), 2) if times else 0.0,
-        p95_seconds=times[min(len(times) - 1, round(0.95 * (len(times) - 1)))] if times else 0.0,
+        median_seconds=median,
+        p95_seconds=p95,
         outcomes=tuple(outcomes),
     )
 
