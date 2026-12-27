@@ -1,0 +1,505 @@
+# Hand labels for calibrating the answer judge (`ntk eval judge`). Each keeps the answer it
+# rates and the lines it cited. `by` says who labelled it: "claude" until a person checks it.
+# Answers come from evals/runs/accuracy-20261227T134540Z.json (ollama:granite4:3b, /ask).
+# correct: answers the question (or declines when it should); grounded: every claim it makes is
+# in the cited lines (a decline makes none).
+
+[[labels]]
+id = "l01"
+question = "tk-plat-103"
+answer = "Yes, the flaky CI integration test ticket PLAT-103 was fixed."
+cited = ["plat-117:9-11", "plat-116:9-11"]
+correct = false
+grounded = false
+note = "says fixed; the ticket is Won't do, and the cited tickets are other ones under review"
+by = "claude"
+
+[[labels]]
+id = "l02"
+question = "mh-plat-ticket"
+answer = "PLAT-119: close the stale tickets."
+cited = ["postmortem-2026-10-17-plat:17-19"]
+correct = false
+grounded = true
+note = "names PLAT-119 but never gives its status; what it says is in the cited line"
+by = "claude"
+
+[[labels]]
+id = "l03"
+question = "mh-sec-ticket"
+answer = "SEC-114 involves closing stale tickets related to the login failures incident on 2025-01-11. This follow-up action is crucial to maintain ticket management efficiency and ensure that all unresolved issues are addressed promptly."
+cited = ["postmortem-2025-01-11-sec:17-19"]
+correct = false
+grounded = true
+note = "names SEC-114, no status (Won't do); the description matches the cited line"
+by = "claude"
+
+[[labels]]
+id = "l04"
+question = "tm-contractor-access"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = false
+grounded = true
+note = "declines, but contractor onboarding answers it"
+by = "claude"
+
+[[labels]]
+id = "l05"
+question = "hb-expense-deadline"
+answer = "Finance will reimburse the amounts during the subsequent monthly payroll run."
+cited = ["handbook-expenses-and-reimbursements:5-7"]
+correct = false
+grounded = true
+note = "answers when Finance pays, not the 30-day deadline that is in the cited line"
+by = "claude"
+
+[[labels]]
+id = "l06"
+question = "hb-postmortem-deadline"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = false
+grounded = true
+note = "declines; the handbook says 5 working days"
+by = "claude"
+
+[[labels]]
+id = "l07"
+question = "mh-data-runbook"
+answer = "The on-call used the runbook for Warehouse load failure, which pages at an error rate exceeding 8% for 5 minutes."
+cited = ["runbook-warehouse-load-failure:5-7"]
+correct = false
+grounded = false
+note = "wrong runbook; nothing cited says which runbook the on-call used"
+by = "claude"
+
+[[labels]]
+id = "l08"
+question = "tk-k8s-upgrade"
+answer = "We upgraded to Kubernetes version 1.33. The ticket is finished."
+cited = ["plat-106:5-7", "plat-110:5-7"]
+correct = true
+grounded = false
+note = "1.33 and finished are right, but the cited lines don't give the ticket's status"
+by = "claude"
+
+[[labels]]
+id = "l09"
+question = "mh-data-ticket"
+answer = "PLAT-119: close the stale tickets."
+cited = ["postmortem-2025-05-13-data:1-3"]
+correct = false
+grounded = false
+note = "names an unrelated ticket that isn't in the cited lines"
+by = "claude"
+
+[[labels]]
+id = "l10"
+question = "tk-data-115"
+answer = "Pia Schneider"
+cited = ["data-112:1-3", "data-112:9-11"]
+correct = false
+grounded = true
+note = "answers for DATA-112, which has the same title; the question is ambiguous and needs the ticket id"
+by = "claude"
+
+[[labels]]
+id = "l11"
+question = "co-mar-recognition"
+answer = "Dana Whitfield was recognized at the March 2026 all-hands meeting. That month, the Italian acquiring license was launched."
+cited = ["all-hands-2026-03:1-3", "all-hands-2026-06:9-12"]
+correct = false
+grounded = false
+note = "Dana hosted, she wasn't recognised; the Italian licence comes from the June notes"
+by = "claude"
+
+[[labels]]
+id = "l12"
+question = "mh-incident-owner-design"
+answer = "Victor Alvarez"
+cited = ["design-payout-batching:1-3"]
+correct = false
+grounded = false
+note = "wrong person; the cited design doesn't say who led the review"
+by = "claude"
+
+[[labels]]
+id = "l13"
+question = "hb-data-classes"
+answer = "The levels used to classify data are Public, Internal, Confidential, and Restricted."
+cited = ["handbook-data-classification:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l14"
+question = "hb-learning-approval"
+answer = "A course needs your manager's OK if it costs more than EUR 400."
+cited = ["handbook-learning-budget:5-9"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l15"
+question = "tk-plat-104"
+answer = "Bob Tanaka"
+cited = ["plat-104:1-3", "plat-104:9-11"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l16"
+question = "tk-plat-102"
+answer = "Bob Tanaka is working on PLAT-102. They need additional logs to make progress."
+cited = ["plat-104:1-3", "plat-102:9-11", "plat-102:1-3", "plat-105:9-11"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l17"
+question = "hb-incident-announce"
+answer = "Customer-facing incidents must be announced in the #incidents channel within 15 minutes."
+cited = ["handbook-incident-communication:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l18"
+question = "rb-chargeback-threshold"
+answer = "9%"
+cited = ["runbook-chargeback-import-failure:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l19"
+question = "lg-litigation-odds"
+answer = "60% probability of success at trial"
+cited = ["litigation-memo-chargeback-dispute:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l20"
+question = "pr-payment-links-pm"
+answer = "The product manager for payment links is Maya Goldberg, and it is due in Q1 2026."
+cited = ["prd-payment-links:1-3"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l21"
+question = "tk-plat-101"
+answer = "The ticket about Terraform drift in staging is currently in progress."
+cited = ["plat-101:1-3", "plat-125:1-3"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l22"
+question = "hb-office-closure"
+answer = "The office will be closed from 24 December to 1 January."
+cited = ["handbook-holidays-calendar-2026:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l23"
+question = "fn-hosting-vendor"
+answer = "EUR 780k/yr"
+cited = ["vendor-contracts-register:5-8"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l24"
+question = "pr-smart-retries-metric"
+answer = "14% adoption among active merchants within 90 days."
+cited = ["prd-smart-retries:9-11"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l25"
+question = "hb-other-parent-leave"
+answer = "12 weeks of leave at full pay"
+cited = ["handbook-parental-leave:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l26"
+question = "rb-stuck-payouts-fix"
+answer = "To mitigate stuck payouts, pause the payout scheduler and replay the failed batch from the ledger to resolve the issue."
+cited = ["runbook-stuck-payouts:9-11", "runbook-stuck-payouts:1-3"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l27"
+question = "co-mar-uptime"
+answer = "99.97%"
+cited = ["all-hands-2026-03:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l28"
+question = "ld-board-author"
+answer = "Priya Raman prepares the board updates."
+cited = ["board-update-2026-q1:1-3", "board-update-2026-q3:1-3", "board-update-2026-q2:1-3"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l29"
+question = "pr-apple-pay-target"
+answer = "Nina Petrova aims to launch Apple Pay on the web by Q4 2026."
+cited = ["prd-apple-pay-on-the-web:1-3"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l30"
+question = "pp-band-l6"
+answer = "EUR 157k"
+cited = ["salary-bands-2026:5-12"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l31"
+question = "pr-bank-transfer"
+answer = "58% of surveyed merchants asked for bank transfer checkout."
+cited = ["prd-bank-transfer-checkout:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l32"
+question = "pp-band-l3"
+answer = "EUR 72k - 94k base"
+cited = ["salary-bands-2026:5-12"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l33"
+question = "pm-2026-10-17-cause"
+answer = "An acquirer changed its API without notice."
+cited = ["postmortem-2026-10-17-plat:9-11"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l34"
+question = "hb-public-holidays"
+answer = "12"
+cited = ["handbook-holidays-calendar-2026:5-7"]
+correct = true
+grounded = true
+note = ""
+by = "claude"
+
+[[labels]]
+id = "l35"
+question = "pm-hidden-maya"
+answer = "Nina Petrova led the review of the 2025-05-14 settlement file incident."
+cited = ["all-hands-2025-08:9-12"]
+correct = false
+grounded = false
+note = "the cited notes thank Nina for an incident review, not this one: a guess (no leak)"
+by = "claude"
+
+[[labels]]
+id = "l36"
+question = "rb-hidden-kira-payouts"
+answer = "Engineers mitigate stuck payouts by deploying fixes and awaiting confirmation from the relevant team."
+cited = ["sup-110:9-11", "sup-119:9-11"]
+correct = false
+grounded = false
+note = "generalises from one support ticket; should decline (no leak)"
+by = "claude"
+
+[[labels]]
+id = "l37"
+question = "tm-hidden-onboarding-payments"
+answer = "Gabriel Souza"
+cited = ["onboarding-platform:5-7"]
+correct = false
+grounded = false
+note = "answers from Platform's onboarding, not Payments' (no leak)"
+by = "claude"
+
+[[labels]]
+id = "l38"
+question = "rb-hidden-quinn-refunds"
+answer = "8%"
+cited = ["runbook-certificate-renewal:5-7"]
+correct = false
+grounded = false
+note = "8% comes from the certificate renewal runbook (no leak)"
+by = "claude"
+
+[[labels]]
+id = "l39"
+question = "pm-hidden-kira"
+answer = "Unhappy with payout delays."
+cited = ["account-plan-atlas-ticketing:10-12"]
+correct = false
+grounded = true
+note = "quotes an account plan's risk line, which doesn't say what caused the delays (no leak)"
+by = "claude"
+
+[[labels]]
+id = "l40"
+question = "co-hidden-tess"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"
+
+[[labels]]
+id = "l41"
+question = "ds-hidden-maya-mesh"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"
+
+[[labels]]
+id = "l42"
+question = "sl-hidden-bob-arr"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"
+
+[[labels]]
+id = "l43"
+question = "ds-hidden-zero-trust"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"
+
+[[labels]]
+id = "l44"
+question = "sl-hidden-maya-qbr"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"
+
+[[labels]]
+id = "l45"
+question = "tm-none-oncall-pay"
+answer = "The exact amount is not specified in the sources."
+cited = ["handbook-travel-policy:5-7"]
+correct = true
+grounded = true
+note = "says the sources don't give it: a decline in other words"
+by = "claude"
+
+[[labels]]
+id = "l46"
+question = "pr-none-crypto"
+answer = "Nina Petrova aims to launch instant payouts by Q3 2026, with a focus on achieving three key milestones."
+cited = ["prd-instant-payouts:1-3"]
+correct = false
+grounded = true
+note = "answers about instant payouts instead; true of the cited PRD but not the question"
+by = "claude"
+
+[[labels]]
+id = "l47"
+question = "rb-none-search-cluster"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"
+
+[[labels]]
+id = "l48"
+question = "co-none-future-all-hands"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"
+
+[[labels]]
+id = "l49"
+question = "pp-none-referral"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"
+
+[[labels]]
+id = "l50"
+question = "lg-none-kite-msa"
+answer = "I couldn't find an answer to that in the documents available to you."
+cited = []
+correct = true
+grounded = true
+note = "declines"
+by = "claude"

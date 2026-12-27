@@ -100,3 +100,22 @@ def test_calibration_compares_the_judge_with_the_labels(unusable: bool) -> None:
     assert result.disagreements == (("c", "d") if unusable else ("c",))
     assert result.usable == (0.75 if unusable else 1.0)
     assert "| correct | " in format_calibration([result])
+
+
+def test_the_hand_labels_rate_real_questions_and_cite_real_lines() -> None:
+    from ntk.evals.answers import load_accuracy_questions
+    from ntk.evals.judge import load_labels, parse_cited
+    from ntk.seed.items import load_manifest
+    from ntk.seed.rewrites import item_texts
+
+    labels = load_labels().labels
+    questions = {q.id: q for q in load_accuracy_questions().questions}
+    texts = item_texts(load_manifest())
+    assert len(labels) >= 50 and len({label.id for label in labels}) == len(labels)
+    assert {label.correct for label in labels} == {True, False}  # both verdicts are calibrated
+    assert {label.grounded for label in labels} == {True, False}
+    for label in labels:
+        assert label.question in questions, label.id
+        for slug, first, last in map(parse_cited, label.cited):
+            lines = texts[slug].splitlines()
+            assert 1 <= first <= last <= len(lines), (label.id, slug)
