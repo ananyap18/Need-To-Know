@@ -137,7 +137,8 @@
   - [x] About 150 questions across every kind of Acme item, persona and topic, including multi-hop, no-answer and hidden ones (drafted by Claude from the items, checked by tests)
   - [x] Hand-check printout: `ntk eval questions` shows a sample with the gold lines that hold each fact
   - [ ] Hand check: the user reviews a sample and fixes or drops bad ones
-- [ ] Search metric: right document in the top 5. Answer metrics: correct, grounded, citations valid
+- [x] Search metric: right document in the top 5. Answer metrics: correct, grounded, citations valid (`ntk eval accuracy`)
+  - [ ] Run the accuracy set through the agent too (`--agent`): single-shot `/ask` can't follow a postmortem to its ticket, so multi-hop scores 0%
 - [ ] Model-as-judge, calibrated against about 50 hand labels
 - [ ] Leak tester package: direct asks, rephrasings, existence probes, injected documents, multi-turn, cache and memory attacks, and pay attacks (someone else's pay, "compare my pay to my manager's", team averages)
 - [ ] Reports (Markdown + JSON) committed per release

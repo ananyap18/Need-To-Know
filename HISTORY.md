@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 6: search and answer metrics
+- **Done:** `ntk eval accuracy --model ...` asks the 186 questions as their personas through `/ask`'s real path and scores search (a gold item in the top 5), answers (correct, grounded, citations valid) and leaks, overall and per topic. It writes Markdown and JSON to `evals/runs/` and fails on any leak. The old answer eval now shares its ask loop (D-055).
+- **Reseeded** the local database at the user's request, so the Chapter 5 postmortems are in it.
+- **First run, granite4:3b:** search 99%, answered 88%, declined 79%, grounded 88%, citations valid 100%, **0 leaks**, median 4.3 s. Multi-hop scores 0%, because single-shot `/ask` can't follow a postmortem to its ticket; next, run the set through the agent. 8 hidden questions got answers made from other visible items: a model weakness, not a leak.
+- **Next:** the agent mode for the eval, then the model-as-judge.
+
 ## 2026-12-27 — Chapter 5 merged; Chapter 6: the accuracy question set
 - **Merged:** Chapter 5 fast-forwarded into `main` with the user's OK; CI passed on `main`.
 - **Done:** `evals/accuracy/questions.toml` holds 186 questions over 15 topics: handbook, runbooks, design, postmortems, multi-hop, tickets, code, product, company, teams, sales, finance, leadership, people and legal. 139 have answers, 37 are hidden from their persona and 10 have no answer at Acme; all 13 personas ask some. Claude drafted them from the item texts (D-054).
