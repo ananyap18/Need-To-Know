@@ -7,36 +7,12 @@ from uuid import UUID
 import psycopg
 import pytest
 
-from ntk.github.mapping import map_org
-from ntk.github.rest import fixture, snapshot
+from ntk.github.mapping import map_org, readable
 from ntk.github.snapshot import Org
-from ntk.github.sync import Changes, SyncError, link_accounts, load_accounts, sync
-from ntk.ingest.embedding import make_embedder
-from ntk.seed.org import REPO_ROOT
-from tests.builders import Conn, add_member, grant, make_doc, make_group, make_user
-from tests.github.access import readable
+from ntk.github.sync import Changes, SyncError, link_accounts, sync
+from tests.builders import Conn, add_member, grant, make_doc, make_group
+from tests.github.access import ACCOUNTS, EMBEDDER, acme_labs, edit, gh_seen
 from tests.roles import seen_by
-
-DATA = REPO_ROOT / "data" / "github"
-ACCOUNTS = load_accounts(DATA / "accounts.toml")
-EMBEDDER = make_embedder("fake")
-
-
-def acme_labs() -> Org:
-    return snapshot("acme-labs", fixture(DATA / "acme-labs.json"))
-
-
-def edit(org: Org, **changes: object) -> Org:
-    return Org.model_validate({**org.model_dump(), **changes})
-
-
-@pytest.fixture
-def people(db: Conn) -> dict[str, UUID]:
-    """Everyone the accounts file links, plus someone with no GitHub account."""
-    ids = {name: make_user(db, name) for name in [*ACCOUNTS.values(), "nadia"]}
-    link_accounts(db, ACCOUNTS)
-    return ids
-
 
 Run = Callable[[Org], Changes]
 Run3 = Callable[..., tuple[int, str, str]]
@@ -45,10 +21,6 @@ Run3 = Callable[..., tuple[int, str, str]]
 @pytest.fixture
 def run(db: Conn, people: dict[str, UUID]) -> Run:
     return lambda org: sync(db, org, EMBEDDER)
-
-
-def gh_seen(db: Conn, user: UUID, groups: list[str] | None = None) -> set[str]:
-    return {s for s in seen_by(db, user, groups=groups) if s.startswith("gh-")}
 
 
 def test_each_user_sees_exactly_what_github_grants_their_login(

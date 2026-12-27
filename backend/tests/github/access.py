@@ -1,17 +1,27 @@
 """Shared checks for the GitHub tests."""
 
-from ntk.github.mapping import PUBLIC, Mapped
+from uuid import UUID
+
+from ntk.github.rest import fixture, snapshot
+from ntk.github.snapshot import Org
+from ntk.github.sync import load_accounts
+from ntk.ingest.embedding import make_embedder
+from ntk.seed.org import REPO_ROOT
+from tests.builders import Conn
+from tests.roles import seen_by
+
+DATA = REPO_ROOT / "data" / "github"
+ACCOUNTS = load_accounts(DATA / "accounts.toml")
+EMBEDDER = make_embedder("fake")
 
 
-def readable(mapped: Mapped, login: str, public: bool = True) -> set[str]:
-    """The docs `login` may read, resolving groups as the database does (user -> groups ->
-    the groups those are members of)."""
-    reach = {g.name for g in mapped.groups if login in g.users}
-    while True:
-        more = {g.name for g in mapped.groups if set(g.groups) & reach} - reach
-        if not more:
-            break
-        reach |= more
-    if public:
-        reach.add(PUBLIC)
-    return {d.slug for d in mapped.docs if login in d.users or set(d.groups) & reach}
+def acme_labs() -> Org:
+    return snapshot("acme-labs", fixture(DATA / "acme-labs.json"))
+
+
+def edit(org: Org, **changes: object) -> Org:
+    return Org.model_validate({**org.model_dump(), **changes})
+
+
+def gh_seen(db: Conn, user: UUID, groups: list[str] | None = None) -> set[str]:
+    return {s for s in seen_by(db, user, groups=groups) if s.startswith("gh-")}

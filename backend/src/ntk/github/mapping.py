@@ -134,3 +134,19 @@ def docs(org: Org) -> tuple[Doc, ...]:
 
 def map_org(org: Org) -> Mapped:
     return Mapped(groups(org), docs(org))
+
+
+def readable(mapped: Mapped, login: str, public: bool = True) -> set[str]:
+    """The slugs `login` may read by GitHub's rules, resolving groups as the database does
+    (user -> groups -> the groups those are members of). For checks and evals: access itself
+    is always decided by Row-Level Security over what the sync wrote."""
+    login = login.lower()
+    reach = {g.name for g in mapped.groups if login in g.users}
+    while True:
+        more = {g.name for g in mapped.groups if set(g.groups) & reach} - reach
+        if not more:
+            break
+        reach |= more
+    if public:
+        reach.add(PUBLIC)
+    return {d.slug for d in mapped.docs if login in d.users or set(d.groups) & reach}

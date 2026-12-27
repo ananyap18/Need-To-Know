@@ -3,9 +3,8 @@
 import pytest
 from pydantic import ValidationError
 
-from ntk.github.mapping import map_org, name
+from ntk.github.mapping import map_org, name, readable
 from ntk.github.snapshot import Org
-from tests.github.access import readable
 
 
 def org(base: str = "read") -> Org:

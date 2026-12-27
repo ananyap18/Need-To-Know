@@ -5,10 +5,9 @@ from typing import Any
 
 import pytest
 
-from ntk.github.mapping import Mapped, map_org
+from ntk.github.mapping import Mapped, map_org, readable
 from ntk.github.rest import NotFound, fixture, snapshot
 from ntk.seed.org import REPO_ROOT
-from tests.github.access import readable
 
 ACME_LABS = REPO_ROOT / "data" / "github" / "acme-labs.json"
 
