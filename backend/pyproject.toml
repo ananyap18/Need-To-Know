@@ -10,6 +10,7 @@ dependencies = [
     "fastapi>=0.168.3",
     "fastembed>=0.10.0",
     "opentelemetry-api>=1.46.2",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
     "opentelemetry-sdk>=1.46.2",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
@@ -20,15 +21,16 @@ dependencies = [
 
 [project.scripts]
 ntk = "ntk.cli:main"
+leaktest = "leaktest.http:main"
 
 [build-system]
 requires = ["uv_build>=0.11.7,<0.12.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-# Two packages: NeedToKnow itself, and the mock HR system (a separate service; ntk must never
-# import it).
-module-name = ["ntk", "mockhr"]
+# Three packages: NeedToKnow itself, the mock HR system (a separate service; ntk must never
+# import it) and the leak tester (a standalone tool for any assistant; it never imports ntk).
+module-name = ["ntk", "mockhr", "leaktest"]
 
 # --- Ruff: lint + format ------------------------------------------------------
 [tool.ruff]

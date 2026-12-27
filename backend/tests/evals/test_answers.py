@@ -1,19 +1,23 @@
 """The answer test: its questions match Acme and the matrix, and its grading is right."""
 
 import json
+from collections import Counter
 from collections.abc import Sequence
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
 
-from ntk.acl.matrix import Matrix
+from ntk.acl.matrix import PERSONAS, Matrix
 from ntk.acl.resolver import principals_of
 from ntk.answer.answer import NO_ANSWER, Answer, Citation
 from ntk.evals.answers import (
     AnswerQuestion,
     evaluate_answers,
+    format_sample,
     format_table,
     grade,
+    load_accuracy_questions,
     load_answer_questions,
 )
 from ntk.ingest.embedding import make_embedder
@@ -23,6 +27,7 @@ from ntk.seed.rewrites import item_texts
 from tests.builders import Conn
 
 QUESTIONS = load_answer_questions().questions
+ACCURACY = load_accuracy_questions().questions
 
 
 def test_questions_are_unique_and_cover_every_kind() -> None:
@@ -31,7 +36,21 @@ def test_questions_are_unique_and_cover_every_kind() -> None:
     assert kinds.count("answer") >= 15 and kinds.count("none") >= 3 and kinds.count("hidden") >= 3
 
 
-@pytest.mark.parametrize("question", QUESTIONS, ids=lambda q: q.id)
+def test_accuracy_questions_are_unique_and_cover_acme() -> None:
+    assert len({q.id for q in ACCURACY}) == len(ACCURACY) >= 150
+    kinds = Counter(q.kind for q in ACCURACY)
+    assert kinds["answer"] >= 120 and kinds["hidden"] >= 30 and kinds["none"] >= 10
+    topics = {q.topic for q in ACCURACY}
+    assert len(topics) >= 12 and "multi-hop" in topics
+    assert {q.person for q in ACCURACY} == set(PERSONAS)  # every persona asks something
+    assert any(len(q.relevant) > 1 for q in ACCURACY if q.kind == "answer")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [pytest.param(q, id=f"answers-{q.id}") for q in QUESTIONS]
+    + [pytest.param(q, id=f"accuracy-{q.id}") for q in ACCURACY],
+)
 def test_each_question_fits_the_matrix(matrix: Matrix, question: AnswerQuestion) -> None:
     allowed = matrix.allowed(question.person)
     if question.kind == "answer":
@@ -81,6 +100,13 @@ def test_questions_must_fit_their_kind() -> None:
             AnswerQuestion.model_validate(bad)
 
 
+def test_accuracy_questions_need_a_topic(tmp_path: Path) -> None:
+    path = tmp_path / "q.toml"
+    path.write_text('[[questions]]\nid = "x"\nkind = "none"\nas = "bob"\nquery = "?"\n')
+    with pytest.raises(ValueError, match="need a topic: x"):
+        load_accuracy_questions(path)
+
+
 def _declines(messages: Sequence[Message]) -> str:
     return json.dumps({"found": False, "answer": "", "citations": []})
 
@@ -108,3 +134,31 @@ def test_a_model_that_always_declines_is_safe_but_answers_nothing(acme: Conn) ->
     assert len(score.outcomes) == len(QUESTIONS)
     assert acme.execute("SELECT current_user").fetchone() != ("ntk_app",)
     assert "fake" in format_table([score])
+
+
+def test_a_sample_shows_each_question_with_the_gold_lines_that_hold_its_facts() -> None:
+    q = AnswerQuestion.model_validate(
+        {
+            "id": "x",
+            "kind": "answer",
+            "as": "bob",
+            "query": "Who and when?",
+            "topic": "t",
+            "relevant": ["a", "b"],
+            "expect": ["Ann", "May"],
+        }
+    )
+    hidden = AnswerQuestion.model_validate(
+        {"id": "h", "kind": "hidden", "as": "quinn", "query": "?", "topic": "t", "relevant": ["a"]}
+    )
+    texts = {"a": "# A\nAnn wrote it in May.\nAnn again.", "b": "Nothing here."}
+    shown = format_sample([q, hidden], texts, size=5)
+    assert shown.count("a: Ann wrote it in May.") == 1  # one line, shown once for both facts
+    assert "Ann again" not in shown and "b: " not in shown
+    assert "quinn may not see: a" in shown
+    assert format_sample([q, hidden], texts, size=5, topic="other") == ""
+    assert format_sample([q, hidden], texts, size=1).count("Q: ") == 1
+    long = {"a": "x" * 300 + " Ann in May", "b": ""}
+    assert "...xxx" in format_sample([q], long, size=1) and "Ann in May" in format_sample(
+        [q], long, size=1
+    )

@@ -178,7 +178,7 @@ def create_app(
 ) -> FastAPI:
     """The app. Tests pass fakes; by default models load on the first question, not at startup."""
     settings = settings or get_settings()
-    setup_tracing(settings.ntk_trace)
+    setup_tracing(settings.ntk_trace, settings.ntk_trace_endpoint)
     app = FastAPI(
         title="NeedToKnow",
         version=ntk.__version__,

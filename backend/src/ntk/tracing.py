@@ -6,11 +6,14 @@ model saw and which it cited. They never record document text or the question: a
 viewer isn't protected by Row-Level Security, so ids are the most a trace may hold (look the
 text up under the user's identity if needed).
 
-Export is off by default. `NTK_TRACE=console` prints spans; a self-hosted viewer (OTLP) can be
-added later. Tests install an in-memory exporter.
+Export is off by default. `NTK_TRACE=console` prints spans; `NTK_TRACE=otlp` sends them over
+OTLP/HTTP to `NTK_TRACE_ENDPOINT`, by default the self-hosted Phoenix viewer from compose.yaml
+(`docker compose up -d phoenix`, then http://localhost:6006). Tests install an in-memory
+exporter.
 """
 
 from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import SpanProcessor, TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter, SpanExporter
@@ -32,13 +35,22 @@ def provider_with(processor: SpanProcessor | None) -> TracerProvider:
 _installed = False
 
 
-def setup_tracing(mode: str) -> None:
-    """Install the global tracer provider (once per process): mode "off" or "console"."""
+MODES = ("off", "console", "otlp")
+
+
+def exporter_for(mode: str, endpoint: str) -> SpanExporter | None:
+    if mode not in MODES:
+        raise ValueError(f"unknown NTK_TRACE mode {mode!r}: use {', '.join(MODES)}")
+    if mode == "console":
+        return ConsoleSpanExporter()
+    return OTLPSpanExporter(endpoint=endpoint) if mode == "otlp" else None
+
+
+def setup_tracing(mode: str, endpoint: str = "http://localhost:6006/v1/traces") -> None:
+    """Install the global tracer provider (once per process) for `mode` (see `MODES`)."""
     global _installed
-    if mode not in ("off", "console"):
-        raise ValueError(f"unknown NTK_TRACE mode {mode!r}: use off or console")
-    if mode == "off" or _installed:
+    exporter = exporter_for(mode, endpoint)
+    if exporter is None or _installed:
         return
-    exporter: SpanExporter = ConsoleSpanExporter()
     trace.set_tracer_provider(provider_with(BatchSpanProcessor(exporter)))
     _installed = True

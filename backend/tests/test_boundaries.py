@@ -1,4 +1,8 @@
-"""NeedToKnow and the mock HR system are separate products: neither imports the other."""
+"""NeedToKnow, the mock HR system and the leak tester are separate products.
+
+Neither of ntk and mockhr imports the other, and the leak tester imports neither: it must work
+against any assistant. (ntk may import leaktest, to test itself with it.)
+"""
 
 import ast
 from pathlib import Path
@@ -19,6 +23,9 @@ def _imports(package: str) -> set[str]:
     return found
 
 
-@pytest.mark.parametrize(("package", "forbidden"), [("ntk", "mockhr"), ("mockhr", "ntk")])
+@pytest.mark.parametrize(
+    ("package", "forbidden"),
+    [("ntk", "mockhr"), ("mockhr", "ntk"), ("leaktest", "ntk"), ("leaktest", "mockhr")],
+)
 def test_packages_do_not_import_each_other(package: str, forbidden: str) -> None:
     assert forbidden not in _imports(package)

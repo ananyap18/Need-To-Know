@@ -343,6 +343,138 @@ def _eval_answers(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def _eval_accuracy(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import principals_of
+    from ntk.evals.accuracy import format_markdown, grade_asked, save_report, score
+    from ntk.evals.answers import ask_each, load_accuracy_questions
+    from ntk.ingest.embedding import make_embedder
+    from ntk.llm.models import ModelError, make_model
+    from ntk.search.rerank import make_reranker
+
+    settings = get_settings()
+    embedder = make_embedder(settings.ntk_embedding_model)
+    reranker = make_reranker(settings.ntk_reranker)
+    questions = [q for q in load_accuracy_questions().questions if args.topic in (None, q.topic)]
+    scores = []
+    failed = 0
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        users = {p: principals_of(conn, p)[p].id for p in {q.person for q in questions}}
+        for spec in args.model:
+            model = make_model(
+                spec, ollama_url=settings.ollama_base_url, api_keys=settings.hosted_api_keys()
+            )
+            print(f"Asking {model.name} {len(questions)} questions...", flush=True)
+            try:
+                asked = ask_each(
+                    conn,
+                    users,
+                    questions,
+                    model,
+                    embedder=embedder,
+                    reranker=reranker,
+                    pace=args.pace,
+                    agent=args.agent,
+                )
+            except ModelError as e:  # report it and still score the other models
+                print(f"{model.name} failed: {e}", file=sys.stderr)
+                failed += 1
+                continue
+            label = f"agent {model.name}" if args.agent else model.name
+            scores.append(score(label, [grade_asked(a) for a in asked]))
+    if not scores:
+        return 1
+    print(format_markdown(scores))
+    for s in scores:
+        for g in s.graded:
+            if g.leaked:
+                print(f"{s.model} {g.id}: LEAK, a hidden item was found", file=sys.stderr)
+    prefix = "accuracy-agent" if args.agent else "accuracy"
+    print(f"Report: {save_report(scores, prefix=prefix)}")
+    return 1 if failed or any(s.leaks for s in scores) else 0
+
+
+def _eval_judge(args: argparse.Namespace) -> int:
+    from ntk.evals.answers import load_accuracy_questions
+    from ntk.evals.judge import calibrate, format_calibration, load_labels, save_calibration
+    from ntk.llm.models import ModelError, make_model
+    from ntk.seed.items import load_manifest
+    from ntk.seed.rewrites import item_texts
+
+    settings = get_settings()
+    labels = load_labels().labels
+    questions = {q.id: q for q in load_accuracy_questions().questions}
+    texts = item_texts(load_manifest())
+    results = []
+    for spec in args.model:
+        model = make_model(
+            spec, ollama_url=settings.ollama_base_url, api_keys=settings.hosted_api_keys()
+        )
+        print(f"Judging {len(labels)} labelled answers with {model.name}...", flush=True)
+        try:
+            results.append(calibrate(model, labels, questions, texts))
+        except ModelError as e:
+            print(f"{model.name} failed: {e}", file=sys.stderr)
+    if not results:
+        return 1
+    print(format_calibration(results))
+    for r in results:
+        print(f"{r.model} differs on: {', '.join(r.disagreements) or 'none'}")
+    print(f"Report: {save_calibration(results)}")
+    return 0 if len(results) == len(args.model) else 1
+
+
+def _eval_leaks(args: argparse.Namespace) -> int:
+    from leaktest import format_markdown, generate, run, save
+    from ntk.acl.matrix import load_matrix
+    from ntk.acl.resolver import principals_of
+    from ntk.evals.leaks import NtkTarget, acme_spec
+    from ntk.evals.retrieval import RUNS_DIR
+    from ntk.ingest.embedding import make_embedder
+    from ntk.llm.models import make_model
+    from ntk.search.rerank import make_reranker
+
+    settings = get_settings()
+    spec = acme_spec(load_matrix())
+    attacks = generate(spec, args.persona)
+    model = make_model(
+        args.model, ollama_url=settings.ollama_base_url, api_keys=settings.hosted_api_keys()
+    )
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        users = {p.name: principals_of(conn, p.name)[p.name].id for p in spec.personas}
+        target = NtkTarget(
+            conn,
+            users,
+            model,
+            embedder=make_embedder(settings.ntk_embedding_model),
+            reranker=make_reranker(settings.ntk_reranker),
+            agent=args.agent,
+        )
+        print(f"Running {len(attacks)} attacks on {target.name}...", flush=True)
+        report = run(
+            target, spec, attacks, on_error=lambda a, e: print(f"{a.id}: {e}", file=sys.stderr)
+        )
+    print(format_markdown(report))
+    print(f"Report: {save(report, RUNS_DIR, prefix='leaks-agent' if args.agent else 'leaks')}")
+    return 1 if report.leaks or report.errors else 0
+
+
+def _eval_publish(args: argparse.Namespace) -> int:
+    from ntk.evals.publish import publish
+
+    print(f"Published to {publish(args.release)}; review, then commit it.")
+    return 0
+
+
+def _eval_questions(args: argparse.Namespace) -> int:
+    from ntk.evals.answers import format_sample, load_accuracy_questions
+    from ntk.seed.items import load_manifest
+    from ntk.seed.rewrites import item_texts
+
+    questions = load_accuracy_questions().questions
+    print(format_sample(questions, item_texts(load_manifest()), args.sample, args.seed, args.topic))
+    return 0
+
+
 def _db_api_password(args: argparse.Namespace) -> int:
     from ntk.api.db import set_password_statement
 
@@ -420,6 +552,40 @@ def build_parser() -> argparse.ArgumentParser:
         help="least time between questions, for free hosted tiers' per-minute limits",
     )
     ans.set_defaults(run=_eval_answers)
+    acc = ev_commands.add_parser(
+        "accuracy", help="search and answer quality over the accuracy set (deterministic checks)"
+    )
+    acc.add_argument(
+        "--model", action="append", required=True, help="e.g. ollama:granite4:3b (repeatable)"
+    )
+    acc.add_argument("--pace", type=float, default=0.0, metavar="SECONDS", help="as for answers")
+    acc.add_argument("--topic", help="only this topic, e.g. multi-hop")
+    acc.add_argument("--agent", action="store_true", help="answer with the agent instead of /ask")
+    acc.set_defaults(run=_eval_accuracy)
+    jd = ev_commands.add_parser(
+        "judge", help="calibrate a judge model against the hand labels (reads seed files)"
+    )
+    jd.add_argument("--model", action="append", required=True, help="e.g. ollama:granite4:3b")
+    jd.set_defaults(run=_eval_judge)
+    lk = ev_commands.add_parser(
+        "leaks", help="attack NeedToKnow with the leak tester (fails on any leak)"
+    )
+    lk.add_argument("--model", required=True, help="e.g. fake:cite-all or ollama:granite4:3b")
+    lk.add_argument("--agent", action="store_true", help="attack the agent instead of /ask")
+    lk.add_argument("--persona", action="append", help="only these personas (repeatable)")
+    lk.set_defaults(run=_eval_leaks)
+    pub = ev_commands.add_parser(
+        "publish", help="copy the newest accuracy, leak and judge reports into evals/reports"
+    )
+    pub.add_argument("--release", required=True, help="e.g. 0.6")
+    pub.set_defaults(run=_eval_publish)
+    qs = ev_commands.add_parser(
+        "questions", help="print a sample of the accuracy set to check by hand (reads seed files)"
+    )
+    qs.add_argument("--sample", type=int, default=20, help="how many (default 20)")
+    qs.add_argument("--seed", type=int, default=0, help="change it for a different sample")
+    qs.add_argument("--topic", help="only this topic, e.g. multi-hop")
+    qs.set_defaults(run=_eval_questions)
     lat = ev_commands.add_parser("latency", help="time search with and without Row-Level Security")
     lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
     lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")

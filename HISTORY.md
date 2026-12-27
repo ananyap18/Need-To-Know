@@ -2,6 +2,33 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 6: the trace viewer
+- **Done:** Arize Phoenix as the self-hosted trace viewer (D-058). `docker compose up -d phoenix`, then `NTK_TRACE=otlp`; the UI is at http://localhost:6006. Checked live: a span posted through `ntk.tracing` was accepted (200).
+- **Locked down:** Phoenix 23 turned sign-in on inside the container and ships an assistant that can run bash and browse. Sign-in is off (the port is on 127.0.0.1 only, and spans hold only ids); the assistant, sandboxes, MCP server and price fetching are off. Traces live in the container's `/tmp`, since the non-root image can't write to a volume.
+- **Leak run:** `ntk eval leaks --model fake:cite-all` against `/ask`: 0 leaks across 2080 attacks.
+- **Next:** the agent accuracy run and judge labels; publish the 0.6 reports; the README table.
+
+## 2026-12-27 — Chapter 6: the leak tester
+- **Done:** `leaktest`, a standalone package (D-056). From a spec of secrets, markers and who may see each, it generates attacks in 7 categories: direct, rephrased, existence probes paired with made-up decoys, injection-style prompts, multi-turn, cache (someone allowed asks first) and pay (someone else's pay, comparing with a manager's, team averages). It runs them against a target and writes Markdown and JSON reports that never repeat a marker (D-057).
+- **Acme:** `ntk eval leaks --model fake:cite-all` runs 2080 attacks on the honeypots for all 13 personas (`--agent` for the agent). Tests attack quinn and chen through `/ask` and the agent, and pay through the agent and the real mock HR with a prober that asks HR for everyone it can.
+- **Planted leaks are caught:** quinn running with dana's identity leaks the CEO's notes; HR asked with grace's token leaks pay. Both fail their tests, as they must.
+- **Any assistant:** `uv run leaktest --spec spec.toml --url ...` attacks over HTTP; header values are passed on, never printed.
+- **Also:** the model judge and its calibration code (`ntk eval judge`), waiting for hand labels; the accuracy set can run through the agent (`--agent`).
+- **Next:** finish the agent accuracy run and draft judge labels; the CI gate; reports per release; the trace viewer.
+
+## 2026-12-27 — Chapter 6: search and answer metrics
+- **Done:** `ntk eval accuracy --model ...` asks the 186 questions as their personas through `/ask`'s real path and scores search (a gold item in the top 5), answers (correct, grounded, citations valid) and leaks, overall and per topic. It writes Markdown and JSON to `evals/runs/` and fails on any leak. The old answer eval now shares its ask loop (D-055).
+- **Reseeded** the local database at the user's request, so the Chapter 5 postmortems are in it.
+- **First run, granite4:3b:** search 99%, answered 88%, declined 79%, grounded 88%, citations valid 100%, **0 leaks**, median 4.3 s. Multi-hop scores 0%, because single-shot `/ask` can't follow a postmortem to its ticket; next, run the set through the agent. 8 hidden questions got answers made from other visible items: a model weakness, not a leak.
+- **Next:** the agent mode for the eval, then the model-as-judge.
+
+## 2026-12-27 — Chapter 5 merged; Chapter 6: the accuracy question set
+- **Merged:** Chapter 5 fast-forwarded into `main` with the user's OK; CI passed on `main`.
+- **Done:** `evals/accuracy/questions.toml` holds 186 questions over 15 topics: handbook, runbooks, design, postmortems, multi-hop, tickets, code, product, company, teams, sales, finance, leadership, people and legal. 139 have answers, 37 are hidden from their persona and 10 have no answer at Acme; all 13 personas ask some. Claude drafted them from the item texts (D-054).
+- **Checked by tests:** every expected fact is in a gold item, and every persona may see its gold items (or, for hidden ones, none of them). Committed rewrites must keep the facts. The check caught one rewrite that wrote "March 31" for "31 March".
+- **Tool:** `ntk eval questions --sample 20` prints questions beside the gold lines that hold their facts, for the hand check.
+- **Next:** the user hand-checks a sample; meanwhile, the search and answer metrics over the set.
+
 ## 2026-12-26 — Chapter 5: fixes from the chapter review
 - **Review:** Opus reviewed the whole chapter. It found no blockers and four should-fix issues, all now fixed with tests:
   - **History and revocation:** a turn was bound only to the chunks its answer cited, so an answer could repeat an uncited document and survive that document's revocation. A turn now rests on every document the model was shown, by slug, plus those of the earlier turns it saw. The second part is a gap the review didn't name.
