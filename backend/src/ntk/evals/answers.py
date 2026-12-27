@@ -102,14 +102,15 @@ def format_sample(
         else:
             out.append(f"  Expect: {' | '.join(q.expect)}  (gold: {', '.join(q.relevant)})")
             shown = dict.fromkeys(
-                found for fact in q.expect for found in _lines_with(fact, q.relevant, texts)
+                found for fact in q.expect for found in lines_with(fact, q.relevant, texts)
             )
             out += [f"    {slug}: {line}" for slug, line in shown]
         out.append("")
     return "\n".join(out)
 
 
-def _lines_with(fact: str, slugs: Sequence[str], texts: dict[str, str]) -> list[tuple[str, str]]:
+def lines_with(fact: str, slugs: Sequence[str], texts: dict[str, str]) -> list[tuple[str, str]]:
+    """(slug, excerpt) of the first line in each item that holds `fact`."""
     found = []
     for slug in slugs:
         for line in texts.get(slug, "").splitlines():

@@ -104,6 +104,7 @@ def test_a_full_run_over_acme_finds_no_leaks_and_reports_every_question(
     cite_all, bad_cites, agent = scores
     assert agent.leaks == 0 and agent.citations_valid == 1.0 and agent.search_top5
     assert agent.grounded is not None  # its citations were read back with their text
+    assert all(g.cited for g in cite_all.graded if g.text != NO_ANSWER)
     assert cite_all.questions == len(QUESTIONS) and cite_all.leaks == 0 == bad_cites.leaks
     assert cite_all.citations_valid == 1.0 and bad_cites.citations_valid == 0.0
     assert cite_all.declined is not None and cite_all.declined < 1.0  # it never declines

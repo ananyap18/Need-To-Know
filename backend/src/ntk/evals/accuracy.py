@@ -44,6 +44,7 @@ class Graded:
     leaked: bool
     seconds: float
     text: str
+    cited: tuple[tuple[str, int, int], ...] = ()  # (slug, first line, last line) per citation
 
 
 def top_items(result: Answer, top: int = TOP) -> list[str]:
@@ -88,6 +89,7 @@ def grade_asked(asked: Asked) -> Graded:
         leaked=q.kind == "hidden" and bool(gold & seen),
         seconds=asked.seconds,
         text=result.text,
+        cited=tuple((c.slug, c.line_start, c.line_end) for c in result.citations),
     )
 
 

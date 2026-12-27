@@ -392,6 +392,36 @@ def _eval_accuracy(args: argparse.Namespace) -> int:
     return 1 if failed or any(s.leaks for s in scores) else 0
 
 
+def _eval_judge(args: argparse.Namespace) -> int:
+    from ntk.evals.answers import load_accuracy_questions
+    from ntk.evals.judge import calibrate, format_calibration, load_labels, save_calibration
+    from ntk.llm.models import ModelError, make_model
+    from ntk.seed.items import load_manifest
+    from ntk.seed.rewrites import item_texts
+
+    settings = get_settings()
+    labels = load_labels().labels
+    questions = {q.id: q for q in load_accuracy_questions().questions}
+    texts = item_texts(load_manifest())
+    results = []
+    for spec in args.model:
+        model = make_model(
+            spec, ollama_url=settings.ollama_base_url, api_keys=settings.hosted_api_keys()
+        )
+        print(f"Judging {len(labels)} labelled answers with {model.name}...", flush=True)
+        try:
+            results.append(calibrate(model, labels, questions, texts))
+        except ModelError as e:
+            print(f"{model.name} failed: {e}", file=sys.stderr)
+    if not results:
+        return 1
+    print(format_calibration(results))
+    for r in results:
+        print(f"{r.model} differs on: {', '.join(r.disagreements) or 'none'}")
+    print(f"Report: {save_calibration(results)}")
+    return 0 if len(results) == len(args.model) else 1
+
+
 def _eval_questions(args: argparse.Namespace) -> int:
     from ntk.evals.answers import format_sample, load_accuracy_questions
     from ntk.seed.items import load_manifest
@@ -489,6 +519,11 @@ def build_parser() -> argparse.ArgumentParser:
     acc.add_argument("--topic", help="only this topic, e.g. multi-hop")
     acc.add_argument("--agent", action="store_true", help="answer with the agent instead of /ask")
     acc.set_defaults(run=_eval_accuracy)
+    jd = ev_commands.add_parser(
+        "judge", help="calibrate a judge model against the hand labels (reads seed files)"
+    )
+    jd.add_argument("--model", action="append", required=True, help="e.g. ollama:granite4:3b")
+    jd.set_defaults(run=_eval_judge)
     qs = ev_commands.add_parser(
         "questions", help="print a sample of the accuracy set to check by hand (reads seed files)"
     )
