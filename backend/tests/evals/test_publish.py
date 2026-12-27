@@ -29,3 +29,14 @@ def test_the_newest_run_of_each_kind_is_published(tmp_path: Path) -> None:
 def test_a_release_name_must_look_like_a_version(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="release"):
         publish("../../etc", tmp_path, tmp_path)
+
+
+def test_agent_runs_are_published_beside_the_ask_runs(tmp_path: Path) -> None:
+    runs, reports = tmp_path / "runs", tmp_path / "reports"
+    runs.mkdir()
+    _run(runs, "accuracy-20261227T000000Z", "ask")
+    _run(runs, "accuracy-agent-20261228T000000Z", "agent")  # newer, but another kind
+    folder = publish("0.6", runs, reports)
+    assert (folder / "accuracy.md").read_text() == "ask"
+    assert (folder / "accuracy-agent.md").read_text() == "agent"
+    assert "**leaks-agent:** no run yet" in (folder / "README.md").read_text()

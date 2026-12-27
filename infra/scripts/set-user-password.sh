@@ -19,19 +19,30 @@ echo
 read -r -s -p "Again: " again
 echo
 [[ -n $NTK_NEW_PASSWORD && $NTK_NEW_PASSWORD == "$again" ]] || { echo "Passwords differ or are empty." >&2; exit 1; }
+
+[[ ! $NTK_NEW_PASSWORD =~ [[:cntrl:]] ]] || { echo "No control characters, please." >&2; exit 1; }
 export NTK_NEW_PASSWORD
 
-# `-e NAME` without a value passes it from this shell, so it never appears in a command line.
+# No password ever appears in a command line (which `ps` would show, on the host too):
+# - `-e NAME` without a value passes it from this shell's environment;
+# - kcadm reads the admin password from KC_CLI_PASSWORD, and the new one as JSON on stdin
+#   (`printf` is a shell builtin, so it runs no program with the password as an argument).
 docker compose exec -T -e NTK_NEW_PASSWORD -e NTK_USER="$user" keycloak bash -c '
   set -euo pipefail
-  kcadm=/opt/keycloak/bin/kcadm.sh
-  config=/tmp/ntk-pw-$$.config
-  trap "rm -f $config" EXIT
-  $kcadm config credentials --config "$config" --server http://localhost:8080 --realm master \
-    --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" >/dev/null 2>&1 ||
+  # --no-config: each call signs in on its own, so no admin token is written to a file.
+  export KC_CLI_PASSWORD=$KC_BOOTSTRAP_ADMIN_PASSWORD
+  kcadm() {
+    /opt/keycloak/bin/kcadm.sh "$@" --no-config --server http://localhost:8080 --realm master \
+      --user "$KC_BOOTSTRAP_ADMIN_USERNAME"
+  }
+  id=$(kcadm get users --target-realm acme -q username="$NTK_USER" -q exact=true --fields id \
+    --format csv --noquotes 2>/dev/null) ||
     { echo "The Keycloak admin login from .env was refused." >&2; exit 1; }
-  $kcadm set-password --config "$config" -r acme --username "$NTK_USER" \
-    --new-password "$NTK_NEW_PASSWORD" >/dev/null 2>&1 ||
-    { echo "Could not set the password (is \"$NTK_USER\" an Acme user?)." >&2; exit 1; }
+  [[ $id =~ ^[0-9a-f-]+$ ]] || { echo "\"$NTK_USER\" is not an Acme user." >&2; exit 1; }
+  value=${NTK_NEW_PASSWORD//\\/\\\\}
+  value=${value//\"/\\\"}
+  printf "{\"type\":\"password\",\"temporary\":false,\"value\":\"%s\"}" "$value" |
+    kcadm update "users/$id/reset-password" --target-realm acme -f - >/dev/null 2>&1 ||
+    { echo "Could not set the password for \"$NTK_USER\"." >&2; exit 1; }
 '
 echo "Password set for $user. Sign in at http://localhost:3000 as $user."

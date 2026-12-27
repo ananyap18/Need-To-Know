@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapter 4 in progress (Chapters 0-3 merged) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapters 0-5, 7 and 8 done; Chapter 6 finishing its reports; Chapter 9 in progress · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -171,10 +171,10 @@
 ## Chapter 8 — MCP server
 > **30-second summary:** Let AI agents like Claude Desktop or Claude Code use NeedToKnow as a tool. The MCP server exposes the same permission-filtered search, and each agent acts as its signed-in person, so an agent can never see more than its user.
 
-- [ ] MCP server (official Python SDK): `search`, `read_document`
-- [ ] Per-user sign-in for agents (OAuth through Keycloak)
-- [ ] Tests: matrix reused at the MCP layer
-- [ ] Setup docs for Claude Desktop and Claude Code
+- [x] MCP server (official Python SDK): `search`, `read_document`
+- [x] Per-user sign-in for agents (OAuth through Keycloak)
+- [x] Tests: matrix reused at the MCP layer
+- [x] Setup docs for Claude Desktop and Claude Code
 
 **Done when:** an agent signed in as Bob cannot reach HR documents, and as Alice it can.
 
@@ -184,8 +184,8 @@
 - [ ] Frontend on Vercel's free tier against the deployed API (moved from Chapter 4, D-044)
 - [ ] Neon (Postgres + pgvector) free tier; API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
 - [ ] Deploy on every merge to `main`; seeded demo data; free uptime check
-- [ ] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
-- [ ] `set-user-password.sh` passes passwords to `kcadm` on its command line (visible to `ps` while it runs): feed them through stdin or a config file
+- [x] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
+- [x] `set-user-password.sh` passes passwords to `kcadm` on its command line (visible to `ps` while it runs): feed them through stdin or a config file
 - [ ] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead)
 
 **Done when:** the public URL runs the full demo and the history scan is clean.

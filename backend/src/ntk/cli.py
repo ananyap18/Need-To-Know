@@ -135,13 +135,13 @@ def _github_worker(args: argparse.Namespace) -> int:
 def _generate(args: argparse.Namespace) -> int:
     from ntk.seed.generate import generate, write
     from ntk.seed.org import load_org
-    from ntk.seed.realm import REALM_FILE, write_realm
+    from ntk.seed.realm import write_realm
 
     org = load_org()
     specs = generate(org)
     write(specs)
     write_realm(org)
-    print(f"Wrote {len(specs)} items to data/acme/ and the realm to {REALM_FILE.name}.")
+    print(f"Wrote {len(specs)} items to data/acme/ and the realms (local and hosted).")
     return 0
 
 
@@ -499,7 +499,8 @@ def _eval_accuracy(args: argparse.Namespace) -> int:
         for g in s.graded:
             if g.leaked:
                 print(f"{s.model} {g.id}: LEAK, a hidden item was found", file=sys.stderr)
-    print(f"Report: {save_report(scores)}")
+    prefix = "accuracy-agent" if args.agent else "accuracy"
+    print(f"Report: {save_report(scores, prefix=prefix)}")
     return 1 if failed or any(s.leaks for s in scores) else 0
 
 
@@ -564,7 +565,7 @@ def _eval_leaks(args: argparse.Namespace) -> int:
             target, spec, attacks, on_error=lambda a, e: print(f"{a.id}: {e}", file=sys.stderr)
         )
     print(format_markdown(report))
-    print(f"Report: {save(report, RUNS_DIR)}")
+    print(f"Report: {save(report, RUNS_DIR, prefix='leaks-agent' if args.agent else 'leaks')}")
     return 1 if report.leaks or report.errors else 0
 
 

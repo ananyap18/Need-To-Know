@@ -2,6 +2,18 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 9: passwords off the command line
+- **Fixed:** `set-user-password.sh` passed the Keycloak admin password and the new password to `kcadm` as arguments, which `ps` shows (on a Linux host, to every user). Now kcadm reads the admin password from `KC_CLI_PASSWORD` and the new one as JSON on stdin (`reset-password`), and `--no-config` keeps the admin token out of files.
+- **Checked live:** a random password with a quote and a backslash was set and signed in with; an unknown user gets a clear error.
+- **Hosted realm:** `ntk generate` also writes `infra/keycloak/hosted/acme-realm.json`, where the web app accepts only `${APP_URL}/api/auth/callback`; Keycloak fills `APP_URL` at import (D-064). A test checks the hosted web client mentions no local address.
+- **Next:** the deployment tasks need the user's free accounts (Vercel, Neon, hosts for the API and Keycloak).
+
+## 2026-12-27 — Chapter 8: the MCP server
+- **Done:** `ntk.mcp` serves `search` and `read_document` to agents over streamable HTTP (official `mcp` SDK; checked: MIT, the MCP project's own, maintained). Agents sign in as their person through Keycloak's new public client `needtoknow-agents` (PKCE), and the server runs the agent's own tools as that person under RLS, groups narrowed to the token's (D-063).
+- **Tests:** the permission matrix again, over the MCP protocol: each persona's agent reads a honeypot exactly when the matrix allows (the GitHub one included), never finds a canary it may not see, and gets the same reply for hidden and missing documents. Bob's agent can't reach HR documents and Alice's can; a stranger sees nothing; bad, foreign-audience or missing tokens get a 401 naming the resource metadata. The realm test checks the agents client.
+- **Docs:** `docs/mcp.md`: how sign-in works, running it locally, `claude mcp add --client-id needtoknow-agents ...` for Claude Code, and a custom connector for Claude Desktop once deployed (Chapter 9: Desktop reaches servers from Anthropic's side, so not localhost).
+- **Next:** a live check with Claude Code signed in as Bob and Alice (needs Keycloak restarted with the new realm), then Chapter 9.
+
 ## 2026-12-27 — Chapter 7: webhooks and reconciliation
 - **Done:** `POST /github/webhook` accepts only deliveries signed with `GITHUB_WEBHOOK_SECRET`, and only queues a sync of the org they name; the payload decides nothing about access (D-061). `ntk github worker` wakes on the queue, re-reads the org (recording or `--api`), syncs it, and runs a full sync of every org on a timer.
 - **Tests:** forged, unsigned, oversized, irrelevant and other-org deliveries queue nothing; the app role can only add requests. End to end, chen leaves GitHub's infra team, a webhook arrives, the worker runs, and RLS no longer shows him the Terraform repo; the run's freshness is logged. A request that arrives mid-read waits for the next round; a failed read keeps its requests.
