@@ -139,7 +139,7 @@
   - [ ] Hand check: the user reviews a sample and fixes or drops bad ones
 - [x] Search metric: right document in the top 5. Answer metrics: correct, grounded, citations valid (`ntk eval accuracy`)
   - [ ] Run the accuracy set through the agent too (`--agent`): single-shot `/ask` can't follow a postmortem to its ticket, so multi-hop scores 0%
-- [ ] Model-as-judge, calibrated against about 50 hand labels
+- [x] Model-as-judge, calibrated against about 50 hand labels (granite4:3b as judge: kappa 0.48 on correct, 0.21 on grounded, too weak to grade with; D-065)
 - [x] Leak tester package: direct asks, rephrasings, existence probes, injected documents, multi-turn, cache and memory attacks, and pay attacks (someone else's pay, "compare my pay to my manager's", team averages)
   - [x] `leaktest` package (in `backend/src/`, imports nothing from `ntk`): secrets spec, attack generator for every category, detector (markers in replies, plus an existence oracle comparing a real hidden item with a made-up one), runner over a target interface, Markdown and JSON report
   - [x] Acme spec from the matrix and honeypots, and an in-process NeedToKnow target (`/ask` and the agent): `ntk eval leaks`, deterministic with the fake model
