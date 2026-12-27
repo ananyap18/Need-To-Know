@@ -23,7 +23,7 @@ import psycopg
 from ntk.github.client import GitHubError
 from ntk.github.rest import NotFound
 from ntk.github.snapshot import Org
-from ntk.github.sync import Changes, SyncError, sync
+from ntk.github.sync import Changes, sync
 from ntk.ingest.embedding import Embedder
 
 log = logging.getLogger(__name__)
@@ -85,8 +85,8 @@ def sync_org(conn: psycopg.Connection[Any], org: str, read: Read, embedder: Embe
     started = _now(conn)
     try:
         snapshot = read(org)
-    except (GitHubError, NotFound, ValueError, OSError) as err:
-        return _failed(conn, org, started, err)
+    except (GitHubError, NotFound, ValueError, KeyError, OSError) as err:  # KeyError: a field
+        return _failed(conn, org, started, err)  # GitHub left out (e.g. a token that can't see it)
     try:
         with conn.transaction():
             claimed = conn.execute(
@@ -98,8 +98,8 @@ def sync_org(conn: psycopg.Connection[Any], org: str, read: Read, embedder: Embe
             requested = min((at for (at,) in claimed), default=None)
             reason = "webhook" if claimed else "reconcile"
             return _record(conn, Run(org, reason, requested, started, _now(conn), changes))
-    except SyncError as err:
-        return _failed(conn, org, started, err)
+    except ValueError as err:  # SyncError, or a snapshot the mapping refuses: one bad org must
+        return _failed(conn, org, started, err)  # not stop the worker, and with it every revocation
 
 
 def pending(conn: psycopg.Connection[Any], orgs: Iterable[str]) -> list[str]:

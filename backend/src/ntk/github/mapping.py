@@ -62,6 +62,13 @@ def team_group(org: Org, slug: str) -> str:
     return name("gh", org.login, "team", slug)
 
 
+def _unique(names: list[str], what: str) -> None:
+    """Refuse two GitHub names that map to one of ours: merging them would mix their access."""
+    if len(set(names)) != len(names):
+        dupes = sorted({n for n in names if names.count(n) > 1})
+        raise ValueError(f"{what} collide as names: {dupes}")
+
+
 def _logins(logins: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(sorted({login.lower() for login in logins}))
 
@@ -81,6 +88,7 @@ def groups(org: Org) -> tuple[Group, ...]:
                 tuple(children),
             )
         )
+    _unique([g.name for g in found], "team slugs")  # e.g. teams "ops_core" and "ops-core"
     return tuple(found)
 
 
@@ -125,10 +133,7 @@ def docs(org: Org) -> tuple[Doc, ...]:
                     groups_,
                 )
             )
-    slugs = [d.slug for d in found]
-    if len(set(slugs)) != len(slugs):  # e.g. repositories "a.b" and "a-b"
-        dupes = sorted({s for s in slugs if slugs.count(s) > 1})
-        raise ValueError(f"repository names collide as slugs: {dupes}")
+    _unique([d.slug for d in found], "repository names")  # e.g. repositories "a.b" and "a-b"
     return tuple(found)
 
 
