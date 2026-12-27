@@ -201,6 +201,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - **Two pytest runs at once break each other unless they use different databases:** every session recreates the test databases (`throwaway_db`: `ntk_test`, `ntk_test_acme`, ... plus a hash of the checkout path), so a second run in the same checkout drops the first's mid-test ("the connection is closed", even inside the leak tests). Give the second run its own: `NTK_TEST_DB_SUFFIX=two uv run pytest ...`.
 - **MCP SDK 2.x:** `ToolAnnotations` takes snake_case arguments (`read_only_hint=`), and an app's streamable-HTTP session manager can start only once, so tests build a fresh app per session. `AuthSettings` checks a token's resource against the server URL unless `validate_token_resource=False`; Keycloak puts the client's audience in `aud` instead, which `KeycloakVerifier` checks.
 - **Agents need `--client-id needtoknow-agents`:** Keycloak refuses anonymous client registration, so Claude Code can't register itself. Keycloak ignores the port of a loopback redirect, so `http://localhost/callback` covers any `--callback-port`.
+- **kcadm without secrets in argv (Keycloak 26):** `KC_CLI_PASSWORD` gives `config credentials` (or any command with `--no-config --server ... --realm ... --user ...`) its password; `update ... -f -` reads the object from stdin. `--no-config` signs in per call and saves no token.
 
 ## References
 - GitHub repo (private): https://github.com/ananyap18/Need-To-Know

@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 9: passwords off the command line
+- **Fixed:** `set-user-password.sh` passed the Keycloak admin password and the new password to `kcadm` as arguments, which `ps` shows (on a Linux host, to every user). Now kcadm reads the admin password from `KC_CLI_PASSWORD` and the new one as JSON on stdin (`reset-password`), and `--no-config` keeps the admin token out of files.
+- **Checked live:** a random password with a quote and a backslash was set and signed in with; an unknown user gets a clear error.
+- **Next:** the deployment tasks need the user's free accounts (Vercel, Neon, hosts for the API and Keycloak).
+
 ## 2026-12-27 — Chapter 8: the MCP server
 - **Done:** `ntk.mcp` serves `search` and `read_document` to agents over streamable HTTP (official `mcp` SDK; checked: MIT, the MCP project's own, maintained). Agents sign in as their person through Keycloak's new public client `needtoknow-agents` (PKCE), and the server runs the agent's own tools as that person under RLS, groups narrowed to the token's (D-063).
 - **Tests:** the permission matrix again, over the MCP protocol: each persona's agent reads a honeypot exactly when the matrix allows (the GitHub one included), never finds a canary it may not see, and gets the same reply for hidden and missing documents. Bob's agent can't reach HR documents and Alice's can; a stranger sees nothing; bad, foreign-audience or missing tokens get a 401 naming the resource metadata. The realm test checks the agents client.
