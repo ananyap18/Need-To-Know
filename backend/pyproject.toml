@@ -26,9 +26,9 @@ requires = ["uv_build>=0.11.7,<0.12.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-# Two packages: NeedToKnow itself, and the mock HR system (a separate service; ntk must never
-# import it).
-module-name = ["ntk", "mockhr"]
+# Three packages: NeedToKnow itself, the mock HR system (a separate service; ntk must never
+# import it) and the leak tester (a standalone tool for any assistant; it never imports ntk).
+module-name = ["ntk", "mockhr", "leaktest"]
 
 # --- Ruff: lint + format ------------------------------------------------------
 [tool.ruff]
