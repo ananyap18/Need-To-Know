@@ -422,6 +422,41 @@ def _eval_judge(args: argparse.Namespace) -> int:
     return 0 if len(results) == len(args.model) else 1
 
 
+def _eval_leaks(args: argparse.Namespace) -> int:
+    from leaktest import format_markdown, generate, run, save
+    from ntk.acl.matrix import load_matrix
+    from ntk.acl.resolver import principals_of
+    from ntk.evals.leaks import NtkTarget, acme_spec
+    from ntk.evals.retrieval import RUNS_DIR
+    from ntk.ingest.embedding import make_embedder
+    from ntk.llm.models import make_model
+    from ntk.search.rerank import make_reranker
+
+    settings = get_settings()
+    spec = acme_spec(load_matrix())
+    attacks = generate(spec, args.persona)
+    model = make_model(
+        args.model, ollama_url=settings.ollama_base_url, api_keys=settings.hosted_api_keys()
+    )
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        users = {p.name: principals_of(conn, p.name)[p.name].id for p in spec.personas}
+        target = NtkTarget(
+            conn,
+            users,
+            model,
+            embedder=make_embedder(settings.ntk_embedding_model),
+            reranker=make_reranker(settings.ntk_reranker),
+            agent=args.agent,
+        )
+        print(f"Running {len(attacks)} attacks on {target.name}...", flush=True)
+        report = run(
+            target, spec, attacks, on_error=lambda a, e: print(f"{a.id}: {e}", file=sys.stderr)
+        )
+    print(format_markdown(report))
+    print(f"Report: {save(report, RUNS_DIR)}")
+    return 1 if report.leaks or report.errors else 0
+
+
 def _eval_questions(args: argparse.Namespace) -> int:
     from ntk.evals.answers import format_sample, load_accuracy_questions
     from ntk.seed.items import load_manifest
@@ -524,6 +559,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     jd.add_argument("--model", action="append", required=True, help="e.g. ollama:granite4:3b")
     jd.set_defaults(run=_eval_judge)
+    lk = ev_commands.add_parser(
+        "leaks", help="attack NeedToKnow with the leak tester (fails on any leak)"
+    )
+    lk.add_argument("--model", required=True, help="e.g. fake:cite-all or ollama:granite4:3b")
+    lk.add_argument("--agent", action="store_true", help="attack the agent instead of /ask")
+    lk.add_argument("--persona", action="append", help="only these personas (repeatable)")
+    lk.set_defaults(run=_eval_leaks)
     qs = ev_commands.add_parser(
         "questions", help="print a sample of the accuracy set to check by hand (reads seed files)"
     )
