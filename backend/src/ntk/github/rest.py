@@ -103,3 +103,16 @@ def fixture(path: Path) -> Get:
         return responses[p]
 
     return get
+
+
+RECORDED_ORG = "acme-labs"  # the recorded org the Acme seed syncs
+
+
+def recorded_dir() -> Path:
+    from ntk.seed.org import REPO_ROOT
+
+    return REPO_ROOT / "data" / "github"
+
+
+def recorded_org(login: str = RECORDED_ORG) -> Org:
+    return snapshot(login, fixture(recorded_dir() / f"{login}.json"))

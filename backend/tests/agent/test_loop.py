@@ -25,7 +25,7 @@ from tests.conftest import Token
 from tests.roles import app_role
 
 MATRIX = load_matrix()
-POTS = [i for i in MATRIX.manifest.items if i.canary]
+POTS = list(MATRIX.honeypots)
 
 
 @pytest.fixture

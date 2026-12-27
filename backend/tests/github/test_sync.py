@@ -177,12 +177,13 @@ def test_a_failed_sync_changes_nothing(db: Conn, people: dict[str, UUID], run: R
     assert gh_seen(db, people["chen"]) == before
 
 
-def test_the_sync_command_reports_and_a_dry_run_writes_nothing(acme: Conn, ntk: Run3) -> None:
+def test_the_sync_command_finds_the_seeded_org_up_to_date(acme: Conn, ntk: Run3) -> None:
     code, out, _ = ntk("github", "sync", "--dry-run")
     assert code == 0, out
-    assert "7 GitHub accounts linked. Would change:" in out and "docs added 12" in out
-    assert acme.execute("SELECT count(*) FROM github_account").fetchone() == (0,)
-    assert acme.execute("SELECT count(*) FROM document WHERE slug LIKE 'gh-%%'").fetchone() == (0,)
+    # the seed already synced the recorded org, so there is nothing to change
+    assert out == "7 GitHub accounts linked. Would change: nothing.\n"
+    assert acme.execute("SELECT count(*) FROM github_account").fetchone() == (7,)
+    assert acme.execute("SELECT count(*) FROM document WHERE slug LIKE 'gh-%%'").fetchone() == (12,)
 
 
 def test_the_api_needs_a_token(ntk: Run3, monkeypatch: pytest.MonkeyPatch) -> None:

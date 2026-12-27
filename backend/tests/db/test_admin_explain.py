@@ -41,7 +41,7 @@ def test_only_lucia_is_a_search_admin_among_the_personas() -> None:
 def test_an_admin_gets_the_resolvers_decision_and_groups(
     acme: Conn, matrix: Matrix, persona: str
 ) -> None:
-    for pot in (i for i in matrix.manifest.items if i.canary):
+    for pot in matrix.honeypots:
         got = _as(acme, ADMIN, persona, pot.slug, token_groups(ADMIN))
         assert got.decision == explain(acme, persona, pot.slug), pot.slug
         assert got.principals == principals_of(acme, persona)

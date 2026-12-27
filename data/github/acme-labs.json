@@ -261,7 +261,7 @@
   "/repos/acme-labs/security-audits/readme": {
    "name": "README.md",
    "encoding": "base64",
-   "content": "IyBzZWN1cml0eS1hdWRpdHMKCkZpbmRpbmdzIGZyb20gaW50ZXJuYWwgYXVkaXRzLiBPcGVuIGZpbmRpbmcgU0EtMjAyNi0wNDogc2hhcmVkIGFkbWluIHBhc3N3b3JkIG9uIHRoZSBvbGQgVlBOLgo="
+   "content": "IyBzZWN1cml0eS1hdWRpdHMKCkZpbmRpbmdzIGZyb20gaW50ZXJuYWwgYXVkaXRzLiBPcGVuIGZpbmRpbmcgU0EtMjAyNi0wNDogc2hhcmVkIGFkbWluIHBhc3N3b3JkIG9uIHRoZSBvbGQgVlBOLgpBdWRpdCB0aWNrZXQgcmVmZXJlbmNlOiBDQU5BUlktQ09CQUxULUhFUk9OLTQ0MTcuCg=="
   },
   "/repos/acme-labs/security-audits/issues?state=all": [],
   "/repos/acme-labs/design-system/collaborators?affiliation=direct": [],

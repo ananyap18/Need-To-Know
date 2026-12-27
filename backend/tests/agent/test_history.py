@@ -21,7 +21,7 @@ from tests.roles import app_role
 
 KEY = "history-key-for-tests-only"
 MATRIX = load_matrix()
-POTS = [i for i in MATRIX.manifest.items if i.canary]
+POTS = list(MATRIX.honeypots)
 PTO = "handbook-paid-time-off"
 
 

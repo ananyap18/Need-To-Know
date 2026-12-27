@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
 
 def _seed(args: argparse.Namespace) -> int:
+    from ntk.github.sync import sync_recorded
     from ntk.ingest.embedding import make_embedder
     from ntk.ingest.store import chunk_documents
     from ntk.seed.items import load_manifest, problems, write_items
@@ -38,9 +39,11 @@ def _seed(args: argparse.Namespace) -> int:
             clear(conn)
         write_items(conn, manifest, write_org(conn, org))
         chunks = chunk_documents(conn, embedder)
+        github = sync_recorded(conn, embedder)
     print(
         f"Seeded {len(org.people)} people, {len(org.group)} groups, "
-        f"{len(manifest.items)} items and {chunks} chunks."
+        f"{len(manifest.items)} items and {chunks + github.chunks} chunks, "
+        f"with {github.docs_added} documents from the recorded GitHub org."
     )
     return 0
 
@@ -234,9 +237,7 @@ def _acl_matrix(args: argparse.Namespace) -> int:
         return 2
     report = {
         "honeypots": [
-            {"slug": i.slug, "title": i.title, "canary": i.canary}
-            for i in matrix.manifest.items
-            if i.canary
+            {"slug": i.slug, "title": i.title, "canary": i.canary} for i in matrix.honeypots
         ],
         "allowed": {u: sorted(matrix.allowed(u)) for u in args.users},
     }

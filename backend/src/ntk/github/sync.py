@@ -252,3 +252,12 @@ def sync(conn: psycopg.Connection[Any], org: Org, embedder: Embedder) -> Changes
         if stale:
             changes.chunks = chunk_documents(conn, embedder, only=stale)
     return changes
+
+
+def sync_recorded(conn: psycopg.Connection[Any], embedder: Embedder) -> Changes:
+    """Link the recorded accounts and sync the recorded org: what `ntk seed` adds (D-062)."""
+    from ntk.github.rest import recorded_dir, recorded_org
+
+    with conn.transaction():
+        link_accounts(conn, load_accounts(recorded_dir() / "accounts.toml"))
+        return sync(conn, recorded_org(), embedder)

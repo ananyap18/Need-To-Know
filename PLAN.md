@@ -154,7 +154,7 @@
 ## Chapter 7 — Real permissions: GitHub connector
 > **30-second summary:** Replace invented permissions with real, messy ones. Index GitHub repos, issues and READMEs with GitHub's real access rules (org roles, nested teams, private repos, outside collaborators), keep them in sync as access changes, and measure how fast a removal takes effect.
 
-- [ ] GitHub connector (repos, issues, READMEs) with permission mapping
+- [x] GitHub connector (repos, issues, READMEs) with permission mapping
   - [x] Org snapshot model and the permission mapping (pure): owners, base permission, nested teams, team and direct grants, outside collaborators, public/internal/private; issues and READMEs inherit their repo
   - [x] Fixtures shaped like GitHub's REST responses for a fake org (`data/github/`), loaded into a snapshot; a real org only with the user's OK (needs an account)
   - [x] Migration: GitHub accounts linked to users, and groups that know their source, so token narrowing (D-039) leaves GitHub teams to the sync; leak tests
@@ -164,7 +164,7 @@
 - [x] Sync: webhooks plus periodic reconciliation (`POST /github/webhook` queues, `ntk github worker` syncs; D-061)
   - [ ] Receive real deliveries locally (a tunnel to the API, or a deployed API): needs the user's OK, with the real org
 - [x] Freshness metric: time from access removal to enforcement (goal: under 60 seconds): `ntk eval freshness`, 0.07 s at most on the recorded org (webhook to RLS)
-- [ ] Tests with recorded API responses; matrix extended with GitHub personas
+- [x] Tests with recorded API responses; matrix extended with GitHub personas (the matrix covers the recorded org, the seed syncs it, a GitHub honeypot joins the leak suite)
 
 **Done when:** removing someone from a GitHub team takes effect in under a minute, measured.
 

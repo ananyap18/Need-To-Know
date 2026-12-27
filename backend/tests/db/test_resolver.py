@@ -3,6 +3,7 @@
 import pytest
 
 from ntk.acl.identity import as_user
+from ntk.acl.matrix import Matrix
 from ntk.acl.resolver import UnknownDocument, UnknownUser, explain, principals_of
 from ntk.seed.items import load_manifest
 from ntk.seed.org import load_org
@@ -13,22 +14,25 @@ ACME = load_org()
 MANIFEST = load_manifest()
 
 
-def test_every_persons_principals_match_the_org_file_and_rls(acme: Conn) -> None:
+def test_every_persons_principals_match_the_matrix_and_rls(acme: Conn, matrix: Matrix) -> None:
+    """The org file's groups, plus the GitHub groups the recorded org gives (the matrix)."""
     for person in ACME.people:
         principals = principals_of(acme, person.name)
-        assert set(principals) == {person.name} | ACME.groups_of(person.name), person.name
+        assert set(principals) == set(matrix.chains(person.name)), person.name
+        assert ACME.groups_of(person.name) <= set(principals), person.name
         with app_role(acme), as_user(acme, principals[person.name].id):
             row = acme.execute("SELECT ntk_current_principals()").fetchone()
         assert row is not None
         assert set(row[0]) == {p.id for p in principals.values()}, person.name
 
 
-def test_each_chain_is_a_shortest_path_of_real_memberships(acme: Conn) -> None:
+def test_each_chain_is_a_shortest_path_of_real_memberships(acme: Conn, matrix: Matrix) -> None:
     for person in ACME.people:
         for p in principals_of(acme, person.name).values():
             assert p.via[0] == person.name and p.via[-1] == p.name
+            assert p.via == matrix.chains(person.name)[p.name]
             for member, group in zip(p.via, p.via[1:], strict=False):
-                assert member in ACME.direct_members[group]
+                assert member in matrix.direct_members[group]
     chen = principals_of(acme, "chen")
     assert chen["all-staff"].chain == "chen → platform → engineering → all-staff"
     assert chen["incident-responders"].via == ("chen", "incident-responders")
