@@ -171,10 +171,10 @@
 ## Chapter 8 — MCP server
 > **30-second summary:** Let AI agents like Claude Desktop or Claude Code use NeedToKnow as a tool. The MCP server exposes the same permission-filtered search, and each agent acts as its signed-in person, so an agent can never see more than its user.
 
-- [ ] MCP server (official Python SDK): `search`, `read_document`
-- [ ] Per-user sign-in for agents (OAuth through Keycloak)
-- [ ] Tests: matrix reused at the MCP layer
-- [ ] Setup docs for Claude Desktop and Claude Code
+- [x] MCP server (official Python SDK): `search`, `read_document`
+- [x] Per-user sign-in for agents (OAuth through Keycloak)
+- [x] Tests: matrix reused at the MCP layer
+- [x] Setup docs for Claude Desktop and Claude Code
 
 **Done when:** an agent signed in as Bob cannot reach HR documents, and as Alice it can.
 
