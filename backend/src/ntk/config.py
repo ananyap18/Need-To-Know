@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     github_webhook_secret: SecretStr = SecretStr("")
     github_orgs: str = "acme-labs"
 
-    @field_validator("hr_base_url", "ntk_trace_endpoint", "github_api_url")
+    @field_validator("hr_base_url", "ntk_trace_endpoint", "github_api_url", "ntk_mcp_url")
     @classmethod
     def _over_https(cls, url: str) -> str:
         """Users' tokens go to HR with every pay lookup, the GitHub token with every sync, and
@@ -77,6 +77,10 @@ class Settings(BaseSettings):
     keycloak_url: str = "http://localhost:8080"
     keycloak_realm: str = "acme"
     ntk_api_audience: str = "needtoknow-api"
+    # The MCP server (ntk.mcp): its public URL (the OAuth resource; https unless local) and
+    # the audience its tokens must carry, so a token issued for the API isn't accepted here.
+    ntk_mcp_url: str = "http://localhost:8200/mcp"
+    ntk_mcp_audience: str = "needtoknow-mcp"
 
     @property
     def demo_view_as(self) -> frozenset[str]:
