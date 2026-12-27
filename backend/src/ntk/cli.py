@@ -343,6 +343,53 @@ def _eval_answers(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def _eval_accuracy(args: argparse.Namespace) -> int:
+    from ntk.acl.resolver import principals_of
+    from ntk.evals.accuracy import format_markdown, grade_asked, save_report, score
+    from ntk.evals.answers import ask_each, load_accuracy_questions
+    from ntk.ingest.embedding import make_embedder
+    from ntk.llm.models import ModelError, make_model
+    from ntk.search.rerank import make_reranker
+
+    settings = get_settings()
+    embedder = make_embedder(settings.ntk_embedding_model)
+    reranker = make_reranker(settings.ntk_reranker)
+    questions = [q for q in load_accuracy_questions().questions if args.topic in (None, q.topic)]
+    scores = []
+    failed = 0
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        users = {p: principals_of(conn, p)[p].id for p in {q.person for q in questions}}
+        for spec in args.model:
+            model = make_model(
+                spec, ollama_url=settings.ollama_base_url, api_keys=settings.hosted_api_keys()
+            )
+            print(f"Asking {model.name} {len(questions)} questions...", flush=True)
+            try:
+                asked = ask_each(
+                    conn,
+                    users,
+                    questions,
+                    model,
+                    embedder=embedder,
+                    reranker=reranker,
+                    pace=args.pace,
+                )
+            except ModelError as e:  # report it and still score the other models
+                print(f"{model.name} failed: {e}", file=sys.stderr)
+                failed += 1
+                continue
+            scores.append(score(model.name, [grade_asked(a) for a in asked]))
+    if not scores:
+        return 1
+    print(format_markdown(scores))
+    for s in scores:
+        for g in s.graded:
+            if g.leaked:
+                print(f"{s.model} {g.id}: LEAK, a hidden item was found", file=sys.stderr)
+    print(f"Report: {save_report(scores)}")
+    return 1 if failed or any(s.leaks for s in scores) else 0
+
+
 def _eval_questions(args: argparse.Namespace) -> int:
     from ntk.evals.answers import format_sample, load_accuracy_questions
     from ntk.seed.items import load_manifest
@@ -430,6 +477,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="least time between questions, for free hosted tiers' per-minute limits",
     )
     ans.set_defaults(run=_eval_answers)
+    acc = ev_commands.add_parser(
+        "accuracy", help="search and answer quality over the accuracy set (deterministic checks)"
+    )
+    acc.add_argument(
+        "--model", action="append", required=True, help="e.g. ollama:granite4:3b (repeatable)"
+    )
+    acc.add_argument("--pace", type=float, default=0.0, metavar="SECONDS", help="as for answers")
+    acc.add_argument("--topic", help="only this topic, e.g. multi-hop")
+    acc.set_defaults(run=_eval_accuracy)
     qs = ev_commands.add_parser(
         "questions", help="print a sample of the accuracy set to check by hand (reads seed files)"
     )
