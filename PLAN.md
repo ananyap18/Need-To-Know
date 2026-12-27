@@ -157,8 +157,10 @@
 - [ ] GitHub connector (repos, issues, READMEs) with permission mapping
   - [x] Org snapshot model and the permission mapping (pure): owners, base permission, nested teams, team and direct grants, outside collaborators, public/internal/private; issues and READMEs inherit their repo
   - [x] Fixtures shaped like GitHub's REST responses for a fake org (`data/github/`), loaded into a snapshot; a real org only with the user's OK (needs an account)
-  - [ ] Migration: GitHub accounts linked to users, and groups that know their source, so token narrowing (D-039) leaves GitHub teams to the sync; leak tests
-  - [ ] Writer: apply a snapshot as a diff (idempotent), `ntk github sync`; GitHub client (stdlib, pagination, token never logged)
+  - [x] Migration: GitHub accounts linked to users, and groups that know their source, so token narrowing (D-039) leaves GitHub teams to the sync; leak tests
+  - [x] Writer: apply a snapshot as a diff (idempotent), `ntk github sync` (from recorded responses; `--dry-run`)
+  - [x] GitHub client (stdlib, pagination, no redirects, token never logged): `ntk github sync --api`, tested against a local GitHub-like server
+  - [ ] Run it against a real org (needs the user's OK: a GitHub org and a read-only token)
 - [ ] Sync: webhooks plus periodic reconciliation
 - [ ] Freshness metric: time from access removal to enforcement (goal: under 60 seconds)
 - [ ] Tests with recorded API responses; matrix extended with GitHub personas

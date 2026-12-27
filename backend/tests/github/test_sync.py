@@ -211,3 +211,9 @@ def test_the_sync_command_reports_and_a_dry_run_writes_nothing(acme: Conn, ntk: 
     assert "7 GitHub accounts linked. Would change:" in out and "docs added 12" in out
     assert acme.execute("SELECT count(*) FROM github_account").fetchone() == (0,)
     assert acme.execute("SELECT count(*) FROM document WHERE slug LIKE 'gh-%%'").fetchone() == (0,)
+
+
+def test_the_api_needs_a_token(ntk: Run3, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", "")
+    code, out, _ = ntk("github", "sync", "--api", "--dry-run")
+    assert code == 1 and "GITHUB_TOKEN" in out

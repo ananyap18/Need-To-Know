@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 7: GitHub permissions, mapped and synced
+- **Done:** a snapshot of a GitHub org (owners, base permission, nested teams, team and direct grants, outside collaborators; public, internal and private repositories) becomes NeedToKnow groups and access lists (D-059). Recorded responses for a fake org, Acme Labs, live in `data/github/` and load through the same code a real API client will use.
+- **Migration 0014:** groups know their source and org; token narrowing leaves GitHub groups alone, and groups never nest across sources, so a Keycloak group a token dropped can't reach one (D-060). `github_account` links logins to users.
+- **Sync:** `ntk github sync` (`--dry-run`) links accounts from `data/github/accounts.toml` and writes the org as a diff. Tests check, through RLS, that each user sees exactly what GitHub grants their login, and that leaving a team, losing a collaborator grant, unlinking an account or deleting a repository takes the access away on the next sync. A second sync changes nothing.
+- **Client:** `ntk github sync --api` reads a real org with `GITHUB_TOKEN` (stdlib; pages joined; no redirects, and no next page on another host, so the token stays with GitHub; errors never carry it). Tested against a local server answering like GitHub.
+- **Next:** a run against a real org (needs the user's OK for an account), webhooks with signature checks plus reconciliation, and the time from a removal on GitHub to a refusal here.
+
 ## 2026-12-27 — Chapter 6: the trace viewer
 - **Done:** Arize Phoenix as the self-hosted trace viewer (D-058). `docker compose up -d phoenix`, then `NTK_TRACE=otlp`; the UI is at http://localhost:6006. Checked live: a span posted through `ntk.tracing` was accepted (200).
 - **Locked down:** Phoenix 23 turned sign-in on inside the container and ships an assistant that can run bash and browse. Sign-in is off (the port is on 127.0.0.1 only, and spans hold only ids); the assistant, sandboxes, MCP server and price fetching are off. Traces live in the container's `/tmp`, since the non-root image can't write to a volume.

@@ -36,6 +36,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Compare answer models (needs Ollama running locally): `cd backend && uv run ntk eval answers --model ollama:granite4:3b` (repeatable; report in `evals/runs/`)
 - Set the API's database password from `.env` (after migrating; once per database): `cd backend && uv run ntk db api-password`
 - Add names that `.env.example` gained to an existing `.env` (never prints values): `infra/scripts/make-env.sh --add-missing`
+- Sync a GitHub org's access and documents (recorded responses in `data/github/`; links logins from `data/github/accounts.toml`; rerun after `ntk seed --replace`): `cd backend && uv run ntk github sync --dry-run` (drop `--dry-run` to write; `--api` reads a real org with `GITHUB_TOKEN` from `.env`)
 - Explain a permission decision (admin only): `cd backend && uv run ntk acl explain --as bob --doc hr-hiring-plan` (omit `--doc` to list the user's groups)
 - Run the mock HR service locally: `cd backend && uv run uvicorn mockhr.app:app --port 8100` (needs Keycloak for real tokens)
 - Migrate the local database: `cd backend && uv run alembic upgrade head`

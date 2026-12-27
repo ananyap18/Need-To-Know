@@ -42,7 +42,8 @@ def _seed(args: argparse.Namespace) -> int:
 def _github_sync(args: argparse.Namespace) -> int:
     from pathlib import Path
 
-    from ntk.github.rest import fixture, snapshot
+    from ntk.github.client import Client, GitHubError
+    from ntk.github.rest import NotFound, fixture, snapshot
     from ntk.github.sync import SyncError, link_accounts, load_accounts, sync
     from ntk.ingest.embedding import make_embedder
     from ntk.seed.org import REPO_ROOT
@@ -50,8 +51,16 @@ def _github_sync(args: argparse.Namespace) -> int:
     data = REPO_ROOT / "data" / "github"
     accounts = load_accounts(Path(args.accounts) if args.accounts else data / "accounts.toml")
     settings = get_settings()
-    recorded = Path(args.fixture) if args.fixture else data / f"{args.org}.json"
-    org = snapshot(args.org, fixture(recorded))
+    try:
+        if args.api:
+            token = settings.github_token.get_secret_value()
+            org = snapshot(args.org, Client(token, settings.github_api_url).get)
+        else:
+            recorded = Path(args.fixture) if args.fixture else data / f"{args.org}.json"
+            org = snapshot(args.org, fixture(recorded))
+    except (GitHubError, NotFound) as err:
+        print(f"Couldn't read the org from GitHub: {err}")
+        return 1
     embedder = make_embedder(settings.ntk_embedding_model)
     with psycopg.connect(settings.admin_conninfo()) as conn:
         try:
@@ -624,7 +633,9 @@ def build_parser() -> argparse.ArgumentParser:
         "sync", help="link GitHub accounts and sync an org's access and documents"
     )
     ghs.add_argument("--org", default="acme-labs", help="the organisation's login")
-    ghs.add_argument("--fixture", help="recorded responses (default data/github/<org>.json)")
+    source = ghs.add_mutually_exclusive_group()
+    source.add_argument("--fixture", help="recorded responses (default data/github/<org>.json)")
+    source.add_argument("--api", action="store_true", help="read the org from GitHub's API")
     ghs.add_argument("--accounts", help="login -> username (default data/github/accounts.toml)")
     ghs.add_argument("--dry-run", action="store_true", help="report the changes, then undo them")
     ghs.set_defaults(run=_github_sync)
