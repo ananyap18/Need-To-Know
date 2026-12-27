@@ -8,7 +8,7 @@ import pytest
 from ntk.config import get_settings
 from ntk.evals.freshness import GOAL, format_markdown, measure, plan_for, remove, summary
 from ntk.github.mapping import map_org, readable
-from tests.builders import make_user
+from tests.builders import add_member, make_group, make_user
 from tests.conftest import drop_database, migrate, recreate_database, throwaway_db
 from tests.github.access import ACCOUNTS, EMBEDDER, acme_labs
 
@@ -22,8 +22,9 @@ def committed() -> Iterator[str]:
     migrate(FRESH_DB)
     conninfo = get_settings().admin_conninfo(FRESH_DB)
     with psycopg.connect(conninfo, autocommit=True) as conn:
+        staff = make_group(conn, "staff")  # current staff: in a Keycloak group
         for user in ACCOUNTS.values():
-            make_user(conn, user)
+            add_member(conn, staff, make_user(conn, user))
     yield conninfo
     drop_database(FRESH_DB)
 

@@ -189,3 +189,19 @@ def test_the_api_needs_a_token(ntk: Run3, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setenv("GITHUB_TOKEN", "")
     code, out, _ = ntk("github", "sync", "--api", "--dry-run")
     assert code == 1 and "GITHUB_TOKEN" in out
+
+
+def test_someone_who_left_gets_nothing_from_github(
+    db: Conn, people: dict[str, UUID], run: Run
+) -> None:
+    """chen leaves (no Keycloak groups) but GitHub still lists them and their link remains."""
+    run(acme_labs())
+    db.execute(
+        "DELETE FROM group_member gm USING app_group g WHERE g.principal_id = gm.group_id "
+        "AND g.source = 'keycloak' AND gm.member_id = %s",
+        (people["chen"],),
+    )
+    changes = run(acme_labs())
+    assert changes.members_removed >= 1
+    assert gh_seen(db, people["chen"]) == set()  # not even public repositories
+    assert gh_seen(db, people["bob"]) == readable(map_org(acme_labs()), "btanaka")

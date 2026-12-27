@@ -9,10 +9,13 @@ half of each; an advisory lock keeps two syncs from interleaving.
 What belongs to an org is recorded, not guessed from names: its groups carry
 `app_group.source_org`, and its documents' `source_uri` starts with `https://github.com/<org>/`.
 A name or slug that some other source already holds is refused, never taken over. `gh-public`
-is shared by every org and holds every user (re-run the sync after adding users).
+is shared by every org and holds every current member of staff (re-run the sync after adding
+people).
 
 Logins become users through `github_account` (`link_accounts`); unlinked logins are skipped,
-so GitHub people with no account here get nothing.
+so GitHub people with no account here get nothing. Only current staff (users in at least one
+Keycloak group) get anything: someone who left keeps nothing from GitHub, even if GitHub still
+lists them or their link was never removed (D-062).
 """
 
 import tomllib
@@ -31,6 +34,16 @@ from ntk.ingest.embedding import Embedder
 from ntk.ingest.store import chunk_documents
 
 LOCK = "ntk-github-sync"
+
+# Current staff: users in at least one Keycloak group. Someone in none has left (or was never
+# set up), and gets nothing from GitHub either, public repositories included (D-062).
+CURRENT_STAFF_SQL = """
+SELECT u.principal_id FROM app_user u
+WHERE EXISTS (
+    SELECT 1 FROM group_member gm JOIN app_group g ON g.principal_id = gm.group_id
+    WHERE gm.member_id = u.principal_id AND g.source = 'keycloak'
+)
+"""
 
 
 class SyncError(ValueError):
@@ -213,16 +226,18 @@ def sync(conn: psycopg.Connection[Any], org: Org, embedder: Embedder) -> Changes
     changes = Changes()
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (LOCK,))
-        accounts: dict[str, UUID] = dict(
-            conn.execute("SELECT login, user_id FROM github_account").fetchall()
-        )
+        current = {u for (u,) in conn.execute(CURRENT_STAFF_SQL).fetchall()}
+        accounts: dict[str, UUID] = {
+            login: user
+            for login, user in conn.execute("SELECT login, user_id FROM github_account")
+            if user in current
+        }
 
         def users(logins: Iterable[str]) -> set[UUID]:
             return {accounts[login] for login in logins if login in accounts}
 
         groups = _groups(conn, org, mapped.groups, changes)
-        everyone = {u for (u,) in conn.execute("SELECT principal_id FROM app_user").fetchall()}
-        members = {groups[PUBLIC]: everyone}
+        members = {groups[PUBLIC]: current}
         for g in mapped.groups:
             members[groups[g.name]] = users(g.users) | {groups[c] for c in g.groups}
         changes.members_added, changes.members_removed = _diff(
