@@ -1,4 +1,4 @@
-"""Settings that guard where users' tokens may go."""
+"""Settings that guard where users' tokens and traces may go."""
 
 import pytest
 from pydantic import ValidationError
@@ -15,13 +15,15 @@ from ntk.config import Settings
         "http://[::1]:8100",
     ],
 )
-def test_hr_is_reached_over_https_or_on_this_machine(url: str) -> None:
-    assert Settings(hr_base_url=url).hr_base_url == url.rstrip("/")
+@pytest.mark.parametrize("field", ["hr_base_url", "ntk_trace_endpoint", "github_api_url"])
+def test_hr_and_traces_go_over_https_or_to_this_machine(url: str, field: str) -> None:
+    assert getattr(Settings.model_validate({field: url}), field) == url.rstrip("/")
 
 
 @pytest.mark.parametrize(
     "url", ["http://hr.acme.example", "http://localhost.evil.example", "ftp://localhost", "hr:8100"]
 )
-def test_a_token_never_goes_to_hr_in_the_clear(url: str) -> None:
-    with pytest.raises(ValidationError, match="HR_BASE_URL"):
-        Settings(hr_base_url=url)
+@pytest.mark.parametrize("field", ["hr_base_url", "ntk_trace_endpoint", "github_api_url"])
+def test_nothing_goes_elsewhere_in_the_clear(url: str, field: str) -> None:
+    with pytest.raises(ValidationError, match=f"{field}[\\s\\S]*https"):
+        Settings.model_validate({field: url})

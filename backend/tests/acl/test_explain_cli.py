@@ -63,7 +63,7 @@ def test_the_matrix_command_prints_the_matrix_as_json(ntk: Run, matrix: Matrix) 
     report = json.loads(out)
     assert code == 0
     assert report["allowed"] == {p: sorted(matrix.allowed(p)) for p in ("bob", "quinn")}
-    pots = [i for i in matrix.manifest.items if i.canary]
+    pots = matrix.honeypots
     assert report["honeypots"] == [
         {"slug": i.slug, "title": i.title, "canary": i.canary} for i in pots
     ]

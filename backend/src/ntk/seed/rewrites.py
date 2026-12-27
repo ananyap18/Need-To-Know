@@ -197,11 +197,12 @@ class Checks:
 
 
 def expected_facts(manifest: Manifest, sources: dict[str, str]) -> dict[str, tuple[str, ...]]:
-    """For each item, the strings the answer eval expects that its source text contains."""
-    from ntk.evals.answers import load_answer_questions
+    """For each item, the strings the answer and accuracy sets expect that its source contains."""
+    from ntk.evals.answers import load_accuracy_questions, load_answer_questions
 
     found: dict[str, set[str]] = {}
-    for q in load_answer_questions().questions:
+    questions = load_answer_questions().questions + load_accuracy_questions().questions
+    for q in questions:
         if q.kind != "answer":
             continue
         for slug in q.relevant:

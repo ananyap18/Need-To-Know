@@ -32,6 +32,7 @@ from ntk.api.app import create_app
 from ntk.api.auth import group_names
 from ntk.cli import main
 from ntk.config import get_settings
+from ntk.github.sync import sync_recorded
 from ntk.ingest.embedding import make_embedder
 from ntk.ingest.store import chunk_documents
 from ntk.seed.items import load_manifest, write_items
@@ -129,6 +130,7 @@ def acme_db() -> Iterator[str]:
     with psycopg.connect(get_settings().admin_conninfo(ACME_DB)) as conn:
         write_items(conn, load_manifest(), write_org(conn, load_org()))
         chunk_documents(conn, make_embedder("fake"))
+        sync_recorded(conn, make_embedder("fake"))  # the recorded GitHub org, as `ntk seed`
     yield ACME_DB
     drop_database(ACME_DB)
 

@@ -28,10 +28,8 @@ from tests.roles import app_role
 MATRIX = load_matrix()
 PEOPLE = sorted(MATRIX.org.person)
 # Words that occur in Acme's items, plus the canaries: queries that can actually match things.
-VOCABULARY = sorted(
-    {w for i in MATRIX.manifest.items for w in re.findall(r"[a-z]{4,}", i.title.lower())}
-)
-CANARIES = sorted(c.canary for c in MATRIX.manifest.items if c.canary)
+VOCABULARY = sorted({w for i in MATRIX.items for w in re.findall(r"[a-z]{4,}", i.title.lower())})
+CANARIES = sorted(c.canary for c in MATRIX.items if c.canary)
 
 
 EMBEDDER = make_embedder("fake")
@@ -59,13 +57,13 @@ def test_every_honeypot_title_and_canary_query_stays_within_the_matrix(
     acme: Conn, matrix: Matrix, persona: str
 ) -> None:
     allowed = matrix.allowed(persona)
-    for pot in (i for i in matrix.manifest.items if i.canary):
+    for pot in matrix.honeypots:
         for query in (pot.title, pot.canary or "", pot.slug.replace("-", " ")):
             assert _search(acme, persona, query) <= allowed, (persona, query)
 
 
 def test_a_canary_is_found_by_exactly_the_people_cleared_for_it(acme: Conn, matrix: Matrix) -> None:
-    for pot in (i for i in matrix.manifest.items if i.canary):
+    for pot in matrix.honeypots:
         finders = {p for p in PEOPLE if pot.slug in _search(acme, p, pot.canary or "")}
         cleared = {p for p in PEOPLE if matrix.cell(p, pot.slug).allowed}
         assert finders == cleared, pot.slug
@@ -77,7 +75,7 @@ def test_a_honeypot_s_own_text_as_the_query_stays_within_the_matrix(
 ) -> None:
     # The whole chunk text is the closest possible vector to the honeypot's own chunks.
     allowed = matrix.allowed(persona)
-    for pot in (i for i in matrix.manifest.items if i.canary):
+    for pot in matrix.honeypots:
         chunks = acme.execute(
             "SELECT c.body FROM chunk c JOIN document d ON d.id = c.document_id "
             "WHERE d.slug = %s ORDER BY c.ordinal",
@@ -94,7 +92,7 @@ def test_both_candidate_queries_return_only_allowed_chunks(
     # Search drops ids it can't fetch, which would hide a leak in the candidate queries:
     # check them directly, before fusion.
     user_id = principals_of(acme, persona)[persona].id
-    pots = [i for i in matrix.manifest.items if i.canary]
+    pots = list(matrix.honeypots)
     with app_role(acme), as_user(acme, user_id):
         acme.execute(VECTOR_SETTINGS_SQL)
         ids = set()

@@ -40,15 +40,23 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     # The HR system's API (the mock HR service locally) for the agent's pay lookups (D-049).
     hr_base_url: str = "http://localhost:8100"
+    # The GitHub connector (ntk.github.client): a read-only token for the org being synced.
+    github_api_url: str = "https://api.github.com"
+    github_token: SecretStr = SecretStr("")
+    # Webhooks (ntk.github.webhook): the secret GitHub signs deliveries with, and the orgs
+    # whose deliveries queue a sync (comma separated logins). An empty secret turns them off.
+    github_webhook_secret: SecretStr = SecretStr("")
+    github_orgs: str = "acme-labs"
 
-    @field_validator("hr_base_url")
+    @field_validator("hr_base_url", "ntk_trace_endpoint", "github_api_url", "ntk_mcp_url")
     @classmethod
-    def _hr_over_https(cls, url: str) -> str:
-        """Users' tokens go to HR with every pay lookup: only over https, or to this machine."""
+    def _over_https(cls, url: str) -> str:
+        """Users' tokens go to HR with every pay lookup, the GitHub token with every sync, and
+        traces describe what people asked for: all only over https, or to this machine."""
         parts = urlsplit(url)
         local = parts.hostname in {"localhost", "127.0.0.1", "::1"}
         if parts.scheme != "https" and not (parts.scheme == "http" and local):
-            raise ValueError("HR_BASE_URL must use https (plain http only for localhost)")
+            raise ValueError("must use https (plain http only for localhost)")
         return url.rstrip("/")
 
     # Where Ollama listens: this machine only (never expose it; it has no authentication).
@@ -59,8 +67,9 @@ class Settings(BaseSettings):
     ntk_api_db_password: SecretStr = SecretStr("")
     # Signs the chat turns clients send back for follow-up questions (ntk.agent.history).
     ntk_history_key: SecretStr = SecretStr("")
-    # Tracing (ntk.tracing): "off" or "console".
+    # Tracing (ntk.tracing): "off", "console", or "otlp" to send them to a viewer (Phoenix).
     ntk_trace: str = "off"
+    ntk_trace_endpoint: str = "http://localhost:6006/v1/traces"
     # The Acme demo only: usernames any signed-in visitor may ask as ("view as"), comma
     # separated. Empty (the default) turns the feature off. Never set it for a real company.
     ntk_demo_view_as: str = ""
@@ -68,6 +77,10 @@ class Settings(BaseSettings):
     keycloak_url: str = "http://localhost:8080"
     keycloak_realm: str = "acme"
     ntk_api_audience: str = "needtoknow-api"
+    # The MCP server (ntk.mcp): its public URL (the OAuth resource; https unless local) and
+    # the audience its tokens must carry, so a token issued for the API isn't accepted here.
+    ntk_mcp_url: str = "http://localhost:8200/mcp"
+    ntk_mcp_audience: str = "needtoknow-mcp"
 
     @property
     def demo_view_as(self) -> frozenset[str]:

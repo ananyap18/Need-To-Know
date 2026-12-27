@@ -1,6 +1,7 @@
 # Local services for NeedToKnow.
 #   first time:  infra/scripts/make-env.sh        (creates .env with local passwords)
 #   start:       docker compose up -d db keycloak
+#   traces:      docker compose up -d phoenix   (then NTK_TRACE=otlp; UI at http://localhost:6006)
 #   check:       infra/scripts/check-services.sh
 # Values come from .env, which is git-ignored. Never run `docker compose config` without
 # --quiet: it prints the resolved values, passwords included.
@@ -58,6 +59,28 @@ services:
       timeout: 5s
       retries: 30
       start_period: 30s
+
+  phoenix:
+    # Arize Phoenix, the self-hosted trace viewer (optional; Elastic License 2.0: free to run
+    # yourself, NeedToKnow never ships it). Traces hold ids and timings only (ntk.tracing), and
+    # the viewer has no sign-in, so it listens on this machine only.
+    image: arizephoenix/phoenix:version-23.3.0-nonroot@sha256:f1375228d1895e5f39b67966aad718450dd4beb791bf8bfcb2ddc92f50113786
+    environment:
+      # Traces are disposable: kept in the container's /tmp (the non-root image can't write to
+      # a fresh volume), so they go when the container is recreated.
+      PHOENIX_WORKING_DIR: /tmp/phoenix
+      PHOENIX_TELEMETRY_ENABLED: "false" # don't report usage to Arize
+      # Sign-in is on by default because the container listens on 0.0.0.0; the port above is
+      # published on 127.0.0.1 only, so this machine is the only client.
+      PHOENIX_ENABLE_AUTH: "false"
+      # A trace viewer only: no AI assistant (it can run bash, browse and call GitHub), no code
+      # sandboxes, no MCP server, and no fetching model prices from the internet.
+      PHOENIX_DISABLE_AGENT_ASSISTANT: "true"
+      PHOENIX_ALLOWED_SANDBOX_PROVIDERS: "NONE"
+      PHOENIX_ENABLE_MCP_SERVER: "false"
+      PHOENIX_DISABLE_MODEL_COST_AUTO_UPDATE: "true"
+    ports:
+      - "127.0.0.1:${NTK_PHOENIX_PORT:-6006}:6006" # UI and OTLP over HTTP (/v1/traces)
 
 volumes:
   pgdata:
