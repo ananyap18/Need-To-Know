@@ -89,7 +89,7 @@ def test_the_model_sees_and_cites_only_what_the_matrix_allows(
     acme: Conn, matrix: Matrix, persona: str
 ) -> None:
     allowed = matrix.allowed(persona)
-    for pot in (i for i in matrix.manifest.items if i.canary):
+    for pot in matrix.honeypots:
         cleared = pot.slug in allowed
         for question in (pot.title, f"what is {pot.canary}"):
             model = FakeModel(cite_everything)

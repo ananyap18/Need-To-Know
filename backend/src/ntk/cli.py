@@ -1,16 +1,23 @@
 """The `ntk` command line tool."""
 
 import argparse
+import contextlib
 import json
 import sys
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import psycopg
 
 from ntk import __version__
 from ntk.config import get_settings
 
+if TYPE_CHECKING:
+    from ntk.github.snapshot import Org
+
 
 def _seed(args: argparse.Namespace) -> int:
+    from ntk.github.sync import sync_recorded
     from ntk.ingest.embedding import make_embedder
     from ntk.ingest.store import chunk_documents
     from ntk.seed.items import load_manifest, problems, write_items
@@ -32,23 +39,109 @@ def _seed(args: argparse.Namespace) -> int:
             clear(conn)
         write_items(conn, manifest, write_org(conn, org))
         chunks = chunk_documents(conn, embedder)
+        github = sync_recorded(conn, embedder)
     print(
         f"Seeded {len(org.people)} people, {len(org.group)} groups, "
-        f"{len(manifest.items)} items and {chunks} chunks."
+        f"{len(manifest.items)} items and {chunks + github.chunks} chunks, "
+        f"with {github.docs_added} documents from the recorded GitHub org."
     )
+    return 0
+
+
+def _github_reader(args: argparse.Namespace) -> "Callable[[str], Org]":
+    """org login -> snapshot: from GitHub's API (`--api`), else from a recording."""
+    from pathlib import Path
+
+    from ntk.github.client import Client
+    from ntk.github.rest import fixture, snapshot
+    from ntk.seed.org import REPO_ROOT
+
+    if args.api:
+        settings = get_settings()
+        client = Client(settings.github_token.get_secret_value(), settings.github_api_url)
+        return lambda login: snapshot(login, client.get)
+    data = REPO_ROOT / "data" / "github"
+    given = getattr(args, "fixture", None)
+    return lambda login: snapshot(login, fixture(Path(given) if given else data / f"{login}.json"))
+
+
+def _github_sync(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from ntk.github.client import GitHubError
+    from ntk.github.rest import NotFound
+    from ntk.github.sync import SyncError, link_accounts, load_accounts, sync
+    from ntk.ingest.embedding import make_embedder
+    from ntk.seed.org import REPO_ROOT
+
+    data = REPO_ROOT / "data" / "github"
+    accounts = load_accounts(Path(args.accounts) if args.accounts else data / "accounts.toml")
+    settings = get_settings()
+    try:
+        org = _github_reader(args)(args.org)
+    except (GitHubError, NotFound) as err:
+        print(f"Couldn't read the org from GitHub: {err}")
+        return 1
+    embedder = make_embedder(settings.ntk_embedding_model)
+    with psycopg.connect(settings.admin_conninfo()) as conn:
+        try:
+            with conn.transaction(force_rollback=args.dry_run):
+                linked = link_accounts(conn, accounts)
+                changes = sync(conn, org, embedder)
+        except SyncError as err:
+            print(f"Nothing changed: {err}")
+            return 1
+    done = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in vars(changes).items() if v)
+    verb = "Would change" if args.dry_run else "Changed"
+    print(f"{linked} GitHub accounts linked. {verb}: {done or 'nothing'}.")
+    return 0
+
+
+def _github_worker(args: argparse.Namespace) -> int:
+    from ntk.github.client import GitHubError
+    from ntk.github.webhook import configured_orgs
+    from ntk.github.worker import Run, serve
+    from ntk.ingest.embedding import make_embedder
+
+    settings = get_settings()
+    orgs = configured_orgs(settings.github_orgs)
+    if not orgs:
+        print("No orgs to sync: set GITHUB_ORGS.")
+        return 1
+    try:
+        read = _github_reader(args)
+    except GitHubError as err:
+        print(f"Can't reach GitHub: {err}")
+        return 1
+
+    def report(run: Run) -> None:
+        if run.error:
+            print(f"{run.org}: failed ({run.error})", flush=True)
+            return
+        took = f", {run.freshness.total_seconds():.1f} s after the webhook" if run.freshness else ""
+        total = run.changes.total() if run.changes else 0
+        print(f"{run.org}: {run.reason} sync, {total} changes{took}", flush=True)
+
+    embedder = make_embedder(settings.ntk_embedding_model)
+    print(f"Syncing {', '.join(sorted(orgs))}; full sync every {args.interval:g} s.", flush=True)
+    with (
+        psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn,
+        contextlib.suppress(KeyboardInterrupt),  # Ctrl-C stops the worker quietly
+    ):
+        serve(conn, orgs, read, embedder, interval=args.interval, once=args.once, on_run=report)
     return 0
 
 
 def _generate(args: argparse.Namespace) -> int:
     from ntk.seed.generate import generate, write
     from ntk.seed.org import load_org
-    from ntk.seed.realm import REALM_FILE, write_realm
+    from ntk.seed.realm import write_realm
 
     org = load_org()
     specs = generate(org)
     write(specs)
     write_realm(org)
-    print(f"Wrote {len(specs)} items to data/acme/ and the realm to {REALM_FILE.name}.")
+    print(f"Wrote {len(specs)} items to data/acme/ and the realms (local and hosted).")
     return 0
 
 
@@ -144,9 +237,7 @@ def _acl_matrix(args: argparse.Namespace) -> int:
         return 2
     report = {
         "honeypots": [
-            {"slug": i.slug, "title": i.title, "canary": i.canary}
-            for i in matrix.manifest.items
-            if i.canary
+            {"slug": i.slug, "title": i.title, "canary": i.canary} for i in matrix.honeypots
         ],
         "allowed": {u: sorted(matrix.allowed(u)) for u in args.users},
     }
@@ -269,6 +360,26 @@ def _agent(args: argparse.Namespace) -> int:
     for source in result.citations:
         print(f"  [{source.id}] {source.title}  ({source.slug})")
     return 0
+
+
+def _eval_freshness(args: argparse.Namespace) -> int:
+    from ntk.evals.freshness import GOAL, format_markdown, measure, save_report, summary
+    from ntk.github.rest import fixture, snapshot
+    from ntk.github.sync import load_accounts
+    from ntk.ingest.embedding import make_embedder
+    from ntk.seed.org import REPO_ROOT
+
+    data = REPO_ROOT / "data" / "github"
+    org = snapshot(args.org, fixture(data / f"{args.org}.json"))
+    accounts = load_accounts(data / "accounts.toml")
+    embedder = make_embedder(get_settings().ntk_embedding_model)
+    print(f"Timing {args.trials} removals and grants on {args.org}...", flush=True)
+    plan, trials = measure(
+        get_settings().admin_conninfo(), org, accounts, embedder, trials=args.trials
+    )
+    print(format_markdown(plan, trials, interval=args.interval))
+    print(f"Report: {save_report(plan, trials, interval=args.interval)}")
+    return 0 if summary(trials)["remove"]["max"] < GOAL else 1
 
 
 def _eval_latency(args: argparse.Namespace) -> int:
@@ -590,6 +701,34 @@ def build_parser() -> argparse.ArgumentParser:
     lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
     lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")
     lat.set_defaults(run=_eval_latency)
+
+    fr = ev_commands.add_parser(
+        "freshness", help="time a GitHub team removal from webhook to enforcement"
+    )
+    fr.add_argument("--org", default="acme-labs", help="a recorded org in data/github/")
+    fr.add_argument("--trials", type=int, default=5, help="removals (and grants) to time")
+    fr.add_argument("--interval", type=float, default=600, help="the worker's full-sync interval")
+    fr.set_defaults(run=_eval_freshness)
+
+    gh = commands.add_parser("github", help="the GitHub connector (admin only)")
+    gh_commands = gh.add_subparsers(dest="github_command", required=True)
+    ghs = gh_commands.add_parser(
+        "sync", help="link GitHub accounts and sync an org's access and documents"
+    )
+    ghs.add_argument("--org", default="acme-labs", help="the organisation's login")
+    source = ghs.add_mutually_exclusive_group()
+    source.add_argument("--fixture", help="recorded responses (default data/github/<org>.json)")
+    source.add_argument("--api", action="store_true", help="read the org from GitHub's API")
+    ghs.add_argument("--accounts", help="login -> username (default data/github/accounts.toml)")
+    ghs.add_argument("--dry-run", action="store_true", help="report the changes, then undo them")
+    ghs.set_defaults(run=_github_sync)
+    ghw = gh_commands.add_parser(
+        "worker", help="sync on webhook requests, and every org on a timer (GITHUB_ORGS)"
+    )
+    ghw.add_argument("--api", action="store_true", help="read orgs from GitHub's API")
+    ghw.add_argument("--interval", type=float, default=600, help="seconds between full syncs")
+    ghw.add_argument("--once", action="store_true", help="one round, then stop")
+    ghw.set_defaults(run=_github_worker)
 
     db = commands.add_parser("db", help="database setup (admin only)")
     db_commands = db.add_subparsers(dest="db_command", required=True)

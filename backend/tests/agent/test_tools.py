@@ -23,7 +23,7 @@ from tests.builders import Conn, grant, make_doc, make_user
 from tests.roles import app_role
 
 MATRIX = load_matrix()
-POTS = [i for i in MATRIX.manifest.items if i.canary]
+POTS = list(MATRIX.honeypots)
 ABSENT = "no-such-document"
 # What each Acme postmortem names: a ticket and a runbook (both exist: tests/seed/test_items.py).
 POSTMORTEM_LEADS = {

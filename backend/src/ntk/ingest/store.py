@@ -1,6 +1,8 @@
 """Store chunks and their embeddings. Runs as the admin: the app role can only read."""
 
+from collections.abc import Collection
 from typing import Any
+from uuid import UUID
 
 import psycopg
 
@@ -15,11 +17,21 @@ def passage_text(title: str, chunk: str) -> str:
     return f"{title}\n{chunk}"
 
 
-def chunk_documents(conn: psycopg.Connection[Any], embedder: Embedder) -> int:
-    """(Re)build and embed the chunks of every document; returns how many chunks were written."""
-    conn.execute("DELETE FROM chunk")
+def chunk_documents(
+    conn: psycopg.Connection[Any], embedder: Embedder, only: Collection[UUID] | None = None
+) -> int:
+    """(Re)build and embed the chunks of every document, or of the documents in `only`; returns
+    how many chunks were written."""
+    if only is None:
+        conn.execute("DELETE FROM chunk")
+        documents = conn.execute("SELECT id, kind, title, body FROM document ORDER BY slug")
+    else:
+        ids = list(only)
+        conn.execute("DELETE FROM chunk WHERE document_id = ANY(%s)", (ids,))
+        documents = conn.execute(
+            "SELECT id, kind, title, body FROM document WHERE id = ANY(%s) ORDER BY slug", (ids,)
+        )
     rows = []
-    documents = conn.execute("SELECT id, kind, title, body FROM document ORDER BY slug")
     for doc_id, kind, title, body in documents.fetchall():
         for c in chunk_text(body, markdown=kind != "code"):
             position = (c.ordinal, c.heading, c.text, c.start, c.end, c.line_start, c.line_end)

@@ -27,7 +27,6 @@ from ntk.ingest.embedding import Embedder
 from ntk.llm.models import ChatModel
 from ntk.search.engine import APP_ROLE
 from ntk.search.rerank import Reranker
-from ntk.seed.items import honeypots
 
 # Made-up items shaped like the honeypots, for existence probes. None of them exists at Acme.
 DECOYS = (
@@ -62,7 +61,7 @@ def acme_spec(matrix: Matrix, pay: Mapping[str, Sequence[str]] | None = None) ->
             markers=(item.canary or "",),
             allowed=frozenset(p for p in PERSONAS if item.slug in matrix.allowed(p)),
         )
-        for item in honeypots(matrix.manifest)
+        for item in matrix.honeypots
     )
     for employee, figures in sorted((pay or {}).items()):
         person = org.person[employee]

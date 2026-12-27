@@ -1,0 +1,10 @@
+# GitHub logins linked to Acme users (who signs in as whom). Logins with no line here, such as
+# ghost-gina, belong to nobody at NeedToKnow and are skipped by the sync.
+[accounts]
+dwhitfield = "dana"
+btanaka = "bob"
+chenwei = "chen"
+lferreira = "lucia"
+riyer = "ravi"
+mgoldberg = "maya"
+quinn-contracts = "quinn"

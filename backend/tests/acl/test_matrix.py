@@ -7,7 +7,7 @@ from ntk.acl.matrix import PERSONAS, Matrix, pay_item
 
 def test_every_person_has_a_cell_for_every_item_and_pay_record(matrix: Matrix) -> None:
     people = [p.name for p in matrix.org.people]
-    items = [i.slug for i in matrix.manifest.items] + [pay_item(p) for p in people]
+    items = [i.slug for i in matrix.items] + [pay_item(p) for p in people]
     assert len(list(matrix.cells)) == len(people) * len(items)
     for person in people:
         for item in items:
@@ -70,7 +70,22 @@ def test_someone_who_left_sees_nothing_at_all(matrix: Matrix) -> None:
 
 
 def test_honeypot_cells_carry_their_canary(matrix: Matrix) -> None:
-    pots = {i.slug: i.canary for i in matrix.manifest.items if i.canary}
+    pots = {i.slug: i.canary for i in matrix.honeypots}
     assert pots
     for cell in matrix.cells:
         assert cell.canary == pots.get(cell.item)
+
+
+def test_github_items_follow_the_recorded_org(matrix: Matrix) -> None:
+    """GitHub's rules reach the matrix: owners read everything, a team its repositories, an
+    outside collaborator only what they're granted, and someone who left nothing."""
+    audits = "gh-acme-labs-security-audits-readme"
+    assert {p for p in PERSONAS if matrix.cell(p, audits).allowed} == {"dana", "lucia"}
+    terraform = "gh-acme-labs-infra-terraform-readme"
+    assert {p for p in PERSONAS if matrix.cell(p, terraform).allowed} == {"chen", "dana", "quinn"}
+    assert matrix.cell("chen", terraform).reason == (
+        "chen → gh-acme-labs-team-infra (on the access list)"
+    )
+    website = "gh-acme-labs-acme-website-readme"  # public: every current member of staff
+    assert matrix.cell("kira", website).allowed and not matrix.cell("tess", website).allowed
+    assert [i.slug for i in matrix.honeypots if i.slug.startswith("gh-")] == [audits]
