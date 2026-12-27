@@ -5,6 +5,7 @@ The project diary: newest entry first, one entry per working session. (`MEMORY.m
 ## 2026-12-27 — Chapter 9: passwords off the command line
 - **Fixed:** `set-user-password.sh` passed the Keycloak admin password and the new password to `kcadm` as arguments, which `ps` shows (on a Linux host, to every user). Now kcadm reads the admin password from `KC_CLI_PASSWORD` and the new one as JSON on stdin (`reset-password`), and `--no-config` keeps the admin token out of files.
 - **Checked live:** a random password with a quote and a backslash was set and signed in with; an unknown user gets a clear error.
+- **Hosted realm:** `ntk generate` also writes `infra/keycloak/hosted/acme-realm.json`, where the web app accepts only `${APP_URL}/api/auth/callback`; Keycloak fills `APP_URL` at import (D-064). A test checks the hosted web client mentions no local address.
 - **Next:** the deployment tasks need the user's free accounts (Vercel, Neon, hosts for the API and Keycloak).
 
 ## 2026-12-27 — Chapter 8: the MCP server

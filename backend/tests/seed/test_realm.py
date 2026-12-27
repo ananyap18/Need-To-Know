@@ -5,7 +5,13 @@ from typing import Any
 
 from ntk.config import Settings
 from ntk.seed.org import load_org
-from ntk.seed.realm import REALM_FILE, group_paths, render_realm
+from ntk.seed.realm import (
+    HOSTED_FILE,
+    REALM_FILE,
+    group_paths,
+    render_hosted_realm,
+    render_realm,
+)
 
 ACME = load_org()
 REALM: dict[str, Any] = json.loads(REALM_FILE.read_text(encoding="utf-8"))
@@ -62,3 +68,15 @@ def test_agents_sign_in_with_pkce_and_get_tokens_only_for_the_mcp_server() -> No
         if m["protocolMapper"] == "oidc-audience-mapper"
     ]
     assert audiences == [Settings().ntk_mcp_audience]
+
+
+def test_the_hosted_realm_allows_no_local_web_addresses() -> None:
+    assert HOSTED_FILE.read_text(encoding="utf-8") == render_hosted_realm(ACME), "ntk generate"
+    hosted = {c["clientId"]: c for c in json.loads(HOSTED_FILE.read_text())["clients"]}
+    web = hosted["needtoknow"]
+    assert web["redirectUris"] == ["${APP_URL}/api/auth/callback"]
+    assert web["webOrigins"] == ["${APP_URL}"]
+    assert not any("localhost" in str(v) or "127.0.0.1" in str(v) for v in web.values())
+    # the agents sign in on people's own machines: their loopback callbacks stay
+    assert hosted["needtoknow-agents"] == CLIENTS["needtoknow-agents"]
+    assert set(hosted) == set(CLIENTS)

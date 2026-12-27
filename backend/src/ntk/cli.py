@@ -135,13 +135,13 @@ def _github_worker(args: argparse.Namespace) -> int:
 def _generate(args: argparse.Namespace) -> int:
     from ntk.seed.generate import generate, write
     from ntk.seed.org import load_org
-    from ntk.seed.realm import REALM_FILE, write_realm
+    from ntk.seed.realm import write_realm
 
     org = load_org()
     specs = generate(org)
     write(specs)
     write_realm(org)
-    print(f"Wrote {len(specs)} items to data/acme/ and the realm to {REALM_FILE.name}.")
+    print(f"Wrote {len(specs)} items to data/acme/ and the realms (local and hosted).")
     return 0
 
 

@@ -184,7 +184,7 @@
 - [ ] Frontend on Vercel's free tier against the deployed API (moved from Chapter 4, D-044)
 - [ ] Neon (Postgres + pgvector) free tier; API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
 - [ ] Deploy on every merge to `main`; seeded demo data; free uptime check
-- [ ] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
+- [x] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
 - [x] `set-user-password.sh` passes passwords to `kcadm` on its command line (visible to `ps` while it runs): feed them through stdin or a config file
 - [ ] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead)
 

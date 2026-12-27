@@ -43,7 +43,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Run the mock HR service locally: `cd backend && uv run uvicorn mockhr.app:app --port 8100` (needs Keycloak for real tokens)
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
 - Load the Acme seed: `cd backend && uv run ntk seed` (`--replace` reloads it, deleting what's there; downloads the embedding model once into `.cache/fastembed`)
-- Regenerate Acme's items and Keycloak realm after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/` and `infra/keycloak/realms/`
+- Regenerate Acme's items and Keycloak realms after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/`, `infra/keycloak/realms/` and `infra/keycloak/hosted/`
 - Write fuller text for Acme's documents and tickets with the local model (needs Ollama; incremental and resumable; `--limit 5`, `--slug`, `--kind`, `--retry-failed`, `--force`, `--prune`; commit `data/acme/rewrites/`): `cd backend && uv run ntk rewrite`. Run it again after `ntk generate` changed an item's text
 - Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
 - Run the MCP server for agents (signs them in through Keycloak; setup for Claude Code and Desktop in `docs/mcp.md`): `cd backend && uv run uvicorn ntk.mcp.app:app --port 8200`
