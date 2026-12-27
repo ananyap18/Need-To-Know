@@ -298,16 +298,26 @@ def test_every_table_but_identity_tables_forces_rls(db: Conn) -> None:
             assert forced, f"{name} does not force Row-Level Security"
 
 
-def test_the_app_role_only_reads_except_appending_to_the_audit_log(db: Conn) -> None:
+APPEND_ONLY = ["audit_event", "github_sync_request"]  # the app may add rows, never read them
+
+
+def test_the_app_role_only_reads_except_appending_to_the_audit_log_and_sync_queue(
+    db: Conn,
+) -> None:
     rows = db.execute(
         "SELECT table_name, privilege_type FROM information_schema.role_table_grants "
-        "WHERE grantee = 'ntk_app' AND privilege_type <> 'SELECT'"
+        "WHERE grantee = 'ntk_app' AND privilege_type <> 'SELECT' ORDER BY table_name"
     ).fetchall()
-    assert rows == [("audit_event", "INSERT")]
-    readable = db.execute(
-        "SELECT has_table_privilege('ntk_app', 'audit_event', 'SELECT')"
-    ).fetchone()
-    assert readable == (False,)
+    assert rows == [(table, "INSERT") for table in APPEND_ONLY]
+    for table in APPEND_ONLY:
+        readable = db.execute(
+            "SELECT has_table_privilege('ntk_app', %s, 'SELECT')", (table,)
+        ).fetchone()
+        assert readable == (False,), table
+
+
+# Policies on tables holding no one's data: the sync queue takes requests from the app as is.
+IDENTITY_FREE_POLICIES = {("github_sync_request", "github_sync_request_insert")}
 
 
 def test_every_policy_computes_the_principals_once_per_query(db: Conn) -> None:
@@ -317,6 +327,9 @@ def test_every_policy_computes_the_principals_once_per_query(db: Conn) -> None:
     ).fetchall()
     assert len(rows) >= 4
     for table, policy, qual in rows:
+        if (table, policy) in IDENTITY_FREE_POLICIES:
+            assert qual == "true", f"{table}.{policy} was meant to check nothing"
+            continue
         calls = qual.count("ntk_current_principals()")
         once = qual.count("( SELECT ntk_current_principals() AS ntk_current_principals)")
         assert calls == once >= 1, f"{table}.{policy} calls ntk_current_principals() per row"

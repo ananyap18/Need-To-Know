@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     # The GitHub connector (ntk.github.client): a read-only token for the org being synced.
     github_api_url: str = "https://api.github.com"
     github_token: SecretStr = SecretStr("")
+    # Webhooks (ntk.github.webhook): the secret GitHub signs deliveries with, and the orgs
+    # whose deliveries queue a sync (comma separated logins). An empty secret turns them off.
+    github_webhook_secret: SecretStr = SecretStr("")
+    github_orgs: str = "acme-labs"
 
     @field_validator("hr_base_url", "ntk_trace_endpoint", "github_api_url")
     @classmethod
