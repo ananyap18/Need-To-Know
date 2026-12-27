@@ -161,11 +161,14 @@ def format_markdown(scores: Sequence[AccuracyScore]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def save_report(scores: Sequence[AccuracyScore], runs_dir: Path = RUNS_DIR) -> Path:
-    """Write the JSON (every question) and the Markdown summary; returns the JSON path."""
+def save_report(
+    scores: Sequence[AccuracyScore], runs_dir: Path = RUNS_DIR, prefix: str = "accuracy"
+) -> Path:
+    """Write the JSON (every question) and the Markdown summary; returns the JSON path.
+    Runs through the agent use the prefix `accuracy-agent`, so each mode is published."""
     runs_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    path = runs_dir / f"accuracy-{stamp}.json"
+    path = runs_dir / f"{prefix}-{stamp}.json"
     path.write_text(json.dumps([asdict(s) for s in scores], indent=2) + "\n", encoding="utf-8")
     path.with_suffix(".md").write_text(format_markdown(scores), encoding="utf-8")
     return path
