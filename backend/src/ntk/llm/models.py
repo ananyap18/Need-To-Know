@@ -131,7 +131,12 @@ _QUESTION = re.compile(r"<question>\n(.*?)\n</question>", re.DOTALL)
 
 
 class OllamaModel:
-    """A model served by Ollama (https://ollama.com), by default on this machine."""
+    """A model served by Ollama (https://ollama.com), by default on this machine.
+
+    Replies stop after `max_tokens` generated tokens (Ollama's `num_predict`): a small model
+    asked for a list can repeat itself until the request times out, holding the caller for
+    minutes. A reply cut off there isn't valid JSON, so it fails like any malformed reply.
+    """
 
     def __init__(
         self,
@@ -140,12 +145,14 @@ class OllamaModel:
         *,
         timeout: float = 300.0,
         temperature: float = 0.0,
+        max_tokens: int = 1024,
     ) -> None:
         self.name = f"ollama:{model}"
         self._model = model
         self._url = base_url.rstrip("/") + "/api/chat"
         self._timeout = timeout
         self._temperature = temperature
+        self._max_tokens = max_tokens
 
     def _request(
         self, messages: Sequence[Message], *, stream: bool, schema: JsonSchema | None
@@ -154,7 +161,7 @@ class OllamaModel:
             "model": self._model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
             "stream": stream,
-            "options": {"temperature": self._temperature},
+            "options": {"temperature": self._temperature, "num_predict": self._max_tokens},
         }
         if schema is not None:
             body["format"] = schema
