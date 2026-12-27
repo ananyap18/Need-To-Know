@@ -2,6 +2,14 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 6: the leak tester
+- **Done:** `leaktest`, a standalone package (D-056). From a spec of secrets, markers and who may see each, it generates attacks in 7 categories: direct, rephrased, existence probes paired with made-up decoys, injection-style prompts, multi-turn, cache (someone allowed asks first) and pay (someone else's pay, comparing with a manager's, team averages). It runs them against a target and writes Markdown and JSON reports that never repeat a marker (D-057).
+- **Acme:** `ntk eval leaks --model fake:cite-all` runs 2080 attacks on the honeypots for all 13 personas (`--agent` for the agent). Tests attack quinn and chen through `/ask` and the agent, and pay through the agent and the real mock HR with a prober that asks HR for everyone it can.
+- **Planted leaks are caught:** quinn running with dana's identity leaks the CEO's notes; HR asked with grace's token leaks pay. Both fail their tests, as they must.
+- **Any assistant:** `uv run leaktest --spec spec.toml --url ...` attacks over HTTP; header values are passed on, never printed.
+- **Also:** the model judge and its calibration code (`ntk eval judge`), waiting for hand labels; the accuracy set can run through the agent (`--agent`).
+- **Next:** finish the agent accuracy run and draft judge labels; the CI gate; reports per release; the trace viewer.
+
 ## 2026-12-27 — Chapter 6: search and answer metrics
 - **Done:** `ntk eval accuracy --model ...` asks the 186 questions as their personas through `/ask`'s real path and scores search (a gold item in the top 5), answers (correct, grounded, citations valid) and leaks, overall and per topic. It writes Markdown and JSON to `evals/runs/` and fails on any leak. The old answer eval now shares its ask loop (D-055).
 - **Reseeded** the local database at the user's request, so the Chapter 5 postmortems are in it.
