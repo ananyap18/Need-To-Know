@@ -361,6 +361,26 @@ def _agent(args: argparse.Namespace) -> int:
     return 0
 
 
+def _eval_freshness(args: argparse.Namespace) -> int:
+    from ntk.evals.freshness import GOAL, format_markdown, measure, save_report, summary
+    from ntk.github.rest import fixture, snapshot
+    from ntk.github.sync import load_accounts
+    from ntk.ingest.embedding import make_embedder
+    from ntk.seed.org import REPO_ROOT
+
+    data = REPO_ROOT / "data" / "github"
+    org = snapshot(args.org, fixture(data / f"{args.org}.json"))
+    accounts = load_accounts(data / "accounts.toml")
+    embedder = make_embedder(get_settings().ntk_embedding_model)
+    print(f"Timing {args.trials} removals and grants on {args.org}...", flush=True)
+    plan, trials = measure(
+        get_settings().admin_conninfo(), org, accounts, embedder, trials=args.trials
+    )
+    print(format_markdown(plan, trials, interval=args.interval))
+    print(f"Report: {save_report(plan, trials, interval=args.interval)}")
+    return 0 if summary(trials)["remove"]["max"] < GOAL else 1
+
+
 def _eval_latency(args: argparse.Namespace) -> int:
     from ntk.acl.resolver import UnknownUser, principals_of
     from ntk.evals.latency import default_queries, format_table, measure, save_report
@@ -679,6 +699,14 @@ def build_parser() -> argparse.ArgumentParser:
     lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
     lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")
     lat.set_defaults(run=_eval_latency)
+
+    fr = ev_commands.add_parser(
+        "freshness", help="time a GitHub team removal from webhook to enforcement"
+    )
+    fr.add_argument("--org", default="acme-labs", help="a recorded org in data/github/")
+    fr.add_argument("--trials", type=int, default=5, help="removals (and grants) to time")
+    fr.add_argument("--interval", type=float, default=600, help="the worker's full-sync interval")
+    fr.set_defaults(run=_eval_freshness)
 
     gh = commands.add_parser("github", help="the GitHub connector (admin only)")
     gh_commands = gh.add_subparsers(dest="github_command", required=True)

@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 7: webhooks and reconciliation
+- **Done:** `POST /github/webhook` accepts only deliveries signed with `GITHUB_WEBHOOK_SECRET`, and only queues a sync of the org they name; the payload decides nothing about access (D-061). `ntk github worker` wakes on the queue, re-reads the org (recording or `--api`), syncs it, and runs a full sync of every org on a timer.
+- **Tests:** forged, unsigned, oversized, irrelevant and other-org deliveries queue nothing; the app role can only add requests. End to end, chen leaves GitHub's infra team, a webhook arrives, the worker runs, and RLS no longer shows him the Terraform repo; the run's freshness is logged. A request that arrives mid-read waits for the next round; a failed read keeps its requests.
+- **Freshness:** `ntk eval freshness` serves the real API over local HTTP, runs the real worker in a thread, and times a team removal from the signed webhook to RLS refusing the document: at most 0.07 s over 5 trials (p50 0.05 s; grants the same), against a 60 s goal. GitHub's delivery delay and reading a real org come on top; a lost delivery waits for the full sync (`--interval`, 600 s by default).
+- **Next:** extend the matrix with GitHub personas.
+
 ## 2026-12-27 — Chapter 7: GitHub permissions, mapped and synced
 - **Done:** a snapshot of a GitHub org (owners, base permission, nested teams, team and direct grants, outside collaborators; public, internal and private repositories) becomes NeedToKnow groups and access lists (D-059). Recorded responses for a fake org, Acme Labs, live in `data/github/` and load through the same code a real API client will use.
 - **Migration 0014:** groups know their source and org; token narrowing leaves GitHub groups alone, and groups never nest across sources, so a Keycloak group a token dropped can't reach one (D-060). `github_account` links logins to users.

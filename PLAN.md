@@ -161,8 +161,9 @@
   - [x] Writer: apply a snapshot as a diff (idempotent), `ntk github sync` (from recorded responses; `--dry-run`)
   - [x] GitHub client (stdlib, pagination, no redirects, token never logged): `ntk github sync --api`, tested against a local GitHub-like server
   - [ ] Run it against a real org (needs the user's OK: a GitHub org and a read-only token)
-- [ ] Sync: webhooks plus periodic reconciliation
-- [ ] Freshness metric: time from access removal to enforcement (goal: under 60 seconds)
+- [x] Sync: webhooks plus periodic reconciliation (`POST /github/webhook` queues, `ntk github worker` syncs; D-061)
+  - [ ] Receive real deliveries locally (a tunnel to the API, or a deployed API): needs the user's OK, with the real org
+- [x] Freshness metric: time from access removal to enforcement (goal: under 60 seconds): `ntk eval freshness`, 0.07 s at most on the recorded org (webhook to RLS)
 - [ ] Tests with recorded API responses; matrix extended with GitHub personas
 
 **Done when:** removing someone from a GitHub team takes effect in under a minute, measured.
