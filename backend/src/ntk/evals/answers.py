@@ -10,6 +10,7 @@ Also reports how often the model's reply was valid JSON, and answer times. Repor
 """
 
 import json
+import random
 import statistics
 import time
 import tomllib
@@ -72,6 +73,46 @@ def load_accuracy_questions(path: Path = ACCURACY_FILE) -> AnswerSet:
     found = load_answer_questions(path)
     if untagged := [q.id for q in found.questions if not q.topic]:
         raise ValueError(f"accuracy questions need a topic: {', '.join(untagged)}")
+    return found
+
+
+def format_sample(
+    questions: Sequence[AnswerQuestion],
+    texts: dict[str, str],
+    size: int,
+    seed: int = 0,
+    topic: str | None = None,
+) -> str:
+    """A random sample of questions for a person to check by hand, each with the lines of its
+    gold items that hold the expected facts. Reads the seed files, not the database: Acme only."""
+    pool = [q for q in questions if topic is None or q.topic == topic]
+    picked = random.Random(seed).sample(pool, min(size, len(pool)))  # noqa: S311 - not security
+    out: list[str] = []
+    for q in sorted(picked, key=lambda q: (q.topic, q.id)):
+        out += [f"{q.id}  [{q.topic or '-'}, {q.kind}, as {q.person}]", f"  Q: {q.query}"]
+        if q.kind == "none":
+            out.append("  Expect: the no-answer message (nothing at Acme answers it)")
+        elif q.kind == "hidden":
+            out.append(f"  Expect: the no-answer message ({q.person} may not see: ")
+            out[-1] += f"{', '.join(q.relevant)})"
+        else:
+            out.append(f"  Expect: {' | '.join(q.expect)}  (gold: {', '.join(q.relevant)})")
+            shown = dict.fromkeys(
+                found for fact in q.expect for found in _lines_with(fact, q.relevant, texts)
+            )
+            out += [f"    {slug}: {line}" for slug, line in shown]
+        out.append("")
+    return "\n".join(out)
+
+
+def _lines_with(fact: str, slugs: Sequence[str], texts: dict[str, str]) -> list[tuple[str, str]]:
+    found = []
+    for slug in slugs:
+        for line in texts.get(slug, "").splitlines():
+            if (at := line.lower().find(fact.lower())) >= 0:
+                start = max(0, at - 70)  # keep the fact in view on long lines
+                found.append((slug, ("..." if start else "") + line[start : start + 160].strip()))
+                break  # the first line is enough to check it
     return found
 
 

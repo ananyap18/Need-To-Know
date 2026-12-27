@@ -135,7 +135,8 @@
 - [ ] Question set with gold documents and answers (generated, then hand-checked)
   - [x] Accuracy set format (`evals/accuracy/questions.toml`): the answer questions' kinds plus a topic; rewrites keep its facts; tests check every question against the items and the matrix
   - [x] About 150 questions across every kind of Acme item, persona and topic, including multi-hop, no-answer and hidden ones (drafted by Claude from the items, checked by tests)
-  - [ ] Hand check: the user reviews a printed sample (`ntk eval questions --sample`) and fixes or drops bad ones
+  - [x] Hand-check printout: `ntk eval questions` shows a sample with the gold lines that hold each fact
+  - [ ] Hand check: the user reviews a sample and fixes or drops bad ones
 - [ ] Search metric: right document in the top 5. Answer metrics: correct, grounded, citations valid
 - [ ] Model-as-judge, calibrated against about 50 hand labels
 - [ ] Leak tester package: direct asks, rephrasings, existence probes, injected documents, multi-turn, cache and memory attacks, and pay attacks (someone else's pay, "compare my pay to my manager's", team averages)

@@ -343,6 +343,16 @@ def _eval_answers(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def _eval_questions(args: argparse.Namespace) -> int:
+    from ntk.evals.answers import format_sample, load_accuracy_questions
+    from ntk.seed.items import load_manifest
+    from ntk.seed.rewrites import item_texts
+
+    questions = load_accuracy_questions().questions
+    print(format_sample(questions, item_texts(load_manifest()), args.sample, args.seed, args.topic))
+    return 0
+
+
 def _db_api_password(args: argparse.Namespace) -> int:
     from ntk.api.db import set_password_statement
 
@@ -420,6 +430,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="least time between questions, for free hosted tiers' per-minute limits",
     )
     ans.set_defaults(run=_eval_answers)
+    qs = ev_commands.add_parser(
+        "questions", help="print a sample of the accuracy set to check by hand (reads seed files)"
+    )
+    qs.add_argument("--sample", type=int, default=20, help="how many (default 20)")
+    qs.add_argument("--seed", type=int, default=0, help="change it for a different sample")
+    qs.add_argument("--topic", help="only this topic, e.g. multi-hop")
+    qs.set_defaults(run=_eval_questions)
     lat = ev_commands.add_parser("latency", help="time search with and without Row-Level Security")
     lat.add_argument("--as", dest="user", action="append", metavar="USER", help="repeatable")
     lat.add_argument("--repeats", type=int, default=3, help="timed runs per query (default 3)")

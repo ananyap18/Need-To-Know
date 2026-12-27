@@ -14,6 +14,7 @@ from ntk.answer.answer import NO_ANSWER, Answer, Citation
 from ntk.evals.answers import (
     AnswerQuestion,
     evaluate_answers,
+    format_sample,
     format_table,
     grade,
     load_accuracy_questions,
@@ -133,3 +134,31 @@ def test_a_model_that_always_declines_is_safe_but_answers_nothing(acme: Conn) ->
     assert len(score.outcomes) == len(QUESTIONS)
     assert acme.execute("SELECT current_user").fetchone() != ("ntk_app",)
     assert "fake" in format_table([score])
+
+
+def test_a_sample_shows_each_question_with_the_gold_lines_that_hold_its_facts() -> None:
+    q = AnswerQuestion.model_validate(
+        {
+            "id": "x",
+            "kind": "answer",
+            "as": "bob",
+            "query": "Who and when?",
+            "topic": "t",
+            "relevant": ["a", "b"],
+            "expect": ["Ann", "May"],
+        }
+    )
+    hidden = AnswerQuestion.model_validate(
+        {"id": "h", "kind": "hidden", "as": "quinn", "query": "?", "topic": "t", "relevant": ["a"]}
+    )
+    texts = {"a": "# A\nAnn wrote it in May.\nAnn again.", "b": "Nothing here."}
+    shown = format_sample([q, hidden], texts, size=5)
+    assert shown.count("a: Ann wrote it in May.") == 1  # one line, shown once for both facts
+    assert "Ann again" not in shown and "b: " not in shown
+    assert "quinn may not see: a" in shown
+    assert format_sample([q, hidden], texts, size=5, topic="other") == ""
+    assert format_sample([q, hidden], texts, size=1).count("Q: ") == 1
+    long = {"a": "x" * 300 + " Ann in May", "b": ""}
+    assert "...xxx" in format_sample([q], long, size=1) and "Ann in May" in format_sample(
+        [q], long, size=1
+    )
