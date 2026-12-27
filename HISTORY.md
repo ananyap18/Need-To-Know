@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 5 merged; Chapter 6: the accuracy question set
+- **Merged:** Chapter 5 fast-forwarded into `main` with the user's OK; CI passed on `main`.
+- **Done:** `evals/accuracy/questions.toml` holds 186 questions over 15 topics: handbook, runbooks, design, postmortems, multi-hop, tickets, code, product, company, teams, sales, finance, leadership, people and legal. 139 have answers, 37 are hidden from their persona and 10 have no answer at Acme; all 13 personas ask some. Claude drafted them from the item texts (D-054).
+- **Checked by tests:** every expected fact is in a gold item, and every persona may see its gold items (or, for hidden ones, none of them). Committed rewrites must keep the facts. The check caught one rewrite that wrote "March 31" for "31 March".
+- **Tool:** `ntk eval questions --sample 20` prints questions beside the gold lines that hold their facts, for the hand check.
+- **Next:** the user hand-checks a sample; meanwhile, the search and answer metrics over the set.
+
 ## 2026-12-26 — Chapter 5: fixes from the chapter review
 - **Review:** Opus reviewed the whole chapter. It found no blockers and four should-fix issues, all now fixed with tests:
   - **History and revocation:** a turn was bound only to the chunks its answer cited, so an answer could repeat an uncited document and survive that document's revocation. A turn now rests on every document the model was shown, by slug, plus those of the earlier turns it saw. The second part is a gap the review didn't name.
