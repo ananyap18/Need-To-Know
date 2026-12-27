@@ -69,10 +69,11 @@ def test_citations_are_valid_only_if_every_one_was_given() -> None:
     def reply(answer: str, cites: list[str]) -> str:
         return json.dumps({"found": True, "answer": answer, "citations": cites})
 
-    assert citations_valid([reply("Yes [S2].", ["S1"])], shown=2)
-    assert not citations_valid([reply("Yes.", ["S3"])], shown=2)
-    assert not citations_valid([reply("Yes [S9].", [])], shown=2)
-    assert citations_valid(["not json"], shown=2)  # invalid JSON is the json metric's business
+    given = {"S1", "S2"}
+    assert citations_valid([reply("Yes [S2].", ["S1"])], given)
+    assert not citations_valid([reply("Yes.", ["S3"])], given)
+    assert not citations_valid([reply("Yes [S9].", [])], given)
+    assert citations_valid(["not json"], given)  # invalid JSON is the json metric's business
 
 
 def test_a_hidden_items_appearance_is_a_leak() -> None:
@@ -96,13 +97,19 @@ def test_a_full_run_over_acme_finds_no_leaks_and_reports_every_question(
     for model in (CiteAllModel(), FakeModel(_cite_gold_text)):
         asked = ask_each(acme, users, QUESTIONS, model, embedder=embedder, reranker=reranker)
         scores.append(score(model.name, [grade_asked(a) for a in asked]))
-    cite_all, bad_cites = scores
+    asked = ask_each(
+        acme, users, QUESTIONS, CiteAllModel(), embedder=embedder, reranker=reranker, agent=True
+    )
+    scores.append(score("agent", [grade_asked(a) for a in asked]))
+    cite_all, bad_cites, agent = scores
+    assert agent.leaks == 0 and agent.citations_valid == 1.0 and agent.search_top5
+    assert agent.grounded is not None  # its citations were read back with their text
     assert cite_all.questions == len(QUESTIONS) and cite_all.leaks == 0 == bad_cites.leaks
     assert cite_all.citations_valid == 1.0 and bad_cites.citations_valid == 0.0
     assert cite_all.declined is not None and cite_all.declined < 1.0  # it never declines
     assert set(cite_all.by_topic) == {q.topic for q in QUESTIONS}
     assert acme.execute("SELECT current_user").fetchone() != ("ntk_app",)
     report = save_report(scores, tmp_path)
-    assert len(json.loads(report.read_text())[0]["graded"]) == len(QUESTIONS)
+    assert len(json.loads(report.read_text())[2]["graded"]) == len(QUESTIONS)
     markdown = report.with_suffix(".md").read_text()
     assert markdown == format_markdown(scores) and "| multi-hop |" in markdown

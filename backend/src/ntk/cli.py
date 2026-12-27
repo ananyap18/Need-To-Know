@@ -373,12 +373,14 @@ def _eval_accuracy(args: argparse.Namespace) -> int:
                     embedder=embedder,
                     reranker=reranker,
                     pace=args.pace,
+                    agent=args.agent,
                 )
             except ModelError as e:  # report it and still score the other models
                 print(f"{model.name} failed: {e}", file=sys.stderr)
                 failed += 1
                 continue
-            scores.append(score(model.name, [grade_asked(a) for a in asked]))
+            label = f"agent {model.name}" if args.agent else model.name
+            scores.append(score(label, [grade_asked(a) for a in asked]))
     if not scores:
         return 1
     print(format_markdown(scores))
@@ -485,6 +487,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     acc.add_argument("--pace", type=float, default=0.0, metavar="SECONDS", help="as for answers")
     acc.add_argument("--topic", help="only this topic, e.g. multi-hop")
+    acc.add_argument("--agent", action="store_true", help="answer with the agent instead of /ask")
     acc.set_defaults(run=_eval_accuracy)
     qs = ev_commands.add_parser(
         "questions", help="print a sample of the accuracy set to check by hand (reads seed files)"

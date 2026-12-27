@@ -2,7 +2,8 @@
 
 Each question is asked as its persona (search under Row-Level Security, the model, the citation
 check), then scored with deterministic checks:
-- search: for answer questions, a gold item is among the top 5 items the search returned;
+- search: for answer questions, a gold item is among the top 5 items the search returned (with
+  the agent: among the first 5 documents it was shown);
 - correct: answer questions are answered with every expected fact and a gold citation; none and
   hidden questions get the no-answer message;
 - grounded: every expected fact and every number in an answer appears in the chunks it cites;
@@ -17,13 +18,12 @@ Model-graded checks of correctness and groundedness come later (the judge). Repo
 import json
 import re
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Sequence, Set
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
 from ntk.answer.answer import _MARKER, Answer, parse_reply
-from ntk.answer.prompt import source_id
 from ntk.evals.answers import AnswerQuestion, Asked, grade, percentiles
 from ntk.evals.retrieval import RUNS_DIR
 
@@ -60,9 +60,8 @@ def grounded(question: AnswerQuestion, result: Answer) -> bool:
     return bool(cited) and all(f in support for f in facts)
 
 
-def citations_valid(replies: Sequence[str], shown: int) -> bool:
+def citations_valid(replies: Sequence[str], given: Set[str]) -> bool:
     """Every source the model cited, in its list or as a marker, is one it was given."""
-    given = {source_id(i) for i in range(shown)}
     for raw in replies:
         reply = parse_reply(raw)
         if reply is None:
@@ -85,7 +84,7 @@ def grade_asked(asked: Asked) -> Graded:
         reason=reason,
         search_hit=bool(gold & set(top_items(result))) if q.kind == "answer" else None,
         grounded=grounded(q, result) if result.found and q.kind == "answer" else None,
-        citations_valid=citations_valid(asked.replies, len(result.hits)) if result.found else None,
+        citations_valid=citations_valid(asked.replies, asked.given) if result.found else None,
         leaked=q.kind == "hidden" and bool(gold & seen),
         seconds=asked.seconds,
         text=result.text,

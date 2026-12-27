@@ -25,11 +25,15 @@ import psycopg
 from psycopg import sql
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ntk.answer.answer import Answer, answer, parse_reply
+from ntk.acl.identity import as_user
+from ntk.agent.loop import AgentResult, run_agent
+from ntk.agent.tools import ToolContext
+from ntk.answer.answer import Answer, Citation, answer, parse_reply
+from ntk.answer.prompt import source_id
 from ntk.evals.retrieval import RUNS_DIR
 from ntk.ingest.embedding import Embedder
 from ntk.llm.models import ChatModel, JsonSchema, Message
-from ntk.search.engine import APP_ROLE
+from ntk.search.engine import APP_ROLE, HITS_SQL, Hit
 from ntk.search.rerank import Reranker
 from ntk.seed.org import REPO_ROOT
 
@@ -176,6 +180,7 @@ class Asked:
     result: Answer
     replies: tuple[str, ...]  # the model's raw replies for this question
     seconds: float
+    given: frozenset[str] = frozenset()  # the source ids the model was shown (S1, S2, ...)
 
 
 def ask_each(
@@ -188,9 +193,12 @@ def ask_each(
     reranker: Reranker | None,
     pace: float = 0.0,
     sleep: Callable[[float], None] = time.sleep,
+    agent: bool = False,
 ) -> list[Asked]:
     """Ask every question as its persona through the real answer path, under Row-Level Security.
     `admin` is the admin connection; it acts as the app role meanwhile and is left as admin.
+    With `agent`, the agent answers instead (no HR: the set asks no pay questions), and its
+    result is read back as an `Answer` (see `_from_agent`).
 
     `pace` is the least time in seconds from one question's start to the next, for free hosted
     tiers that allow few requests a minute; the wait isn't counted in the timings.
@@ -205,19 +213,43 @@ def ask_each(
                 sleep(wait)
             calls = len(recorder.replies)
             started = previous = time.perf_counter()
-            result = answer(
-                admin,
-                users[q.person],
-                q.query,
-                embedder=embedder,
-                model=recorder,
-                reranker=reranker,
-            )
+            if agent:
+                ctx = ToolContext(admin, users[q.person], embedder, reranker)
+                found = run_agent(ctx, q.query, model=recorder)
+                result = _from_agent(admin, users[q.person], found)
+                given = frozenset(s.id for s in found.sources)
+            else:
+                result = answer(
+                    admin,
+                    users[q.person],
+                    q.query,
+                    embedder=embedder,
+                    model=recorder,
+                    reranker=reranker,
+                )
+                given = frozenset(source_id(i) for i in range(len(result.hits)))
             seconds = round(time.perf_counter() - started, 2)
-            asked.append(Asked(q, result, tuple(recorder.replies[calls:]), seconds))
+            asked.append(Asked(q, result, tuple(recorder.replies[calls:]), seconds, given))
     finally:
         admin.execute("RESET ROLE")
     return asked
+
+
+def _from_agent(conn: psycopg.Connection[Any], user_id: UUID, found: AgentResult) -> Answer:
+    """The agent's result as an `Answer`: the chunks of every document it was shown, in the
+    order it saw them, read back under the user's identity, and its citations per chunk."""
+    order = [c for s in found.sources for c in s.chunk_ids]
+    with as_user(conn, user_id):
+        rows = conn.execute(HITS_SQL, {"ids": order}).fetchall()
+    by_id = {r[0]: Hit(r[0], r[1], r[2], r[3], r[4], r[5], r[6], 0.0) for r in rows}
+    hits = tuple(by_id[c] for c in dict.fromkeys(order) if c in by_id)
+    citations = tuple(
+        Citation(s.id, c, s.slug, s.title, by_id[c].heading, by_id[c].line_start, by_id[c].line_end)
+        for s in found.citations
+        for c in s.chunk_ids
+        if c in by_id
+    )
+    return Answer(found.text, citations, found.found, hits)
 
 
 def percentiles(times: Sequence[float]) -> tuple[float, float]:
