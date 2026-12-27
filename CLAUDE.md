@@ -37,12 +37,12 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Compare answer models (needs Ollama running locally): `cd backend && uv run ntk eval answers --model ollama:granite4:3b` (repeatable; report in `evals/runs/`)
 - Set the API's database password from `.env` (after migrating; once per database): `cd backend && uv run ntk db api-password`
 - Add names that `.env.example` gained to an existing `.env` (never prints values): `infra/scripts/make-env.sh --add-missing`
-- Sync a GitHub org's access and documents (recorded responses in `data/github/`; links logins from `data/github/accounts.toml`; rerun after `ntk seed --replace`): `cd backend && uv run ntk github sync --dry-run` (drop `--dry-run` to write; `--api` reads a real org with `GITHUB_TOKEN` from `.env`)
+- Sync a GitHub org's access and documents (recorded responses in `data/github/`; links logins from `data/github/accounts.toml`; `ntk seed` already syncs the recorded org): `cd backend && uv run ntk github sync --dry-run` (drop `--dry-run` to write; `--api` reads a real org with `GITHUB_TOKEN` from `.env`)
 - Run the GitHub worker (syncs on webhook requests and every org in `GITHUB_ORGS` on a timer; `--api` reads GitHub with `GITHUB_TOKEN`, `--once` for one round): `cd backend && uv run ntk github worker --interval 600`
 - Explain a permission decision (admin only): `cd backend && uv run ntk acl explain --as bob --doc hr-hiring-plan` (omit `--doc` to list the user's groups)
 - Run the mock HR service locally: `cd backend && uv run uvicorn mockhr.app:app --port 8100` (needs Keycloak for real tokens)
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
-- Load the Acme seed: `cd backend && uv run ntk seed` (`--replace` reloads it, deleting what's there; downloads the embedding model once into `.cache/fastembed`)
+- Load the Acme seed: `cd backend && uv run ntk seed` (also syncs the recorded GitHub org; `--replace` reloads it, deleting what's there; downloads the embedding model once into `.cache/fastembed`)
 - Regenerate Acme's items and Keycloak realm after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/` and `infra/keycloak/realms/`
 - Write fuller text for Acme's documents and tickets with the local model (needs Ollama; incremental and resumable; `--limit 5`, `--slug`, `--kind`, `--retry-failed`, `--force`, `--prune`; commit `data/acme/rewrites/`): `cd backend && uv run ntk rewrite`. Run it again after `ntk generate` changed an item's text
 - Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
