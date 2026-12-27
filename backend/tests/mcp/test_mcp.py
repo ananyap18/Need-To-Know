@@ -26,7 +26,7 @@ from tests.conftest import Token, realm_groups
 from tests.roles import app_role
 
 MATRIX = load_matrix()
-POTS = [i for i in MATRIX.manifest.items if i.canary]
+POTS = MATRIX.honeypots
 AUDIENCE = "needtoknow-mcp"
 BASE = "http://localhost:8200"
 pytestmark = pytest.mark.anyio
