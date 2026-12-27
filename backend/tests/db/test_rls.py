@@ -71,6 +71,93 @@ def test_a_group_the_token_lists_but_the_database_lacks_grants_nothing(
     assert seen_by(db, org["bob"], groups=["eng", "staff"]) == {"bob-review"}
 
 
+@pytest.fixture
+def github(db: Conn, org: dict[str, UUID]) -> dict[str, UUID]:
+    """GitHub groups beside the Keycloak ones: alice in team gh-core, a child of gh-eng."""
+    ids = dict(org)
+    ids["gh-core"] = make_group(db, "gh-core", source="github")
+    ids["gh-eng"] = make_group(db, "gh-eng", source="github")
+    add_member(db, ids["gh-core"], ids["alice"])
+    add_member(db, ids["gh-eng"], ids["gh-core"])
+    grant(db, make_doc(db, "core-readme"), ids["gh-core"])
+    grant(db, make_doc(db, "eng-repo-readme"), ids["gh-eng"])
+    return ids
+
+
+GH = {"core-readme", "eng-repo-readme"}
+
+
+@pytest.mark.parametrize(
+    ("listed", "alice_sees"),
+    [
+        (None, {"alice-notes", "eng-design", "staff-handbook"} | GH),
+        # Keycloak never lists GitHub teams: they stay, and the Keycloak groups still narrow
+        (["eng", "staff"], {"alice-notes", "eng-design", "staff-handbook"} | GH),
+        (["staff"], {"alice-notes", "staff-handbook"} | GH),
+        ([], {"alice-notes"} | GH),
+        # listing a GitHub team on a token changes nothing
+        (["gh-core", "gh-eng"], {"alice-notes"} | GH),
+    ],
+)
+def test_token_narrowing_leaves_github_groups_to_the_sync(
+    db: Conn, github: dict[str, UUID], listed: list[str] | None, alice_sees: set[str]
+) -> None:
+    assert seen_by(db, github["alice"], groups=listed) == alice_sees
+
+
+def test_a_github_group_grants_nothing_to_people_outside_it(
+    db: Conn, github: dict[str, UUID]
+) -> None:
+    assert seen_by(db, github["bob"], groups=["gh-core", "gh-eng"]) == {"bob-review"}
+    assert seen_by(db, None) == set()
+
+
+@pytest.mark.parametrize(
+    ("parent", "member"),
+    [("gh-eng", "eng"), ("staff", "gh-eng")],  # a Keycloak group in GitHub's, and the reverse
+)
+def test_groups_nest_only_within_a_source(
+    db: Conn, github: dict[str, UUID], parent: str, member: str
+) -> None:
+    """Otherwise a Keycloak group the token dropped could reach a GitHub group, which narrowing
+    keeps."""
+    with pytest.raises(psycopg.errors.CheckViolation, match="within a source"), db.transaction():
+        add_member(db, github[parent], github[member])
+
+
+@pytest.mark.parametrize("group", ["gh-core", "gh-eng", "eng"])
+def test_a_group_in_use_keeps_its_source(db: Conn, github: dict[str, UUID], group: str) -> None:
+    new = "keycloak" if group.startswith("gh-") else "github"
+    with pytest.raises(psycopg.errors.CheckViolation, match="keeps its source"), db.transaction():
+        db.execute("UPDATE app_group SET source = %s WHERE principal_id = %s", (new, github[group]))
+
+
+def test_github_accounts_link_one_login_to_one_user(db: Conn, github: dict[str, UUID]) -> None:
+    db.execute("INSERT INTO github_account VALUES ('alice-gh', %s)", (github["alice"],))
+    with pytest.raises(psycopg.errors.UniqueViolation), db.transaction():
+        db.execute("INSERT INTO github_account VALUES ('alice-two', %s)", (github["alice"],))
+    with pytest.raises(psycopg.errors.CheckViolation), db.transaction():
+        db.execute("INSERT INTO github_account VALUES ('Alice-GH', %s)", (github["bob"],))
+
+
+def test_the_app_role_cannot_read_or_write_github_accounts(
+    db: Conn, github: dict[str, UUID]
+) -> None:
+    db.execute("INSERT INTO github_account VALUES ('alice-gh', %s)", (github["alice"],))
+    queries: list[tuple[str, tuple[object, ...]]] = [
+        ("SELECT login FROM github_account", ()),
+        ("INSERT INTO github_account VALUES ('bob-gh', %s)", (github["bob"],)),
+    ]
+    for query, params in queries:
+        with (
+            app_role(db),
+            as_user(db, github["alice"]),
+            pytest.raises(psycopg.errors.InsufficientPrivilege),
+            db.transaction(),
+        ):
+            db.execute(query, params)
+
+
 @pytest.mark.parametrize("setting", ["not json", '{"eng": true}', '"eng"', "42"])
 def test_a_malformed_group_list_fails_instead_of_widening(
     db: Conn, org: dict[str, UUID], setting: str
@@ -185,7 +272,14 @@ def test_security_definer_functions_are_owned_by_a_role_that_bypasses_rls(db: Co
 
 # Tables the app role can't read at all, so they need no row policy. Every other table must
 # force Row-Level Security: a new content table can't be forgotten.
-IDENTITY_TABLES = {"alembic_version", "principal", "app_user", "app_group", "group_member"}
+IDENTITY_TABLES = {
+    "alembic_version",
+    "principal",
+    "app_user",
+    "app_group",
+    "group_member",
+    "github_account",
+}
 
 
 def test_every_table_but_identity_tables_forces_rls(db: Conn) -> None:

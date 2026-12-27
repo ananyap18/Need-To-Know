@@ -13,6 +13,7 @@ SEEDED_TABLES = (
     "chunk",
     "document_access",
     "document",
+    "github_account",
     "group_member",
     "app_group",
     "app_user",

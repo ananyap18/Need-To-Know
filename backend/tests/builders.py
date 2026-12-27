@@ -36,11 +36,17 @@ def make_user(conn: Conn, name: str, *, display_name: str | None = None) -> UUID
     return user_id
 
 
-def make_group(conn: Conn, name: str, *, display_name: str | None = None) -> UUID:
+def make_group(
+    conn: Conn,
+    name: str,
+    *,
+    display_name: str | None = None,
+    source: Literal["keycloak", "github"] = "keycloak",
+) -> UUID:
     group_id = make_principal(conn, "group", name)
     conn.execute(
-        "INSERT INTO app_group (principal_id, display_name) VALUES (%s, %s)",
-        (group_id, display_name or name.replace("-", " ").title()),
+        "INSERT INTO app_group (principal_id, display_name, source) VALUES (%s, %s, %s)",
+        (group_id, display_name or name.replace("-", " ").title(), source),
     )
     return group_id
 
