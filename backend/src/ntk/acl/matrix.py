@@ -1,7 +1,9 @@
 """The permission matrix: for every person and every item, allowed or not, and why.
 
 The single source of truth that tests, leak tests and evals reuse. It states the policy from
-the seed (org file + item access lists) and from HR's published pay rules, without asking the
+the seed (org file + item access lists), from GitHub's rules for the recorded org the seed
+syncs (`data/github/`, through the same mapping and account links as the sync), and from HR's
+published pay rules, without asking the
 systems that enforce it, so tests can hold each of them to it: Row-Level Security and the
 resolver for items, the mock HR service for pay.
 
@@ -9,12 +11,16 @@ Reasons use the same words as `ntk.acl.resolver.explain`, so the two can be comp
 Like `explain`, the matrix knows about hidden items: never show it to end users.
 """
 
-from collections.abc import Iterable
+import re
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from functools import cached_property
 from typing import Literal
 
-from ntk.seed.items import Item, Manifest, load_manifest
+from ntk.github.mapping import PUBLIC, Mapped, map_org
+from ntk.github.rest import recorded_dir, recorded_org
+from ntk.github.sync import load_accounts
+from ntk.seed.items import Manifest, load_manifest
 from ntk.seed.org import Org, Person, load_org
 
 Kind = Literal["doc", "ticket", "code", "pay"]
@@ -38,6 +44,26 @@ PERSONAS: dict[str, str] = {
 
 PAY_PREFIX = "pay/"
 HR_GROUP = "people-ops"
+CANARY = re.compile(r"CANARY(-[A-Z]+){2}-[0-9]{4}")
+
+
+@dataclass(frozen=True)
+class MatrixItem:
+    """An item the matrix rules on: from the seed, or synced from GitHub."""
+
+    slug: str
+    kind: Kind
+    title: str
+    access: tuple[str, ...]  # principal names on its access list
+    canary: str | None = None
+
+
+@dataclass(frozen=True)
+class GitHub:
+    """A synced GitHub org: what the mapping writes, and which login is which person."""
+
+    mapped: Mapped
+    accounts: Mapping[str, str]  # login -> person
 
 
 @dataclass(frozen=True)
@@ -55,9 +81,10 @@ def pay_item(employee: str) -> str:
 
 
 class Matrix:
-    def __init__(self, org: Org, manifest: Manifest) -> None:
+    def __init__(self, org: Org, manifest: Manifest, github: GitHub | None = None) -> None:
         self.org = org
         self.manifest = manifest
+        self.github = github
         self._rows: dict[str, dict[str, Cell]] = {
             person.name: {c.item: c for c in (*self._item_cells(person), *self._pay_cells(person))}
             for person in org.people
@@ -77,12 +104,62 @@ class Matrix:
     # --- items --------------------------------------------------------------------------------
 
     @cached_property
+    def current_staff(self) -> frozenset[str]:
+        """People in at least one group: only they get anything from GitHub (D-062)."""
+        return frozenset(p.name for p in self.org.people if p.groups)
+
+    def _linked(self, logins: Iterable[str]) -> list[str]:
+        """The people behind `logins`, as the sync links them: current staff only."""
+        accounts = self.github.accounts if self.github else {}
+        people = (accounts.get(login) for login in logins)
+        return sorted(p for p in people if p is not None and p in self.current_staff)
+
+    @cached_property
+    def items(self) -> tuple[MatrixItem, ...]:
+        """Every item: the seed's, then the GitHub org's (READMEs and issues)."""
+        seed = tuple(
+            MatrixItem(i.slug, i.kind, i.title, i.access, i.canary) for i in self.manifest.items
+        )
+        if self.github is None:
+            return seed
+        github = tuple(
+            MatrixItem(
+                d.slug,
+                "ticket" if d.kind == "ticket" else "doc",
+                d.title,
+                tuple(sorted({*d.groups, *self._linked(d.users)})),
+                found.group(0) if (found := CANARY.search(d.body)) else None,
+            )
+            for d in self.github.mapped.docs
+        )
+        return seed + github
+
+    @property
+    def honeypots(self) -> tuple[MatrixItem, ...]:
+        return tuple(i for i in self.items if i.canary)
+
+    @cached_property
     def _parents(self) -> dict[str, list[str]]:
         parents: dict[str, list[str]] = {}
         for group, members in self.org.direct_members.items():
             for member in members:
                 parents.setdefault(member, []).append(group)
+        if self.github is not None:  # GitHub's groups, as the sync writes them
+            for person in sorted(self.current_staff):
+                parents.setdefault(person, []).append(PUBLIC)
+            for g in self.github.mapped.groups:
+                for member in (*self._linked(g.users), *g.groups):
+                    parents.setdefault(member, []).append(g.name)
         return parents
+
+    @cached_property
+    def direct_members(self) -> dict[str, frozenset[str]]:
+        """Group -> its direct members (people and groups): the org's groups and GitHub's."""
+        found: dict[str, set[str]] = {}
+        for member, groups in self._parents.items():
+            for group in groups:
+                found.setdefault(group, set()).add(member)
+        return {group: frozenset(members) for group, members in found.items()}
 
     def chains(self, person: str) -> dict[str, tuple[str, ...]]:
         """Principal -> the shortest membership chain from `person` (ties: alphabetical path),
@@ -102,11 +179,11 @@ class Matrix:
 
     def _item_cells(self, person: Person) -> Iterable[Cell]:
         chains = self.chains(person.name)
-        for item in self.manifest.items:
+        for item in self.items:
             yield self._item_cell(person.name, item, chains)
 
     @staticmethod
-    def _item_cell(person: str, item: Item, chains: dict[str, tuple[str, ...]]) -> Cell:
+    def _item_cell(person: str, item: MatrixItem, chains: dict[str, tuple[str, ...]]) -> Cell:
         access = sorted(item.access)
         matches = [" → ".join(chains[name]) for name in access if name in chains]
         if matches:
@@ -137,5 +214,10 @@ class Matrix:
         return False, "not own pay, not a direct report, and not People ops"
 
 
+def load_github() -> GitHub:
+    """The recorded GitHub org the seed syncs, and its linked accounts."""
+    return GitHub(map_org(recorded_org()), load_accounts(recorded_dir() / "accounts.toml"))
+
+
 def load_matrix() -> Matrix:
-    return Matrix(load_org(), load_manifest())
+    return Matrix(load_org(), load_manifest(), load_github())

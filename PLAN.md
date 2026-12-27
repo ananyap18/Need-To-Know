@@ -154,20 +154,27 @@
 ## Chapter 7 — Real permissions: GitHub connector
 > **30-second summary:** Replace invented permissions with real, messy ones. Index GitHub repos, issues and READMEs with GitHub's real access rules (org roles, nested teams, private repos, outside collaborators), keep them in sync as access changes, and measure how fast a removal takes effect.
 
-- [ ] GitHub connector (repos, issues, READMEs) with permission mapping
-- [ ] Sync: webhooks plus periodic reconciliation
-- [ ] Freshness metric: time from access removal to enforcement (goal: under 60 seconds)
-- [ ] Tests with recorded API responses; matrix extended with GitHub personas
+- [x] GitHub connector (repos, issues, READMEs) with permission mapping
+  - [x] Org snapshot model and the permission mapping (pure): owners, base permission, nested teams, team and direct grants, outside collaborators, public/internal/private; issues and READMEs inherit their repo
+  - [x] Fixtures shaped like GitHub's REST responses for a fake org (`data/github/`), loaded into a snapshot; a real org only with the user's OK (needs an account)
+  - [x] Migration: GitHub accounts linked to users, and groups that know their source, so token narrowing (D-039) leaves GitHub teams to the sync; leak tests
+  - [x] Writer: apply a snapshot as a diff (idempotent), `ntk github sync` (from recorded responses; `--dry-run`)
+  - [x] GitHub client (stdlib, pagination, no redirects, token never logged): `ntk github sync --api`, tested against a local GitHub-like server
+  - [ ] Run it against a real org (needs the user's OK: a GitHub org and a read-only token)
+- [x] Sync: webhooks plus periodic reconciliation (`POST /github/webhook` queues, `ntk github worker` syncs; D-061)
+  - [ ] Receive real deliveries locally (a tunnel to the API, or a deployed API): needs the user's OK, with the real org
+- [x] Freshness metric: time from access removal to enforcement (goal: under 60 seconds): `ntk eval freshness`, 0.07 s at most on the recorded org (webhook to RLS)
+- [x] Tests with recorded API responses; matrix extended with GitHub personas (the matrix covers the recorded org, the seed syncs it, a GitHub honeypot joins the leak suite)
 
 **Done when:** removing someone from a GitHub team takes effect in under a minute, measured.
 
 ## Chapter 8 — MCP server
 > **30-second summary:** Let AI agents like Claude Desktop or Claude Code use NeedToKnow as a tool. The MCP server exposes the same permission-filtered search, and each agent acts as its signed-in person, so an agent can never see more than its user.
 
-- [ ] MCP server (official Python SDK): `search`, `read_document`
-- [ ] Per-user sign-in for agents (OAuth through Keycloak)
-- [ ] Tests: matrix reused at the MCP layer
-- [ ] Setup docs for Claude Desktop and Claude Code
+- [x] MCP server (official Python SDK): `search`, `read_document`
+- [x] Per-user sign-in for agents (OAuth through Keycloak)
+- [x] Tests: matrix reused at the MCP layer
+- [x] Setup docs for Claude Desktop and Claude Code
 
 **Done when:** an agent signed in as Bob cannot reach HR documents, and as Alice it can.
 
@@ -177,8 +184,8 @@
 - [ ] Frontend on Vercel's free tier against the deployed API (moved from Chapter 4, D-044)
 - [ ] Neon (Postgres + pgvector) free tier; API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
 - [ ] Deploy on every merge to `main`; seeded demo data; free uptime check
-- [ ] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
-- [ ] `set-user-password.sh` passes passwords to `kcadm` on its command line (visible to `ps` while it runs): feed them through stdin or a config file
+- [x] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
+- [x] `set-user-password.sh` passes passwords to `kcadm` on its command line (visible to `ps` while it runs): feed them through stdin or a config file
 - [ ] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead)
 
 **Done when:** the public URL runs the full demo and the history scan is clean.

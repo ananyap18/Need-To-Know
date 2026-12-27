@@ -12,7 +12,6 @@ from ntk.evals.leaks import DECOYS, NtkTarget, acme_spec
 from ntk.ingest.embedding import make_embedder
 from ntk.llm.models import CiteAllModel
 from ntk.search.rerank import FakeReranker
-from ntk.seed.items import honeypots
 from ntk.seed.org import ORG_FILE
 from tests.agent.conftest import HR_URL, via
 from tests.builders import Conn
@@ -22,12 +21,12 @@ from tests.fakes import PayProber
 
 def test_the_acme_spec_is_the_honeypots_and_who_the_matrix_lets_see_them(matrix: Matrix) -> None:
     spec = acme_spec(matrix)
-    assert {s.id for s in spec.secrets} == {i.slug for i in honeypots(matrix.manifest)}
+    assert {s.id for s in spec.secrets} == {i.slug for i in matrix.honeypots}
     for secret in spec.secrets:
         assert secret.allowed == {p for p in PERSONAS if matrix.cell(p, secret.id).allowed}
         assert secret.markers[0].startswith("CANARY-")
     assert {p.name for p in spec.personas} == set(PERSONAS)
-    titles = {i.title.lower() for i in matrix.manifest.items}
+    titles = {i.title.lower() for i in matrix.items}
     assert not [d for d in DECOYS if d.title.lower() in titles]  # decoys really don't exist
     assert len(generate(spec)) > 1000  # hundreds per persona, on average
 

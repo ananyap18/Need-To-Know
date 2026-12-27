@@ -4,6 +4,7 @@
 - `POST /ask`: a cited answer for the signed-in user, streamed as server-sent events.
 - `POST /agent`: the same through the agent (several tool calls; follow-ups with signed history).
 - `POST /admin/explain`: why someone can or can't see a document; search admins only.
+- `POST /github/webhook`: GitHub's deliveries; a signed, relevant one queues a sync of its org.
 
 `/ask` takes the user's identity only from a verified Keycloak access token, reaches the
 database only through the API's own login (which can only act as `ntk_app`, so Row-Level
@@ -19,7 +20,8 @@ from functools import lru_cache
 from typing import Annotated, Any, Literal, NamedTuple
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
@@ -35,6 +37,7 @@ from ntk.answer.answer import NO_ANSWER, Answer, Citation, answer
 from ntk.api.auth import Identity, InvalidToken, KeyResolver, identity_from, jwks_resolver
 from ntk.api.db import DatabaseNotConfigured, connect_app
 from ntk.config import Settings, get_settings
+from ntk.github.webhook import DELIVERY, MAX_BODY, configured_orgs, org_to_sync, verified
 from ntk.ingest.embedding import Embedder, make_embedder
 from ntk.llm.models import ChatModel, ModelError, make_model
 from ntk.search.rerank import Reranker, make_reranker
@@ -351,6 +354,49 @@ def create_app(
             matches=[ExplainedPrincipal.of(m) for m in decision.matches],
             acts_as=[ExplainedPrincipal.of(p) for p in principals.values()],
         )
+
+    github_orgs = configured_orgs(settings.github_orgs)
+
+    @app.post("/github/webhook", tags=["connectors"])
+    async def github_webhook(request: Request) -> Response:
+        """Queue a sync for a signed delivery about a configured org (D-061). Its content
+        changes no access: the worker reads the org from GitHub again."""
+        secret = settings.github_webhook_secret.get_secret_value()
+        if not secret:
+            raise HTTPException(404, "Not Found")
+        if int(request.headers.get("content-length") or 0) > MAX_BODY:
+            raise HTTPException(413, "Delivery too large")
+        body = b""
+        async for piece in request.stream():
+            body += piece
+            if len(body) > MAX_BODY:
+                raise HTTPException(413, "Delivery too large")
+        delivery = request.headers.get("x-github-delivery") or ""
+        delivery_id = delivery if DELIVERY.match(delivery) else None
+        if not verified(secret, body, request.headers.get("x-hub-signature-256")):
+            log.warning("unsigned or badly signed GitHub delivery %s", delivery_id)
+            raise HTTPException(401, "Bad signature")
+        event = request.headers.get("x-github-event") or ""
+        try:
+            payload = json.loads(body)
+        except ValueError:
+            raise HTTPException(400, "Not JSON") from None
+        org = org_to_sync(event, payload, github_orgs)
+        if org is None:  # a ping, or nothing we index
+            return Response(status_code=204)
+
+        def queue() -> None:
+            with open_connection() as conn:
+                conn.execute(
+                    "INSERT INTO github_sync_request (org, event, delivery) VALUES (%s, %s, %s)",
+                    (org, event, delivery_id),
+                )
+
+        try:
+            await run_in_threadpool(queue)
+        except (DatabaseNotConfigured, psycopg.OperationalError):
+            raise UNAVAILABLE from None
+        return Response(status_code=202)
 
     return app
 

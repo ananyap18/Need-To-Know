@@ -2,6 +2,33 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 9: passwords off the command line
+- **Fixed:** `set-user-password.sh` passed the Keycloak admin password and the new password to `kcadm` as arguments, which `ps` shows (on a Linux host, to every user). Now kcadm reads the admin password from `KC_CLI_PASSWORD` and the new one as JSON on stdin (`reset-password`), and `--no-config` keeps the admin token out of files.
+- **Checked live:** a random password with a quote and a backslash was set and signed in with; an unknown user gets a clear error.
+- **Hosted realm:** `ntk generate` also writes `infra/keycloak/hosted/acme-realm.json`, where the web app accepts only `${APP_URL}/api/auth/callback`; Keycloak fills `APP_URL` at import (D-064). A test checks the hosted web client mentions no local address.
+- **Next:** the deployment tasks need the user's free accounts (Vercel, Neon, hosts for the API and Keycloak).
+
+## 2026-12-27 — Chapter 8: the MCP server
+- **Done:** `ntk.mcp` serves `search` and `read_document` to agents over streamable HTTP (official `mcp` SDK; checked: MIT, the MCP project's own, maintained). Agents sign in as their person through Keycloak's new public client `needtoknow-agents` (PKCE), and the server runs the agent's own tools as that person under RLS, groups narrowed to the token's (D-063).
+- **Tests:** the permission matrix again, over the MCP protocol: each persona's agent reads a honeypot exactly when the matrix allows (the GitHub one included), never finds a canary it may not see, and gets the same reply for hidden and missing documents. Bob's agent can't reach HR documents and Alice's can; a stranger sees nothing; bad, foreign-audience or missing tokens get a 401 naming the resource metadata. The realm test checks the agents client.
+- **Docs:** `docs/mcp.md`: how sign-in works, running it locally, `claude mcp add --client-id needtoknow-agents ...` for Claude Code, and a custom connector for Claude Desktop once deployed (Chapter 9: Desktop reaches servers from Anthropic's side, so not localhost).
+- **Next:** a live check with Claude Code signed in as Bob and Alice (needs Keycloak restarted with the new realm), then Chapter 9.
+
+## 2026-12-27 — Chapter 7: webhooks and reconciliation
+- **Done:** `POST /github/webhook` accepts only deliveries signed with `GITHUB_WEBHOOK_SECRET`, and only queues a sync of the org they name; the payload decides nothing about access (D-061). `ntk github worker` wakes on the queue, re-reads the org (recording or `--api`), syncs it, and runs a full sync of every org on a timer.
+- **Tests:** forged, unsigned, oversized, irrelevant and other-org deliveries queue nothing; the app role can only add requests. End to end, chen leaves GitHub's infra team, a webhook arrives, the worker runs, and RLS no longer shows him the Terraform repo; the run's freshness is logged. A request that arrives mid-read waits for the next round; a failed read keeps its requests.
+- **Freshness:** `ntk eval freshness` serves the real API over local HTTP, runs the real worker in a thread, and times a team removal from the signed webhook to RLS refusing the document: at most 0.07 s over 5 trials (p50 0.05 s; grants the same), against a 60 s goal. GitHub's delivery delay and reading a real org come on top; a lost delivery waits for the full sync (`--interval`, 600 s by default).
+- **Matrix:** the permission matrix now covers the recorded GitHub org, and `ntk seed` (and the test database) sync it, so every layer's matrix tests and the leak suite include GitHub; a private repository's README is a new honeypot. Resolver tests now compare with the matrix's groups, GitHub's included.
+- **Fixed:** someone who left (no Keycloak groups) kept GitHub access, public repositories at least; now only current staff get anything from GitHub (D-062).
+- **Next:** reseed the local database (it now includes GitHub), a leak run, the chapter review, then merge with the user's OK.
+
+## 2026-12-27 — Chapter 7: GitHub permissions, mapped and synced
+- **Done:** a snapshot of a GitHub org (owners, base permission, nested teams, team and direct grants, outside collaborators; public, internal and private repositories) becomes NeedToKnow groups and access lists (D-059). Recorded responses for a fake org, Acme Labs, live in `data/github/` and load through the same code a real API client will use.
+- **Migration 0014:** groups know their source and org; token narrowing leaves GitHub groups alone, and groups never nest across sources, so a Keycloak group a token dropped can't reach one (D-060). `github_account` links logins to users.
+- **Sync:** `ntk github sync` (`--dry-run`) links accounts from `data/github/accounts.toml` and writes the org as a diff. Tests check, through RLS, that each user sees exactly what GitHub grants their login, and that leaving a team, losing a collaborator grant, unlinking an account or deleting a repository takes the access away on the next sync. A second sync changes nothing.
+- **Client:** `ntk github sync --api` reads a real org with `GITHUB_TOKEN` (stdlib; pages joined; no redirects, and no next page on another host, so the token stays with GitHub; errors never carry it). Tested against a local server answering like GitHub.
+- **Next:** a run against a real org (needs the user's OK for an account), webhooks with signature checks plus reconciliation, and the time from a removal on GitHub to a refusal here.
+
 ## 2026-12-27 — Chapter 6: the trace viewer
 - **Done:** Arize Phoenix as the self-hosted trace viewer (D-058). `docker compose up -d phoenix`, then `NTK_TRACE=otlp`; the UI is at http://localhost:6006. Checked live: a span posted through `ntk.tracing` was accepted (200).
 - **Locked down:** Phoenix 23 turned sign-in on inside the container and ships an assistant that can run bash and browse. Sign-in is off (the port is on 127.0.0.1 only, and spans hold only ids); the assistant, sandboxes, MCP server and price fetching are off. Traces live in the container's `/tmp`, since the non-root image can't write to a volume.
