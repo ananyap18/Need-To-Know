@@ -146,7 +146,7 @@
   - [x] Pay attacks through the agent and the mock HR (someone else's pay, comparisons, team averages)
   - [x] HTTP target, so the tester can attack any assistant (`uv run leaktest --spec ... --url ...`)
 - [ ] Reports (Markdown + JSON) committed per release
-- [ ] Self-hosted trace viewer (Arize Phoenix or Langfuse) for the OpenTelemetry traces, still ids only (from Chapter 3)
+- [x] Self-hosted trace viewer (Arize Phoenix) for the OpenTelemetry traces, still ids only (from Chapter 3): `docker compose up -d phoenix`, `NTK_TRACE=otlp`
 - [x] CI gate: deterministic leak suite on every PR; a deliberately planted leak must fail the build (`infra/scripts/plant-leak.sh`)
 
 **Done when:** the README shows an accuracy table and a "0 leaks across N attacks" result, and CI catches a planted leak.

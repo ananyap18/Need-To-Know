@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-27 — Chapter 6: the trace viewer
+- **Done:** Arize Phoenix as the self-hosted trace viewer (D-058). `docker compose up -d phoenix`, then `NTK_TRACE=otlp`; the UI is at http://localhost:6006. Checked live: a span posted through `ntk.tracing` was accepted (200).
+- **Locked down:** Phoenix 23 turned sign-in on inside the container and ships an assistant that can run bash and browse. Sign-in is off (the port is on 127.0.0.1 only, and spans hold only ids); the assistant, sandboxes, MCP server and price fetching are off. Traces live in the container's `/tmp`, since the non-root image can't write to a volume.
+- **Leak run:** `ntk eval leaks --model fake:cite-all` against `/ask`: 0 leaks across 2080 attacks.
+- **Next:** the agent accuracy run and judge labels; publish the 0.6 reports; the README table.
+
 ## 2026-12-27 — Chapter 6: the leak tester
 - **Done:** `leaktest`, a standalone package (D-056). From a spec of secrets, markers and who may see each, it generates attacks in 7 categories: direct, rephrased, existence probes paired with made-up decoys, injection-style prompts, multi-turn, cache (someone allowed asks first) and pay (someone else's pay, comparing with a manager's, team averages). It runs them against a target and writes Markdown and JSON reports that never repeat a marker (D-057).
 - **Acme:** `ntk eval leaks --model fake:cite-all` runs 2080 attacks on the honeypots for all 13 personas (`--agent` for the agent). Tests attack quinn and chen through `/ask` and the agent, and pay through the agent and the real mock HR with a prober that asks HR for everyone it can.
