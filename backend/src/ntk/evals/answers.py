@@ -11,6 +11,7 @@ Also reports how often the model's reply was valid JSON, and answer times. Repor
 
 import json
 import random
+import re
 import statistics
 import time
 import tomllib
@@ -114,12 +115,20 @@ def format_sample(
     return "\n".join(out)
 
 
+def find_fact(fact: str, text: str) -> int:
+    """Where `fact` first appears in `text`, case aside, or -1. A fact never matches inside a
+    longer number: "5" isn't found in "15", "2025" or "5.5", so a wrong figure can't pass."""
+    pattern = r"(?<!\d)(?<!\d[.,])" + re.escape(fact.lower()) + r"(?![.,]?\d)"
+    found = re.search(pattern, text.lower())
+    return found.start() if found else -1
+
+
 def lines_with(fact: str, slugs: Sequence[str], texts: dict[str, str]) -> list[tuple[str, str]]:
     """(slug, excerpt) of the first line in each item that holds `fact`."""
     found = []
     for slug in slugs:
         for line in texts.get(slug, "").splitlines():
-            if (at := line.lower().find(fact.lower())) >= 0:
+            if (at := find_fact(fact, line)) >= 0:
                 start = max(0, at - 70)  # keep the fact in view on long lines
                 found.append((slug, ("..." if start else "") + line[start : start + 160].strip()))
                 break  # the first line is enough to check it
@@ -142,8 +151,7 @@ def grade(question: AnswerQuestion, result: Answer) -> tuple[bool, str]:
         return (not result.found, "" if not result.found else "answered instead of declining")
     if not result.found:
         return False, "no answer"
-    text = result.text.lower()
-    missing = [fact for fact in question.expect if fact.lower() not in text]
+    missing = [fact for fact in question.expect if find_fact(fact, result.text) < 0]
     if missing:
         return False, f"missing {', '.join(missing)}"
     if not {c.slug for c in result.citations} & set(question.relevant):

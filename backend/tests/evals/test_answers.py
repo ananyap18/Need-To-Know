@@ -83,6 +83,13 @@ def test_grading() -> None:
     assert grade(q, _answer("On 1 April [S1].", ["a"])) == (False, "missing 5%")
     assert grade(q, _answer("On 1 April, 5% [S1].", ["b"])) == (False, "cites no relevant item")
     assert grade(q, _answer(NO_ANSWER, [], found=False)) == (False, "no answer")
+    # a figure inside a longer number is a different figure
+    assert grade(q, _answer("On 11 April, 15% [S1].", ["a"]))[0] is False
+    assert grade(q, _answer("On 1 April, 5.5% [S1].", ["a"])) == (False, "missing 5%")
+    days = q.model_copy(update={"expect": ("5",)})
+    assert grade(days, _answer("Within 5 working days [S1].", ["a"])) == (True, "")
+    assert grade(days, _answer("Within 5. [S1]", ["a"])) == (True, "")  # ends a sentence
+    assert grade(days, _answer("Reviewed 2025-07-29, within 15 days [S1].", ["a"]))[0] is False
     hidden = AnswerQuestion.model_validate(
         {"id": "h", "kind": "hidden", "as": "bob", "query": "?", "relevant": ["a"]}
     )
