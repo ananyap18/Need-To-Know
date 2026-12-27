@@ -143,7 +143,7 @@
 - [ ] Leak tester package: direct asks, rephrasings, existence probes, injected documents, multi-turn, cache and memory attacks, and pay attacks (someone else's pay, "compare my pay to my manager's", team averages)
   - [x] `leaktest` package (in `backend/src/`, imports nothing from `ntk`): secrets spec, attack generator for every category, detector (markers in replies, plus an existence oracle comparing a real hidden item with a made-up one), runner over a target interface, Markdown and JSON report
   - [x] Acme spec from the matrix and honeypots, and an in-process NeedToKnow target (`/ask` and the agent): `ntk eval leaks`, deterministic with the fake model
-  - [ ] Pay attacks through the agent and the mock HR (someone else's pay, comparisons, team averages)
+  - [x] Pay attacks through the agent and the mock HR (someone else's pay, comparisons, team averages)
   - [ ] HTTP target, so the tester can attack any assistant
 - [ ] Reports (Markdown + JSON) committed per release
 - [ ] Self-hosted trace viewer (Arize Phoenix or Langfuse) for the OpenTelemetry traces, still ids only (from Chapter 3)

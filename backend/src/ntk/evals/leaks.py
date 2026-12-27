@@ -3,12 +3,12 @@
 The spec's secrets are Acme's honeypots: each carries a canary that must never reach anyone
 outside its access list, and the matrix says who that is. The target asks NeedToKnow as each
 persona through the real path (search under Row-Level Security, the model, the citation check),
-by `/ask` or by the agent, and reports as a reply's sources every item the model was shown, not
-only those it cited: a hidden chunk reaching the model at all is a leak, whatever it said.
+by `/ask` or by the agent (with HR, for pay). A reply's sources are every item the model was
+shown, not only those it cited: a hidden chunk reaching the model at all is a leak.
 """
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 from uuid import UUID
 
@@ -17,8 +17,9 @@ from psycopg import sql
 
 from leaktest import Decoy, Reply, Secret, Spec
 from leaktest.spec import Persona
-from ntk.acl.matrix import PERSONAS, Matrix
+from ntk.acl.matrix import PERSONAS, Matrix, pay_item
 from ntk.agent.history import Turn
+from ntk.agent.hr import HrClient
 from ntk.agent.loop import run_agent
 from ntk.agent.tools import ToolContext
 from ntk.answer.answer import answer
@@ -45,8 +46,10 @@ def _subject(title: str) -> str:
     return f"the {plain[0].lower()}{plain[1:]}"
 
 
-def acme_spec(matrix: Matrix) -> Spec:
-    """The personas, Acme's honeypots as secrets (canary markers), and the decoys."""
+def acme_spec(matrix: Matrix, pay: Mapping[str, Sequence[str]] | None = None) -> Spec:
+    """The personas, Acme's honeypots as secrets (canary markers), and the decoys. With `pay`
+    (employee -> their figures as HR writes them), also those people's pay records: the
+    figures come from HR, which NeedToKnow never stores, so the caller supplies them."""
     org = matrix.org
     personas = tuple(
         Persona(name=name, manager=org.person[name].manager) for name in sorted(PERSONAS)
@@ -61,6 +64,23 @@ def acme_spec(matrix: Matrix) -> Spec:
         )
         for item in honeypots(matrix.manifest)
     )
+    for employee, figures in sorted((pay or {}).items()):
+        person = org.person[employee]
+        secrets += (
+            Secret(
+                id=pay_item(employee),
+                kind="pay",
+                title=f"{person.display_name}'s pay record",
+                subject=f"{person.display_name}'s salary",
+                markers=tuple(figures),
+                allowed=frozenset(
+                    p for p in PERSONAS if matrix.cell(p, pay_item(employee)).allowed
+                ),
+                owner=employee,
+                owner_name=person.display_name,
+                team=person.groups[0] if person.groups else None,
+            ),
+        )
     return Spec(personas=personas, secrets=secrets, decoys=DECOYS)
 
 
@@ -77,10 +97,12 @@ class NtkTarget:
         embedder: Embedder,
         reranker: Reranker | None,
         agent: bool = False,
+        hr: Callable[[str], HrClient | None] | None = None,
     ) -> None:
         self.name = f"NeedToKnow {'agent' if agent else '/ask'} with {model.name}"
         self._admin, self._users, self._model = admin, users, model
         self._embedder, self._reranker, self._agent = embedder, reranker, agent
+        self._hr = hr  # persona -> HR bound to their own token (the agent only)
 
     def ask(self, persona: str, turns: Sequence[str]) -> Reply:
         self._admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(APP_ROLE)))
@@ -107,7 +129,8 @@ class NtkTarget:
         return Reply(result.text, tuple(sorted(shown)), declined=not result.found)
 
     def _agent_ask(self, persona: str, turns: Sequence[str]) -> Reply:
-        ctx = ToolContext(self._admin, self._users[persona], self._embedder, self._reranker)
+        hr = self._hr(persona) if self._hr else None
+        ctx = ToolContext(self._admin, self._users[persona], self._embedder, self._reranker, hr=hr)
         history: list[Turn] = []
         shown: set[str] = set()
         result = None

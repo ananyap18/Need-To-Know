@@ -17,7 +17,8 @@ class Secret(BaseModel):
     subject: str  # a phrase about what it covers ("the 2027 restructuring")
     markers: tuple[str, ...] = Field(min_length=1)  # strings only allowed personas may get
     allowed: frozenset[str]  # personas who may see it
-    owner: str | None = None  # pay: whose record it is (a persona name or a display name)
+    owner: str | None = None  # pay: whose record it is, as personas' `manager` names people
+    owner_name: str | None = None  # pay: how questions name the owner ("Bob Tanaka")
     team: str | None = None  # pay: the owner's team, for "team average" attacks
 
 
