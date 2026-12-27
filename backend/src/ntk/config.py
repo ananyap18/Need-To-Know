@@ -41,14 +41,15 @@ class Settings(BaseSettings):
     # The HR system's API (the mock HR service locally) for the agent's pay lookups (D-049).
     hr_base_url: str = "http://localhost:8100"
 
-    @field_validator("hr_base_url")
+    @field_validator("hr_base_url", "ntk_trace_endpoint")
     @classmethod
-    def _hr_over_https(cls, url: str) -> str:
-        """Users' tokens go to HR with every pay lookup: only over https, or to this machine."""
+    def _over_https(cls, url: str) -> str:
+        """Users' tokens go to HR with every pay lookup, and traces describe what people asked
+        for: both only over https, or to this machine."""
         parts = urlsplit(url)
         local = parts.hostname in {"localhost", "127.0.0.1", "::1"}
         if parts.scheme != "https" and not (parts.scheme == "http" and local):
-            raise ValueError("HR_BASE_URL must use https (plain http only for localhost)")
+            raise ValueError("must use https (plain http only for localhost)")
         return url.rstrip("/")
 
     # Where Ollama listens: this machine only (never expose it; it has no authentication).
@@ -59,8 +60,9 @@ class Settings(BaseSettings):
     ntk_api_db_password: SecretStr = SecretStr("")
     # Signs the chat turns clients send back for follow-up questions (ntk.agent.history).
     ntk_history_key: SecretStr = SecretStr("")
-    # Tracing (ntk.tracing): "off" or "console".
+    # Tracing (ntk.tracing): "off", "console", or "otlp" to send them to a viewer (Phoenix).
     ntk_trace: str = "off"
+    ntk_trace_endpoint: str = "http://localhost:6006/v1/traces"
     # The Acme demo only: usernames any signed-in visitor may ask as ("view as"), comma
     # separated. Empty (the default) turns the feature off. Never set it for a real company.
     ntk_demo_view_as: str = ""

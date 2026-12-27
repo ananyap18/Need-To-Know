@@ -1,9 +1,12 @@
 """Traces show which chunks the model saw and cited, and never hold document text or questions."""
 
+import threading
 from collections.abc import Callable, Iterator, Sequence
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 from opentelemetry.sdk.trace import ReadableSpan
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 
 from ntk.acl.matrix import PERSONAS, Matrix
 from ntk.acl.resolver import principals_of
@@ -11,7 +14,7 @@ from ntk.answer.answer import Answer, answer
 from ntk.ingest.embedding import make_embedder
 from ntk.llm.models import FakeModel, Message
 from ntk.search.rerank import FakeReranker
-from ntk.tracing import setup_tracing
+from ntk.tracing import exporter_for, provider_with, setup_tracing
 from tests.builders import Conn
 from tests.fakes import cite_everything, reply
 from tests.roles import app_role
@@ -86,3 +89,32 @@ def test_unknown_tracing_modes_are_refused() -> None:
     with pytest.raises(ValueError, match="unknown NTK_TRACE"):
         setup_tracing("jaeger")
     setup_tracing("off")  # does nothing
+    assert exporter_for("off", "http://localhost:1") is None
+
+
+def test_otlp_sends_spans_to_the_viewer() -> None:
+    received: list[tuple[str, bytes]] = []
+
+    class Viewer(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            received.append((self.path, self.rfile.read(int(self.headers["Content-Length"]))))
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    httpd = HTTPServer(("127.0.0.1", 0), Viewer)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        exporter = exporter_for("otlp", f"http://127.0.0.1:{httpd.server_port}/v1/traces")
+        assert exporter is not None
+        provider = provider_with(SimpleSpanProcessor(exporter))
+        with provider.get_tracer("t").start_as_current_span("answer") as span:
+            span.set_attribute("ntk.found", True)
+        provider.shutdown()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert [path for path, _ in received] == ["/v1/traces"]
+    assert b"answer" in received[0][1] and b"needtoknow" in received[0][1]

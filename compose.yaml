@@ -1,6 +1,7 @@
 # Local services for NeedToKnow.
 #   first time:  infra/scripts/make-env.sh        (creates .env with local passwords)
 #   start:       docker compose up -d db keycloak
+#   traces:      docker compose up -d phoenix   (then NTK_TRACE=otlp; UI at http://localhost:6006)
 #   check:       infra/scripts/check-services.sh
 # Values come from .env, which is git-ignored. Never run `docker compose config` without
 # --quiet: it prints the resolved values, passwords included.
@@ -59,5 +60,19 @@ services:
       retries: 30
       start_period: 30s
 
+  phoenix:
+    # Arize Phoenix, the self-hosted trace viewer (optional; Elastic License 2.0: free to run
+    # yourself, NeedToKnow never ships it). Traces hold ids and timings only (ntk.tracing), and
+    # the viewer has no sign-in, so it listens on this machine only.
+    image: arizephoenix/phoenix:version-23.3.0-nonroot@sha256:f1375228d1895e5f39b67966aad718450dd4beb791bf8bfcb2ddc92f50113786
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+      PHOENIX_TELEMETRY_ENABLED: "false" # don't report usage to Arize
+    ports:
+      - "127.0.0.1:${NTK_PHOENIX_PORT:-6006}:6006" # UI and OTLP over HTTP (/v1/traces)
+    volumes:
+      - phoenixdata:/mnt/data
+
 volumes:
   pgdata:
+  phoenixdata:
