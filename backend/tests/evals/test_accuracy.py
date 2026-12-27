@@ -5,6 +5,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from uuid import uuid4
 
+import pytest
+
 from ntk.acl.resolver import principals_of
 from ntk.answer.answer import NO_ANSWER, Answer, Citation
 from ntk.evals.accuracy import (
@@ -18,7 +20,7 @@ from ntk.evals.accuracy import (
 )
 from ntk.evals.answers import AnswerQuestion, Asked, ask_each, load_accuracy_questions
 from ntk.ingest.embedding import make_embedder
-from ntk.llm.models import CiteAllModel, FakeModel, Message
+from ntk.llm.models import CiteAllModel, FakeModel, JsonSchema, Message, ModelError
 from ntk.search.engine import Hit
 from ntk.search.rerank import FakeReranker
 from tests.builders import Conn
@@ -114,3 +116,51 @@ def test_a_full_run_over_acme_finds_no_leaks_and_reports_every_question(
     assert len(json.loads(report.read_text())[2]["graded"]) == len(QUESTIONS)
     markdown = report.with_suffix(".md").read_text()
     assert markdown == format_markdown(scores) and "| multi-hop |" in markdown
+
+
+class _TimesOut(CiteAllModel):
+    """Times out on its first `failures` calls, like a local model under load."""
+
+    def __init__(self, failures: int) -> None:
+        super().__init__()
+        self.failures = failures
+
+    def complete(self, messages: Sequence[Message], *, schema: JsonSchema | None = None) -> str:
+        if self.failures:
+            self.failures -= 1
+            raise ModelError("timed out")
+        return super().complete(messages, schema=schema)
+
+
+def _ask_bob(
+    acme: Conn, model: CiteAllModel, count: int, *, agent: bool = False, waits: list[float]
+) -> list[Asked]:
+    users = {"bob": principals_of(acme, "bob")["bob"].id}
+    questions = [q for q in QUESTIONS if q.person == "bob"][:count]
+    embedder, reranker = make_embedder("fake"), FakeReranker()
+    return ask_each(
+        acme,
+        users,
+        questions,
+        model,
+        embedder=embedder,
+        reranker=reranker,
+        agent=agent,
+        sleep=waits.append,
+    )
+
+
+@pytest.mark.parametrize("agent", [False, True])
+def test_a_timeout_is_asked_again_and_graded_on_the_clean_attempt(acme: Conn, agent: bool) -> None:
+    waits: list[float] = []
+    asked = _ask_bob(acme, _TimesOut(2), 2, agent=agent, waits=waits)
+    clean = _ask_bob(acme, CiteAllModel(), 2, agent=agent, waits=[])
+    assert waits == [30.0, 120.0]
+    assert [a.result for a in asked] == [a.result for a in clean]
+    assert [a.replies for a in asked] == [a.replies for a in clean]  # no failed attempt kept
+
+
+def test_a_model_that_keeps_timing_out_fails_the_run(acme: Conn) -> None:
+    with pytest.raises(ModelError):
+        _ask_bob(acme, _TimesOut(3), 1, waits=[])
+    assert acme.execute("SELECT current_user").fetchone() != ("ntk_app",)
