@@ -457,6 +457,13 @@ def _eval_leaks(args: argparse.Namespace) -> int:
     return 1 if report.leaks or report.errors else 0
 
 
+def _eval_publish(args: argparse.Namespace) -> int:
+    from ntk.evals.publish import publish
+
+    print(f"Published to {publish(args.release)}; review, then commit it.")
+    return 0
+
+
 def _eval_questions(args: argparse.Namespace) -> int:
     from ntk.evals.answers import format_sample, load_accuracy_questions
     from ntk.seed.items import load_manifest
@@ -566,6 +573,11 @@ def build_parser() -> argparse.ArgumentParser:
     lk.add_argument("--agent", action="store_true", help="attack the agent instead of /ask")
     lk.add_argument("--persona", action="append", help="only these personas (repeatable)")
     lk.set_defaults(run=_eval_leaks)
+    pub = ev_commands.add_parser(
+        "publish", help="copy the newest accuracy, leak and judge reports into evals/reports"
+    )
+    pub.add_argument("--release", required=True, help="e.g. 0.6")
+    pub.set_defaults(run=_eval_publish)
     qs = ev_commands.add_parser(
         "questions", help="print a sample of the accuracy set to check by hand (reads seed files)"
     )

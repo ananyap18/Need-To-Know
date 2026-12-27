@@ -30,6 +30,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Measure search and answer accuracy over the accuracy set (needs a seeded database; fails on any leak; Markdown and JSON in `evals/runs/`): `cd backend && uv run ntk eval accuracy --model ollama:granite4:3b` (repeatable; `--topic`, `--agent` to answer with the agent)
 - Attack NeedToKnow with the leak tester (honeypot canaries; fails on any leak; report in `evals/runs/`): `cd backend && uv run ntk eval leaks --model fake:cite-all` (`--agent`, `--persona quinn`)
 - Check the leak gate catches a planted leak (opens RLS with a throwaway migration; the leak test must fail): `infra/scripts/plant-leak.sh`
+- Publish a release's eval reports (newest accuracy, leak and judge runs into `evals/reports/<release>/`; review, then commit): `cd backend && uv run ntk eval publish --release 0.6`
 - Print a sample of the accuracy set to check by hand (reads seed files; `--topic multi-hop`, `--seed 2`): `cd backend && uv run ntk eval questions --sample 20`
 - Time search with and without RLS: `cd backend && uv run ntk eval latency` (report in `evals/runs/`)
 - Compare answer models (needs Ollama running locally): `cd backend && uv run ntk eval answers --model ollama:granite4:3b` (repeatable; report in `evals/runs/`)
