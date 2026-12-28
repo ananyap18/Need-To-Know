@@ -44,6 +44,7 @@ def test_hosted_connections_use_the_url_and_require_tls() -> None:
     s = Settings(
         ntk_db="hosted",
         database_url=SecretStr(HOSTED),
+        database_url_unpooled=SecretStr(""),
         ntk_api_db_password=SecretStr("api-pw"),
     )
     admin = conninfo_to_dict(s.admin_conninfo())
@@ -66,6 +67,18 @@ def test_hosted_connections_use_the_url_and_require_tls() -> None:
     assert "p@ss" not in str(url)  # SQLAlchemy hides the password
 
 
+def test_hosted_connections_prefer_the_direct_endpoint() -> None:
+    direct = HOSTED.replace("ep-x.", "ep-x-direct.")
+    s = Settings(
+        ntk_db="hosted",
+        database_url=SecretStr(HOSTED),
+        database_url_unpooled=SecretStr(direct),
+    )
+    assert conninfo_to_dict(s.admin_conninfo())["host"] == "ep-x-direct.us-west-2.aws.neon.tech"
+
+
 def test_hosted_without_a_url_fails_clearly() -> None:
     with pytest.raises(ValueError, match="DATABASE_URL"):
-        Settings(ntk_db="hosted", database_url=SecretStr("")).admin_conninfo()
+        Settings(
+            ntk_db="hosted", database_url=SecretStr(""), database_url_unpooled=SecretStr("")
+        ).admin_conninfo()

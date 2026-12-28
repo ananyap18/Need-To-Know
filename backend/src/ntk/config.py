@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
-from urllib.parse import unquote, urlsplit
+from urllib.parse import SplitResult, unquote, urlsplit
 
 from psycopg.conninfo import make_conninfo
 from pydantic import SecretStr, field_validator
@@ -30,8 +30,11 @@ class Settings(BaseSettings):
     # Which database: "local" (the settings above) or "hosted", Neon's DATABASE_URL (D-066).
     # Only an explicit NTK_DB=hosted reaches the hosted one: DATABASE_URL alone changes nothing,
     # so local tools and tests never touch it by accident. Hosted connections require TLS.
+    # DATABASE_URL_UNPOOLED (the direct endpoint) wins when set: Neon's pooler shares server
+    # sessions between clients, so a session-level `SET ROLE` could outlive the command.
     ntk_db: Literal["local", "hosted"] = "local"
     database_url: SecretStr = SecretStr("")
+    database_url_unpooled: SecretStr = SecretStr("")
     # The embedding model (a fastembed name), or "fake" for tests. See ntk.ingest.embedding.
     ntk_embedding_model: str = DEFAULT_MODEL
     # The reranker (a fastembed cross-encoder), "none" to skip it, or "fake" for tests.
@@ -115,6 +118,10 @@ class Settings(BaseSettings):
             "groq": self.groq_api_key.get_secret_value(),
         }
 
+    def _hosted_url(self) -> SplitResult:
+        direct = self.database_url_unpooled.get_secret_value()
+        return urlsplit(direct or self.database_url.get_secret_value())
+
     def _server(self, dbname: str | None) -> dict[str, Any]:
         """Where the database is: host, port, dbname, plus TLS for the hosted one."""
         if self.ntk_db == "local":
@@ -123,7 +130,7 @@ class Settings(BaseSettings):
                 "port": self.ntk_db_port,
                 "dbname": dbname or self.postgres_db,
             }
-        url = urlsplit(self.database_url.get_secret_value())
+        url = self._hosted_url()
         if url.scheme not in {"postgres", "postgresql"} or not url.hostname:
             raise ValueError("NTK_DB=hosted needs DATABASE_URL (postgresql://...), see D-066")
         return {
@@ -136,7 +143,7 @@ class Settings(BaseSettings):
     def _admin_login(self) -> tuple[str, str | None]:
         if self.ntk_db == "local":
             return self.postgres_user, self.postgres_password.get_secret_value() or None
-        url = urlsplit(self.database_url.get_secret_value())
+        url = self._hosted_url()
         return unquote(url.username or ""), unquote(url.password) if url.password else None
 
     def api_conninfo(self, dbname: str | None = None) -> str | None:
