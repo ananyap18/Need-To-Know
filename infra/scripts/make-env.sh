@@ -23,7 +23,7 @@ env_line() {
         NTK_HOSTED_API_DB_PASSWORD)
         line="$name=$(openssl rand -hex 24)"
         ;;
-      SESSION_SECRET | NTK_HISTORY_KEY)
+      SESSION_SECRET | NTK_HISTORY_KEY | HOSTED_SESSION_SECRET)
         line="$name=$(openssl rand -hex 32)"
         ;;
       POSTGRES_USER)
