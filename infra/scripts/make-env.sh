@@ -18,7 +18,8 @@ env_line() {
   if [[ $line =~ ^([A-Z_][A-Z0-9_]*)= ]]; then
     name=${BASH_REMATCH[1]}
     case $name in
-      POSTGRES_PASSWORD | KC_BOOTSTRAP_ADMIN_PASSWORD | KEYCLOAK_CLIENT_SECRET | NTK_API_DB_PASSWORD)
+      POSTGRES_PASSWORD | KC_BOOTSTRAP_ADMIN_PASSWORD | KEYCLOAK_CLIENT_SECRET | NTK_API_DB_PASSWORD | \
+        NTK_HOSTED_API_DB_PASSWORD)
         line="$name=$(openssl rand -hex 24)"
         ;;
       SESSION_SECRET | NTK_HISTORY_KEY)

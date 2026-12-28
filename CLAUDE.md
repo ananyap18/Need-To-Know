@@ -42,6 +42,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Explain a permission decision (admin only): `cd backend && uv run ntk acl explain --as bob --doc hr-hiring-plan` (omit `--doc` to list the user's groups)
 - Run the mock HR service locally: `cd backend && uv run uvicorn mockhr.app:app --port 8100` (needs Keycloak for real tokens)
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
+- Run a command against the hosted Neon database instead (production; never tests, `--replace` or `plant-leak.sh`): prefix it with `NTK_DB=hosted`, e.g. `cd backend && NTK_DB=hosted uv run alembic upgrade head`
 - Load the Acme seed: `cd backend && uv run ntk seed` (also syncs the recorded GitHub org; `--replace` reloads it, deleting what's there; downloads the embedding model once into `.cache/fastembed`)
 - Regenerate Acme's items and Keycloak realms after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/`, `infra/keycloak/realms/` and `infra/keycloak/hosted/`
 - Write fuller text for Acme's documents and tickets with the local model (needs Ollama; incremental and resumable; `--limit 5`, `--slug`, `--kind`, `--retry-failed`, `--force`, `--prune`; commit `data/acme/rewrites/`): `cd backend && uv run ntk rewrite`. Run it again after `ntk generate` changed an item's text

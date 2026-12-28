@@ -6,6 +6,7 @@ download, and still puts texts that share words close together, so search plumbi
 
 import hashlib
 import math
+import os
 import re
 from collections.abc import Sequence
 from pathlib import Path
@@ -13,7 +14,9 @@ from typing import Protocol
 
 from ntk.seed.org import REPO_ROOT
 
-MODEL_CACHE = REPO_ROOT / ".cache" / "fastembed"  # git-ignored
+# Where downloaded models live: the repo's git-ignored cache, or NTK_MODEL_CACHE (the API image
+# sets it to a folder it fills at build time, so a host never downloads on wake).
+MODEL_CACHE = Path(os.environ.get("NTK_MODEL_CACHE") or REPO_ROOT / ".cache" / "fastembed")
 # Chosen by the retrieval test (D-025). The chunk.embedding column has this dimension.
 DEFAULT_MODEL = "jinaai/jina-embeddings-v2-small-en"
 DIMENSION = 512

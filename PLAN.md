@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapters 0-5, 7 and 8 done; Chapter 6 finishing its reports; Chapter 9 in progress · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapters 0-8 done; Chapter 9 in progress (database on Neon) · API live at https://needtoknow-api.onrender.com/health · **Repo:** private until the demo works (made public in Chapter 9)
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -182,7 +182,8 @@
 > **30-second summary:** Put the full system online for free (database, API, UI, Keycloak and the demo model) with secrets only in each host's settings. Then scan the entire git history for secrets and make the repo public.
 
 - [ ] Frontend on Vercel's free tier against the deployed API (moved from Chapter 4, D-044)
-- [ ] Neon (Postgres + pgvector) free tier; API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
+- [x] Neon (Postgres + pgvector) free tier, migrated and seeded with Acme; RLS checked on it (D-066)
+- [ ] API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
 - [ ] Deploy on every merge to `main`; seeded demo data; free uptime check
 - [x] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
 - [x] `set-user-password.sh` passes passwords to `kcadm` on its command line (visible to `ps` while it runs): feed them through stdin or a config file

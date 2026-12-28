@@ -2,7 +2,8 @@
 
 from functools import lru_cache
 from pathlib import Path
-from urllib.parse import urlsplit
+from typing import Any, Literal
+from urllib.parse import SplitResult, unquote, urlsplit
 
 from psycopg.conninfo import make_conninfo
 from pydantic import SecretStr, field_validator
@@ -26,6 +27,14 @@ class Settings(BaseSettings):
     postgres_db: str = "needtoknow"
     ntk_db_host: str = "localhost"
     ntk_db_port: int = 5432
+    # Which database: "local" (the settings above) or "hosted", Neon's DATABASE_URL (D-066).
+    # Only an explicit NTK_DB=hosted reaches the hosted one: DATABASE_URL alone changes nothing,
+    # so local tools and tests never touch it by accident. Hosted connections require TLS.
+    # DATABASE_URL_UNPOOLED (the direct endpoint) wins when set: Neon's pooler shares server
+    # sessions between clients, so a session-level `SET ROLE` could outlive the command.
+    ntk_db: Literal["local", "hosted"] = "local"
+    database_url: SecretStr = SecretStr("")
+    database_url_unpooled: SecretStr = SecretStr("")
     # The embedding model (a fastembed name), or "fake" for tests. See ntk.ingest.embedding.
     ntk_embedding_model: str = DEFAULT_MODEL
     # The reranker (a fastembed cross-encoder), "none" to skip it, or "fake" for tests.
@@ -65,6 +74,8 @@ class Settings(BaseSettings):
     # applies (migration 0009). Its password is set with `ntk db api-password`.
     ntk_api_db_user: str = "ntk_api"
     ntk_api_db_password: SecretStr = SecretStr("")
+    # The same login on the hosted database has its own password: NTK_DB=hosted uses this one.
+    ntk_hosted_api_db_password: SecretStr = SecretStr("")
     # Signs the chat turns clients send back for follow-up questions (ntk.agent.history).
     ntk_history_key: SecretStr = SecretStr("")
     # Tracing (ntk.tracing): "off", "console", or "otlp" to send them to a viewer (Phoenix).
@@ -109,44 +120,75 @@ class Settings(BaseSettings):
             "groq": self.groq_api_key.get_secret_value(),
         }
 
+    def _hosted_url(self) -> SplitResult:
+        direct = self.database_url_unpooled.get_secret_value()
+        return urlsplit(direct or self.database_url.get_secret_value())
+
+    def _server(self, dbname: str | None) -> dict[str, Any]:
+        """Where the database is: host, port, dbname, plus TLS for the hosted one."""
+        if self.ntk_db == "local":
+            return {
+                "host": self.ntk_db_host,
+                "port": self.ntk_db_port,
+                "dbname": dbname or self.postgres_db,
+            }
+        url = self._hosted_url()
+        if url.scheme not in {"postgres", "postgresql"} or not url.hostname:
+            raise ValueError("NTK_DB=hosted needs DATABASE_URL (postgresql://...), see D-066")
+        return {
+            "host": url.hostname,
+            "port": url.port or 5432,
+            "dbname": dbname or unquote(url.path.lstrip("/")),
+            "sslmode": "require",
+        }
+
+    def _admin_login(self) -> tuple[str, str | None]:
+        if self.ntk_db == "local":
+            return self.postgres_user, self.postgres_password.get_secret_value() or None
+        url = self._hosted_url()
+        return unquote(url.username or ""), unquote(url.password) if url.password else None
+
+    @property
+    def api_db_password_name(self) -> str:
+        """The setting that holds the API login's password for this database."""
+        return "NTK_API_DB_PASSWORD" if self.ntk_db == "local" else "NTK_HOSTED_API_DB_PASSWORD"
+
+    def api_db_password(self) -> str:
+        """The API login's password for this database (local or hosted); never print it."""
+        if self.ntk_db == "local":
+            return self.ntk_api_db_password.get_secret_value()
+        return self.ntk_hosted_api_db_password.get_secret_value()
+
     def api_conninfo(self, dbname: str | None = None) -> str | None:
         """Connection string for the API's login role, or None if its password isn't set.
 
         It contains the password: pass it straight to `connect`, never log or print it.
         """
-        password = self.ntk_api_db_password.get_secret_value()
+        password = self.api_db_password()
         if not password:
             return None
-        return make_conninfo(
-            host=self.ntk_db_host,
-            port=self.ntk_db_port,
-            user=self.ntk_api_db_user,
-            dbname=dbname or self.postgres_db,
-            password=password,
-        )
+        return make_conninfo(**self._server(dbname), user=self.ntk_api_db_user, password=password)
 
     def admin_conninfo(self, dbname: str | None = None) -> str:
         """Connection string for `psycopg.connect`, as the superuser.
 
         It contains the password: pass it straight to `connect`, never log or print it.
         """
-        return make_conninfo(
-            host=self.ntk_db_host,
-            port=self.ntk_db_port,
-            user=self.postgres_user,
-            dbname=dbname or self.postgres_db,
-            password=self.postgres_password.get_secret_value() or None,
-        )
+        user, password = self._admin_login()
+        return make_conninfo(**self._server(dbname), user=user, password=password)
 
     def admin_url(self, dbname: str | None = None) -> URL:
         """SQLAlchemy URL (for Alembic), as the superuser. Its str() hides the password."""
+        user, password = self._admin_login()
+        server = self._server(dbname)
         return URL.create(
             "postgresql+psycopg",
-            username=self.postgres_user,
-            password=self.postgres_password.get_secret_value() or None,
-            host=self.ntk_db_host,
-            port=self.ntk_db_port,
-            database=dbname or self.postgres_db,
+            username=user,
+            password=password,
+            host=server["host"],
+            port=server["port"],
+            database=server["dbname"],
+            query={"sslmode": server["sslmode"]} if "sslmode" in server else {},
         )
 
 

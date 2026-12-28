@@ -53,3 +53,5 @@ frontend/AGENTS.md
 # Playwright output (may hold screenshots of the app)
 frontend/test-results/
 frontend/playwright-report/
+# Neon CLI link to the project (neon init)
+.neon

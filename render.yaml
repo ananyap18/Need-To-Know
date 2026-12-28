@@ -16,3 +16,22 @@ services:
       paths:
         - backend/**
         - render.yaml
+    # Settings. Secrets are declared with `sync: false` and entered in the Render dashboard
+    # (never here); generated ones are made by Render. Values: see .env, never print them.
+    envVars:
+      - key: NTK_DB # Neon, with TLS, over its direct endpoint (D-066)
+        value: hosted
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: NTK_HOSTED_API_DB_PASSWORD # the hosted one only, never the local password
+        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: NTK_HISTORY_KEY
+        generateValue: true
