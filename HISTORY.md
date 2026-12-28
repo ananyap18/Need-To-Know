@@ -7,7 +7,9 @@ The project diary: newest entry first, one entry per working session. (`MEMORY.m
 - **Image:** `infra/keycloak/Dockerfile`, production mode, prebuilt for Postgres, with the hosted realm. Its first start created Keycloak's tables on Neon and imported Acme (41 users) with the hosted secrets; a temporary `admin` exists.
 - **Checked at Render's limits (512 MB, 0.1 CPU):** a wake takes about 3 minutes at about 420 MB. Example tokens for bob and alice: the web client's carry the audiences `needtoknow-api` and `mock-hr` and the users' groups, the agents client's only `needtoknow-mcp`; the web client uses the hosted secret.
 - **`render.yaml`:** the `needtoknow-keycloak` service; the API's `KEYCLOAK_URL` points at it.
-- **Next:** sync the Blueprint in Render and enter Keycloak's four secrets; then the web app on Vercel, which also gives `APP_URL` its real value.
+- **Live on Render:** the Blueprint was still linked to `chapter-0-foundations`; the user moved it to `main` and synced (creating `needtoknow-keycloak`, adding the API's `KEYCLOAK_URL`). Its first deploy failed without the four secrets, as expected; after the user entered them it serves the realm at https://needtoknow-keycloak.onrender.com.
+- **Checked live:** tokens from the hosted Keycloak carry its https issuer; bob's and alice's web tokens have the audiences `needtoknow-api` and `mock-hr` and their groups, the agents client's only `needtoknow-mcp`; the web client uses the hosted secret; `/health/ready` answers.
+- **Next:** the web app on Vercel (gives `APP_URL` its real value), then a signed-in search end to end against the hosted API. Replace the temporary `admin` with a permanent one.
 
 ## 2026-12-28 — Chapter 9: API ready for Render on Neon
 - **Rotated:** Neon's `ntk_api` now has its own password (`NTK_HOSTED_API_DB_PASSWORD`, generated, never shown); the old one, shared with local, is refused there.
