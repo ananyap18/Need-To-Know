@@ -2,12 +2,21 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-28 — Chapter 9: Keycloak ready for Render (D-067)
+- **Neon:** a `keycloak` database and login (`ntk db keycloak`). NeedToKnow's database now grants CONNECT to `ntk_api` only (plus the owner and Neon's roles), and the `keycloak` login is refused there; checked.
+- **Image:** `infra/keycloak/Dockerfile`, production mode, prebuilt for Postgres, with the hosted realm. Its first start created Keycloak's tables on Neon and imported Acme (41 users) with the hosted secrets; a temporary `admin` exists.
+- **Checked at Render's limits (512 MB, 0.1 CPU):** a wake takes about 3 minutes at about 420 MB. Example tokens for bob and alice: the web client's carry the audiences `needtoknow-api` and `mock-hr` and the users' groups, the agents client's only `needtoknow-mcp`; the web client uses the hosted secret.
+- **`render.yaml`:** the `needtoknow-keycloak` service; the API's `KEYCLOAK_URL` points at it.
+- **Next:** sync the Blueprint in Render and enter Keycloak's four secrets; then the web app on Vercel, which also gives `APP_URL` its real value.
+
 ## 2026-12-28 — Chapter 9: API ready for Render on Neon
 - **Rotated:** Neon's `ntk_api` now has its own password (`NTK_HOSTED_API_DB_PASSWORD`, generated, never shown); the old one, shared with local, is refused there.
 - **Fixed before it shipped:** the API image couldn't write its model cache, so its first search would have failed on Render. The models are now part of the image, so a sleeping service wakes without downloading.
 - **Checked in the image with 512 MB, against Neon:** bob's search doesn't return the hiring plan and alice's does (peak 432 MB); `/health` answers and `/ask` without a token gets a 401.
 - **`render.yaml`:** `NTK_DB=hosted`, Gemini (`gemini-3.5-flash-lite`), a generated `NTK_HISTORY_KEY`; the secrets are declared without values, for the dashboard.
-- **Next:** merge to `main` (Render deploys `main` only) and enter the secrets in Render; then Keycloak, since nobody can sign in to the hosted API yet.
+- **Deployed:** PR #9 merged (`b631b77`, CI green); the user entered the four secrets in Render, and its deploy of `b631b77` succeeded. `/health` answers and `/ask` without a token gets a 401 (the old version did too, so this doesn't prove which version answered).
+- **Render settings:** the merge deploy didn't apply `render.yaml`'s variables; after the user added them, Render lists all eight (`NTK_DB`, `LLM_PROVIDER`, `LLM_MODEL`, `NTK_HISTORY_KEY` and the four secrets) and `b631b77` is live.
+- **Next:** Keycloak (or GitHub sign-in), since nobody can sign in to the hosted API yet; only then can a search through it be checked.
 
 ## 2026-12-28 — Chapter 9: Acme on Neon
 - **Neon set up (D-066):** project `need-to-know`, branch `production` (Postgres 18, pgvector 0.8.7), linked with `neon init`; the Neon plugin and MCP server for Claude Code were already installed.

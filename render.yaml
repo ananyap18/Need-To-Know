@@ -35,3 +35,40 @@ services:
         sync: false
       - key: NTK_HISTORY_KEY
         generateValue: true
+      - key: KEYCLOAK_URL # the hosted Keycloak below: the issuer of the tokens the API accepts
+        value: https://needtoknow-keycloak.onrender.com
+
+  # Keycloak (sign-in) on the free plan. Its data lives in its own `keycloak` database on Neon
+  # (`NTK_DB=hosted uv run ntk db keycloak`), so sleeping loses nothing. Values: .env's HOSTED_*.
+  - type: web
+    name: needtoknow-keycloak
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./infra/keycloak/Dockerfile
+    dockerContext: ./infra/keycloak
+    healthCheckPath: /health/ready
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - infra/keycloak/**
+        - render.yaml
+    envVars:
+      - key: PORT # where Keycloak listens (KC_HTTP_PORT in the image)
+        value: "8080"
+      - key: KC_HOSTNAME # the issuer in every token, behind Render's TLS
+        value: https://needtoknow-keycloak.onrender.com
+      - key: KC_DB_URL # jdbc:postgresql://<Neon direct host>/keycloak?sslmode=require
+        sync: false
+      - key: KC_DB_USERNAME
+        value: keycloak
+      - key: KC_DB_PASSWORD # HOSTED_KEYCLOAK_DB_PASSWORD
+        sync: false
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME # a temporary admin, created on the first start only
+        value: admin
+      - key: KC_BOOTSTRAP_ADMIN_PASSWORD # HOSTED_KC_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: KEYCLOAK_CLIENT_SECRET # HOSTED_KEYCLOAK_CLIENT_SECRET, filled into the realm at import
+        sync: false
+      - key: APP_URL # the web app's address, filled into the realm at import (D-064)
+        value: https://needtoknow-web.invalid

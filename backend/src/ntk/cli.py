@@ -603,6 +603,45 @@ def _db_api_password(args: argparse.Namespace) -> int:
     return 0
 
 
+KEYCLOAK_DB = "keycloak"
+
+
+def _db_keycloak(args: argparse.Namespace) -> int:
+    """Give the hosted Keycloak its own login and database, apart from NeedToKnow's."""
+    from psycopg import sql
+
+    from ntk.api.db import set_password_statement
+
+    settings = get_settings()
+    password = settings.hosted_keycloak_db_password.get_secret_value()
+    if settings.ntk_db != "hosted" or not password:
+        print("Needs NTK_DB=hosted and HOSTED_KEYCLOAK_DB_PASSWORD in .env.", file=sys.stderr)
+        return 1
+    role = db = sql.Identifier(KEYCLOAK_DB)
+    with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
+        row = conn.execute("SELECT current_database(), current_user").fetchone() or ("", "")
+        here, admin = sql.Identifier(row[0]), sql.Identifier(row[1])
+        if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [KEYCLOAK_DB]).fetchone():
+            conn.execute(sql.SQL("CREATE ROLE {} LOGIN NOINHERIT").format(role))
+        conn.execute(set_password_statement(KEYCLOAK_DB, password))
+        # Creating a database for another owner needs SET on that role (Postgres 16+).
+        conn.execute(sql.SQL("GRANT {} TO {} WITH INHERIT FALSE, SET TRUE").format(role, admin))
+        if not conn.execute(
+            "SELECT 1 FROM pg_database WHERE datname = %s", [KEYCLOAK_DB]
+        ).fetchone():
+            conn.execute(sql.SQL("CREATE DATABASE {} OWNER {}").format(db, role))
+        # Only Keycloak connects to its database, and only the API (and the admin) to ours.
+        conn.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(db))
+        conn.execute(
+            sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                here, sql.Identifier(settings.ntk_api_db_user)
+            )
+        )
+        conn.execute(sql.SQL("REVOKE CONNECT ON DATABASE {} FROM PUBLIC").format(here))
+    print(f"Keycloak's login and database {KEYCLOAK_DB!r} are ready (password not shown).")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ntk", description=__doc__)
     parser.add_argument("--version", action="version", version=f"ntk {__version__}")
@@ -737,6 +776,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="set the API login's password from .env (with NTK_DB=hosted: the hosted one)",
     )
     pw.set_defaults(run=_db_api_password)
+    kc = db_commands.add_parser(
+        "keycloak", help="with NTK_DB=hosted: the hosted Keycloak's own login and database"
+    )
+    kc.set_defaults(run=_db_keycloak)
 
     acl = commands.add_parser("acl", help="inspect permissions (admin only)")
     acl_commands = acl.add_subparsers(dest="acl_command", required=True)
