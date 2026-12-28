@@ -7,7 +7,8 @@ The project diary: newest entry first, one entry per working session. (`MEMORY.m
 - **Fixed before it shipped:** the API image couldn't write its model cache, so its first search would have failed on Render. The models are now part of the image, so a sleeping service wakes without downloading.
 - **Checked in the image with 512 MB, against Neon:** bob's search doesn't return the hiring plan and alice's does (peak 432 MB); `/health` answers and `/ask` without a token gets a 401.
 - **`render.yaml`:** `NTK_DB=hosted`, Gemini (`gemini-3.5-flash-lite`), a generated `NTK_HISTORY_KEY`; the secrets are declared without values, for the dashboard.
-- **Next:** merge to `main` (Render deploys `main` only) and enter the secrets in Render; then Keycloak, since nobody can sign in to the hosted API yet.
+- **Deployed:** PR #9 merged (`b631b77`, CI green); the user entered the four secrets in Render, and its deploy of `b631b77` succeeded. `/health` answers and `/ask` without a token gets a 401 (the old version did too, so this doesn't prove which version answered).
+- **Next:** confirm Render shows `NTK_DB=hosted` from the Blueprint; then Keycloak, since nobody can sign in to the hosted API yet.
 
 ## 2026-12-28 — Chapter 9: Acme on Neon
 - **Neon set up (D-066):** project `need-to-know`, branch `production` (Postgres 18, pgvector 0.8.7), linked with `neon init`; the Neon plugin and MCP server for Claude Code were already installed.
