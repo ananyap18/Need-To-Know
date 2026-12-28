@@ -221,6 +221,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - GitHub repo (private): https://github.com/ananyap18/Need-To-Know
 - Live API on Render (free plan, sleeps after 15 min idle): https://needtoknow-api.onrender.com/health
 - **The Render Blueprint (`exs-dciiavifngtc73e22ctg`) was still linked to `chapter-0-foundations`** on 2026-12-28, though the service deployed `main`: that's why `render.yaml` changes never applied. A sync from the old branch would move the API back to it. Keep the Blueprint's branch on `main` (Blueprint → Settings), and check the commit a sync names before approving.
+- Web app on Vercel: project `need-to-know` (root `frontend`, Production env only), https://need-to-know-iota.vercel.app. Keycloak's web client was pointed there through the admin API. Vercel CLI: `npx -y vercel@69.10.0 ...` (signed in as the user; no global install); the Vercel MCP server is at user scope.
 - Render service `needtoknow-api`: `srv-dciib0uk1f9s73b4ftng` (settings: https://dashboard.render.com/web/srv-dciib0uk1f9s73b4ftng/env)
 
 ## Glossary
