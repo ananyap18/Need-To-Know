@@ -2,7 +2,7 @@
 queue by reading the org again, so a removal on GitHub reaches RLS, and is timed."""
 
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 from uuid import UUID
@@ -15,11 +15,12 @@ from pydantic import SecretStr
 from ntk.api.app import create_app
 from ntk.config import Settings
 from ntk.github.client import GitHubError
+from ntk.github.rest import fixture, snapshot
 from ntk.github.snapshot import Org
 from ntk.github.webhook import MAX_BODY, configured_orgs, org_to_sync, signature, verified
 from ntk.github.worker import Run, pending, serve, sync_org
 from tests.builders import Conn
-from tests.github.access import EMBEDDER, acme_labs, edit, gh_seen
+from tests.github.access import DATA, EMBEDDER, acme_labs, edit, gh_seen
 from tests.roles import app_role
 
 SECRET = "webhook-test-secret"  # noqa: S105
@@ -176,16 +177,43 @@ def test_a_request_arriving_during_the_read_waits_for_the_next_round(
     assert pending(db, ORGS) == ["acme-labs"]
 
 
-def test_a_failed_read_keeps_the_requests_and_logs_the_error(
-    db: Conn, people: dict[str, UUID]
+def unreachable(login: str) -> Org:
+    raise GitHubError("GitHub answered 503 for /orgs/acme-labs")
+
+
+def without_base_permission(login: str) -> Org:
+    """GitHub leaves the base permission out for a token that can't administer the org."""
+    get = fixture(DATA / "acme-labs.json")
+
+    def trimmed(path: str) -> Any:
+        found = get(path)
+        if isinstance(found, dict):
+            return {k: v for k, v in found.items() if k != "default_repository_permission"}
+        return found
+
+    return snapshot(login, trimmed)
+
+
+def colliding_teams(login: str) -> Org:
+    org = acme_labs()
+    twin = {**org.teams[0].model_dump(), "slug": org.teams[0].slug.replace("-", "_") + "_"}
+    return edit(org, teams=[*(t.model_dump() for t in org.teams), twin])
+
+
+@pytest.mark.parametrize(
+    ("read", "error"),
+    [
+        (unreachable, "503"),
+        (without_base_permission, "default_repository_permission"),
+        (colliding_teams, "collide"),  # refused by the mapping, inside the sync
+    ],
+)
+def test_a_failed_sync_keeps_the_requests_and_logs_the_error(
+    db: Conn, people: dict[str, UUID], read: Callable[[str], Org], error: str
 ) -> None:
     db.execute("INSERT INTO github_sync_request (org, event) VALUES ('acme-labs', 'team')")
-
-    def unreachable(login: str) -> Org:
-        raise GitHubError("GitHub answered 503 for /orgs/acme-labs")
-
-    run = sync_org(db, "acme-labs", unreachable, EMBEDDER)
-    assert run.error and "503" in run.error and run.changes is None
+    run = sync_org(db, "acme-labs", read, EMBEDDER)
+    assert run.error and error in run.error and run.changes is None
     assert pending(db, ORGS) == ["acme-labs"]
     assert db.execute("SELECT error IS NOT NULL FROM github_sync_run").fetchall() == [(True,)]
 

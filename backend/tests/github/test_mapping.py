@@ -85,9 +85,17 @@ def test_names_are_principal_safe_and_issues_carry_their_text() -> None:
     assert issue.source_uri == "https://github.com/Acme-Labs/core/issues/7"
 
 
-def test_colliding_repository_names_are_refused() -> None:
+@pytest.mark.parametrize(
+    ("field", "extra"),
+    [
+        ("repos", {"name": "secret-plans", "visibility": "private", "readme": "x"}),
+        # Merged into one group, one team's members would read the other's private repositories.
+        ("teams", {"slug": "eng_infra", "name": "Other infra", "members": ["lee"]}),
+    ],
+)
+def test_names_that_collide_are_refused(field: str, extra: dict[str, object]) -> None:
     raw = org().model_dump()
-    raw["repos"] = [*raw["repos"], {"name": "secret-plans", "visibility": "private", "readme": "x"}]
+    raw[field] = [*raw[field], extra]
     with pytest.raises(ValueError, match="collide"):
         map_org(Org.model_validate(raw))
 
