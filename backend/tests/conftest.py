@@ -58,6 +58,10 @@ def throwaway_db(base: str) -> str:
     return f"{base}_{suffix}"
 
 
+# Tests create and drop databases: never against the hosted one (D-066).
+if os.environ.get("NTK_DB", "local") != "local":
+    raise pytest.UsageError("tests run on the local database only: unset NTK_DB")
+
 TEST_DB = throwaway_db("ntk_test")
 ACME_DB = throwaway_db("ntk_test_acme")
 

@@ -1,7 +1,8 @@
-"""Settings that guard where users' tokens and traces may go."""
+"""Settings that guard where users' tokens, traces and database connections may go."""
 
 import pytest
-from pydantic import ValidationError
+from psycopg.conninfo import conninfo_to_dict
+from pydantic import SecretStr, ValidationError
 
 from ntk.config import Settings
 
@@ -27,3 +28,44 @@ def test_hr_and_traces_go_over_https_or_to_this_machine(url: str, field: str) ->
 def test_nothing_goes_elsewhere_in_the_clear(url: str, field: str) -> None:
     with pytest.raises(ValidationError, match=f"{field}[\\s\\S]*https"):
         Settings.model_validate({field: url})
+
+
+HOSTED = "postgresql://owner:p%40ss@ep-x.us-west-2.aws.neon.tech/neondb?sslmode=require"
+
+
+def test_the_hosted_database_needs_an_explicit_switch() -> None:
+    """DATABASE_URL alone changes nothing: local tools and tests stay on the local database."""
+    local = Settings(database_url=SecretStr(HOSTED), ntk_db="local", ntk_db_host="localhost")
+    assert conninfo_to_dict(local.admin_conninfo())["host"] == "localhost"
+    assert local.admin_url().host == "localhost"
+
+
+def test_hosted_connections_use_the_url_and_require_tls() -> None:
+    s = Settings(
+        ntk_db="hosted",
+        database_url=SecretStr(HOSTED),
+        ntk_api_db_password=SecretStr("api-pw"),
+    )
+    admin = conninfo_to_dict(s.admin_conninfo())
+    assert admin == {
+        "host": "ep-x.us-west-2.aws.neon.tech",
+        "port": "5432",
+        "dbname": "neondb",
+        "sslmode": "require",
+        "user": "owner",
+        "password": "p@ss",
+    }
+    api = conninfo_to_dict(s.api_conninfo() or "")
+    assert (api["user"], api["host"], api["sslmode"]) == (
+        "ntk_api",
+        "ep-x.us-west-2.aws.neon.tech",
+        "require",
+    )
+    url = s.admin_url()
+    assert (url.host, url.database, url.query["sslmode"]) == (admin["host"], "neondb", "require")
+    assert "p@ss" not in str(url)  # SQLAlchemy hides the password
+
+
+def test_hosted_without_a_url_fails_clearly() -> None:
+    with pytest.raises(ValueError, match="DATABASE_URL"):
+        Settings(ntk_db="hosted", database_url=SecretStr("")).admin_conninfo()
