@@ -17,12 +17,21 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --locked --no-dev
 
-# Run as an unprivileged user.
-RUN useradd --system --uid 10001 ntk
+ENV PATH="/app/.venv/bin:$PATH" \
+    PORT=8000 \
+    NTK_MODEL_CACHE=/app/.cache/fastembed \
+    HF_HOME=/app/.cache/huggingface
+
+# Run as an unprivileged user, who also downloads the models (so it can read every cache file).
+RUN useradd --system --uid 10001 ntk && mkdir -p /app/.cache && chown ntk /app/.cache
 USER ntk
 
-ENV PATH="/app/.venv/bin:$PATH" \
-    PORT=8000
+# The search models (embedding and reranker) are part of the image: a host that sleeps, like
+# Render's free plan, wakes without downloading them.
+RUN python -c "from ntk.ingest.embedding import DEFAULT_MODEL, make_embedder; \
+from ntk.search.rerank import DEFAULT_RERANKER, make_reranker; \
+make_embedder(DEFAULT_MODEL).embed_query('warm up'); make_reranker(DEFAULT_RERANKER)"
+
 EXPOSE 8000
 # Hosts like Render set PORT; locally it defaults to 8000.
 CMD ["sh", "-c", "exec uvicorn ntk.api.app:app --host 0.0.0.0 --port \"$PORT\" --proxy-headers"]
