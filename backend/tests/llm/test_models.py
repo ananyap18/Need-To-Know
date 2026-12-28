@@ -123,7 +123,7 @@ def test_complete_sends_the_conversation_and_schema(stub: tuple[Stub, str]) -> N
     (sent,) = state.requests
     assert sent["path"] == "/api/chat"
     assert sent["model"] == "tiny" and sent["stream"] is False and sent["format"] == schema
-    assert sent["options"] == {"temperature": 0.0}
+    assert sent["options"] == {"temperature": 0.0, "num_predict": 1024}  # no runaway replies
     assert sent["messages"] == [
         {"role": "system", "content": "Be brief."},
         {"role": "user", "content": "Hello?"},

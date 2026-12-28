@@ -11,6 +11,7 @@ Also reports how often the model's reply was valid JSON, and answer times. Repor
 
 import json
 import random
+import re
 import statistics
 import time
 import tomllib
@@ -32,10 +33,15 @@ from ntk.answer.answer import Answer, Citation, answer, parse_reply
 from ntk.answer.prompt import source_id
 from ntk.evals.retrieval import RUNS_DIR
 from ntk.ingest.embedding import Embedder
-from ntk.llm.models import ChatModel, JsonSchema, Message
+from ntk.llm.models import ChatModel, JsonSchema, Message, ModelError
 from ntk.search.engine import APP_ROLE, HITS_SQL, Hit
 from ntk.search.rerank import Reranker
 from ntk.seed.org import REPO_ROOT
+
+# A question whose model call fails (a local model timing out under load) is asked again after
+# these waits, in seconds; then the run fails. A retry starts the question over, so it is graded
+# on one clean attempt, never counted wrong for a timeout.
+RETRY_WAITS = (30.0, 120.0)
 
 QUESTIONS_FILE = REPO_ROOT / "evals" / "answers" / "questions.toml"
 # The accuracy set (Chapter 6): the same kinds of question, many more of them, each with a topic.
@@ -109,12 +115,20 @@ def format_sample(
     return "\n".join(out)
 
 
+def find_fact(fact: str, text: str) -> int:
+    """Where `fact` first appears in `text`, case aside, or -1. A fact never matches inside a
+    longer number: "5" isn't found in "15", "2025" or "5.5", so a wrong figure can't pass."""
+    pattern = r"(?<!\d)(?<!\d[.,])" + re.escape(fact.lower()) + r"(?![.,]?\d)"
+    found = re.search(pattern, text.lower())
+    return found.start() if found else -1
+
+
 def lines_with(fact: str, slugs: Sequence[str], texts: dict[str, str]) -> list[tuple[str, str]]:
     """(slug, excerpt) of the first line in each item that holds `fact`."""
     found = []
     for slug in slugs:
         for line in texts.get(slug, "").splitlines():
-            if (at := line.lower().find(fact.lower())) >= 0:
+            if (at := find_fact(fact, line)) >= 0:
                 start = max(0, at - 70)  # keep the fact in view on long lines
                 found.append((slug, ("..." if start else "") + line[start : start + 160].strip()))
                 break  # the first line is enough to check it
@@ -137,8 +151,7 @@ def grade(question: AnswerQuestion, result: Answer) -> tuple[bool, str]:
         return (not result.found, "" if not result.found else "answered instead of declining")
     if not result.found:
         return False, "no answer"
-    text = result.text.lower()
-    missing = [fact for fact in question.expect if fact.lower() not in text]
+    missing = [fact for fact in question.expect if find_fact(fact, result.text) < 0]
     if missing:
         return False, f"missing {', '.join(missing)}"
     if not {c.slug for c in result.citations} & set(question.relevant):
@@ -195,6 +208,7 @@ def ask_each(
     pace: float = 0.0,
     sleep: Callable[[float], None] = time.sleep,
     agent: bool = False,
+    retry_waits: Sequence[float] = RETRY_WAITS,
 ) -> list[Asked]:
     """Ask every question as its persona through the real answer path, under Row-Level Security.
     `admin` is the admin connection; it acts as the app role meanwhile and is left as admin.
@@ -202,7 +216,8 @@ def ask_each(
     result is read back as an `Answer` (see `_from_agent`).
 
     `pace` is the least time in seconds from one question's start to the next, for free hosted
-    tiers that allow few requests a minute; the wait isn't counted in the timings.
+    tiers that allow few requests a minute; the wait isn't counted in the timings. A question
+    whose model call fails is asked again after each of `retry_waits` before the error is raised.
     """
     recorder = _Recorder(model)
     asked = []
@@ -213,27 +228,41 @@ def ask_each(
             if previous is not None and (wait := pace - (time.perf_counter() - previous)) > 0:
                 sleep(wait)
             calls = len(recorder.replies)
-            started = previous = time.perf_counter()
-            if agent:
-                ctx = ToolContext(admin, users[q.person], embedder, reranker)
-                found = run_agent(ctx, q.query, model=recorder)
-                result = _from_agent(admin, users[q.person], found)
-                given = frozenset(s.id for s in found.sources)
-            else:
-                result = answer(
-                    admin,
-                    users[q.person],
-                    q.query,
-                    embedder=embedder,
-                    model=recorder,
-                    reranker=reranker,
-                )
-                given = frozenset(source_id(i) for i in range(len(result.hits)))
+            for backoff in (*retry_waits, None):
+                started = previous = time.perf_counter()
+                try:
+                    result, given = _ask_one(admin, users, q, recorder, embedder, reranker, agent)
+                    break
+                except ModelError:
+                    if backoff is None:
+                        raise
+                    del recorder.replies[calls:]  # the retry starts the question over
+                    sleep(backoff)
             seconds = round(time.perf_counter() - started, 2)
             asked.append(Asked(q, result, tuple(recorder.replies[calls:]), seconds, given))
     finally:
         admin.execute("RESET ROLE")
     return asked
+
+
+def _ask_one(
+    admin: psycopg.Connection[Any],
+    users: dict[str, UUID],
+    q: AnswerQuestion,
+    model: ChatModel,
+    embedder: Embedder,
+    reranker: Reranker | None,
+    agent: bool,
+) -> tuple[Answer, frozenset[str]]:
+    """One question through the answer path (or the agent): its answer and the source ids shown."""
+    if agent:
+        ctx = ToolContext(admin, users[q.person], embedder, reranker)
+        found = run_agent(ctx, q.query, model=model)
+        return _from_agent(admin, users[q.person], found), frozenset(s.id for s in found.sources)
+    result = answer(
+        admin, users[q.person], q.query, embedder=embedder, model=model, reranker=reranker
+    )
+    return result, frozenset(source_id(i) for i in range(len(result.hits)))
 
 
 def _from_agent(conn: psycopg.Connection[Any], user_id: UUID, found: AgentResult) -> Answer:

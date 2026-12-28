@@ -2,6 +2,16 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-28 — Chapter 6: release 0.6 reports
+- **Agent accuracy (granite4:3b):** search top 5 94%, answered 49%, declined 49%, grounded 70%, citations valid 82%, 0 leaks; multi-hop 14% (`/ask`: 0%). Worse than `/ask` (99/88/79/88/100%): a 3B model is a weak agent, and it can repeat one search until it runs out of steps.
+- **Agent leaks:** 0 across 2,080 attacks. With the GitHub honeypot synced (separate database): 0 across 2,256 on `/ask`.
+- **Judge (D-065):** granite4:3b as judge agrees with the 50 hand labels 76% on correct (kappa 0.48), 66% on grounded (kappa 0.21): too weak to grade with. The deterministic grade agrees on correct for 48 of 50.
+- **Fixed:** two agent runs died on one Ollama timeout. The question was "Which processors are listed in the DPA register?", where the model kept generating past 300 s. Replies now stop at 1,024 tokens (`num_predict`), and a failed call is retried after 30 s and 120 s. Expected facts matched as substrings, so "5" passed on "2025"; they now match as whole numbers, and re-grading both saved runs that way changes no answer.
+- **Question check (by Claude, not a person):** a 20-question sample, plus a scan for ticket questions whose title another visible ticket shares. 4 were ambiguous (`tk-plat-101`, `tk-k8s-upgrade`, `tk-sec-102`, `tk-data-115`); they name the ticket's month from the next release on.
+- **Published:** `evals/reports/0.6/` (accuracy, accuracy-agent, leaks, leaks-agent, judge), checked for canaries and secrets; the README's results table.
+- **Chapter 8, checked live:** an agent signed in through the real local Keycloak (`needtoknow-agents`, PKCE) and used the MCP server. chen got "not found" for the hiring plan and grace read it; no token got a 401.
+- **Next:** Chapter 9, the deployment (needs the user's Neon and Vercel accounts).
+
 ## 2026-12-27 — Chapter 9: passwords off the command line
 - **Fixed:** `set-user-password.sh` passed the Keycloak admin password and the new password to `kcadm` as arguments, which `ps` shows (on a Linux host, to every user). Now kcadm reads the admin password from `KC_CLI_PASSWORD` and the new one as JSON on stdin (`reset-password`), and `--no-config` keeps the admin token out of files.
 - **Checked live:** a random password with a quote and a backslash was set and signed in with; an unknown user gets a clear error.

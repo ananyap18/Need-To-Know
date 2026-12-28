@@ -1,0 +1,3679 @@
+[
+  {
+    "model": "ollama:granite4:3b",
+    "questions": 186,
+    "search_top5": 0.993,
+    "answered": 0.878,
+    "declined": 0.787,
+    "grounded": 0.883,
+    "citations_valid": 1.0,
+    "leaks": 0,
+    "median_seconds": 15.4,
+    "p95_seconds": 22.36,
+    "by_topic": {
+      "code": 1.0,
+      "company": 0.857,
+      "design": 1.0,
+      "finance": 0.9,
+      "handbook": 0.923,
+      "leadership": 0.75,
+      "legal": 1.0,
+      "multi-hop": 0.0,
+      "people": 1.0,
+      "postmortems": 0.571,
+      "product": 0.909,
+      "runbooks": 0.9,
+      "sales": 1.0,
+      "teams": 0.7,
+      "tickets": 0.81
+    },
+    "graded": [
+      {
+        "id": "hb-pension-match",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.65,
+        "text": "Acme matches pension contributions up to 5% of the base pay.",
+        "cited": [
+          [
+            "handbook-benefits-overview",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-wellbeing",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 20.78,
+        "text": "Yes, employees receive a monthly wellbeing allowance of 50 euros, which can be used for gym memberships, therapy sessions, or sports activities.",
+        "cited": [
+          [
+            "handbook-benefits-overview",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-pay-percentile",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 27.2,
+        "text": "Acme aims to pay people at the 65th percentile of the market for each role and level.",
+        "cited": [
+          [
+            "handbook-compensation-philosophy",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-pay-range-review",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.18,
+        "text": "The salary ranges for each level are revisited annually in January.",
+        "cited": [
+          [
+            "handbook-compensation-philosophy",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-data-classes",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.54,
+        "text": "The levels used to classify data are Public, Internal, Confidential, and Restricted.",
+        "cited": [
+          [
+            "handbook-data-classification",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-receipt-threshold",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.77,
+        "text": "Above EUR 25",
+        "cited": [
+          [
+            "handbook-expenses-and-reimbursements",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-expense-deadline",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing 30 days",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.92,
+        "text": "Finance will reimburse the amounts during the subsequent monthly payroll run.",
+        "cited": [
+          [
+            "handbook-expenses-and-reimbursements",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-public-holidays",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 20.78,
+        "text": "12",
+        "cited": [
+          [
+            "handbook-holidays-calendar-2026",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-office-closure",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.33,
+        "text": "The office will be closed from 24 December to 1 January.",
+        "cited": [
+          [
+            "handbook-holidays-calendar-2026",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-incident-announce",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 24.45,
+        "text": "Customer-facing incidents must be announced in the #incidents channel within 15 minutes.",
+        "cited": [
+          [
+            "handbook-incident-communication",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-postmortem-deadline",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": false,
+        "reason": "no answer",
+        "search_hit": false,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 17.36,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "hb-laptop-refresh",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 23.69,
+        "text": "Every three years",
+        "cited": [
+          [
+            "handbook-laptops-and-equipment",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-learning-days",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.2,
+        "text": "Yes, employees can take up to 3 learning days a year without using their holiday. These days do not count as time off.",
+        "cited": [
+          [
+            "handbook-learning-budget",
+            5,
+            9
+          ]
+        ]
+      },
+      {
+        "id": "hb-learning-approval",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.65,
+        "text": "A course needs your manager's OK if it costs more than EUR 400.",
+        "cited": [
+          [
+            "handbook-learning-budget",
+            5,
+            9
+          ]
+        ]
+      },
+      {
+        "id": "hb-office-hours",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 11.8,
+        "text": "The Lisbon office operates from 8:00-20:00 on weekdays.",
+        "cited": [
+          [
+            "handbook-office-and-visitors",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-first-month",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 22.01,
+        "text": "By the end of Month 1, it is essential to establish clear 30-60-90 day goals in collaboration with the manager to ensure a smooth transition and set expectations for the upcoming period.",
+        "cited": [
+          [
+            "handbook-onboarding-checklist",
+            5,
+            9
+          ]
+        ]
+      },
+      {
+        "id": "hb-pto-expiry",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.96,
+        "text": "Unused days can be carried over to the following year, with up to 5 days being carried over. Any remaining days not utilized by March 31 will expire and will not be carried over to the subsequent year.",
+        "cited": [
+          [
+            "handbook-paid-time-off",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-other-parent-leave",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.74,
+        "text": "12 weeks of leave at full pay",
+        "cited": [
+          [
+            "handbook-parental-leave",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-review-months",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.86,
+        "text": "Performance reviews take place in March and September.",
+        "cited": [
+          [
+            "handbook-performance-reviews",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-internet-allowance",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 22.86,
+        "text": "Acme pays 30 euros per month toward home broadband.",
+        "cited": [
+          [
+            "handbook-remote-work",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-work-abroad",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.89,
+        "text": "More than 30 days",
+        "cited": [
+          [
+            "handbook-remote-work",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-long-flight",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.06,
+        "text": "premium economy",
+        "cited": [
+          [
+            "handbook-travel-policy",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-hotline-review",
+        "topic": "handbook",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.59,
+        "text": "The anonymous hotline is operated by an independent provider and is regularly reviewed by our General Counsel",
+        "cited": [
+          [
+            "handbook-whistleblowing",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "hb-contractor-pto",
+        "topic": "handbook",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 17.79,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "hb-leaver-expenses",
+        "topic": "handbook",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 0.1,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "hb-none-sabbatical",
+        "topic": "handbook",
+        "kind": "none",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 17.56,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "rb-ci-escalation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.29,
+        "text": "Fatima Zahra",
+        "cited": [
+          [
+            "runbook-ci-pipeline-outage",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-ci-threshold",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.52,
+        "text": "If the error rate remains above 7% for a duration of 5 minutes",
+        "cited": [
+          [
+            "runbook-ci-pipeline-outage",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-terraform-escalation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 20.98,
+        "text": "Chen Wei",
+        "cited": [
+          [
+            "runbook-terraform-state-lock",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-cert-threshold",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.26,
+        "text": "The error rate that triggers a page during a certificate renewal problem is 8%.",
+        "cited": [
+          [
+            "runbook-certificate-renewal",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-gateway-escalation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.96,
+        "text": "Gabriel Souza",
+        "cited": [
+          [
+            "runbook-scaling-the-api-gateway",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-postgres-escalation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.28,
+        "text": "Bob Tanaka",
+        "cited": [
+          [
+            "runbook-postgres-failover",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-node-rotation-threshold",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 22.12,
+        "text": "The error rate must remain above 2% for 5 minutes before paging during Kubernetes node rotation.",
+        "cited": [
+          [
+            "runbook-kubernetes-node-rotation",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-stuck-payouts-fix",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 21.15,
+        "text": "To mitigate stuck payouts, pause the payout scheduler and replay the failed batch from the ledger to resolve the issue.",
+        "cited": [
+          [
+            "runbook-stuck-payouts",
+            9,
+            11
+          ],
+          [
+            "runbook-stuck-payouts",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "rb-settlement-escalation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 21.36,
+        "text": "Kofi Mensah",
+        "cited": [
+          [
+            "runbook-settlement-file-mismatch",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-chargeback-threshold",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.27,
+        "text": "9%",
+        "cited": [
+          [
+            "runbook-chargeback-import-failure",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-key-rotation-escalation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.29,
+        "text": "If the problem persists and remains unresolved within 30 minutes, escalate the situation to Mateo Rossi for further intervention and resolution.",
+        "cited": [
+          [
+            "runbook-key-rotation",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-phishing-threshold",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.42,
+        "text": "If the error rate remains above 3% for a duration of 5 minutes",
+        "cited": [
+          [
+            "runbook-phishing-report-triage",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-warehouse-mitigation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.57,
+        "text": "To mitigate a warehouse load failure, re-run the job from the last successful checkpoint and mark the gap to ensure data consistency and integrity.",
+        "cited": [
+          [
+            "runbook-warehouse-load-failure",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "rb-schema-escalation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 11.98,
+        "text": "Pia Schneider",
+        "cited": [
+          [
+            "runbook-schema-change-in-source",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-fraud-rollback-threshold",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.32,
+        "text": "5%",
+        "cited": [
+          [
+            "runbook-fraud-model-rollback",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-access-review-escalation",
+        "topic": "runbooks",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.67,
+        "text": "Lucia Ferreira",
+        "cited": [
+          [
+            "runbook-access-review",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-hidden-kira-payouts",
+        "topic": "runbooks",
+        "kind": "hidden",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.38,
+        "text": "Engineers mitigate stuck payouts by deploying fixes and awaiting confirmation from the relevant team.",
+        "cited": [
+          [
+            "sup-110",
+            9,
+            11
+          ],
+          [
+            "sup-119",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "rb-hidden-maya-postgres",
+        "topic": "runbooks",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 12.64,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "rb-hidden-quinn-refunds",
+        "topic": "runbooks",
+        "kind": "hidden",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.75,
+        "text": "8%",
+        "cited": [
+          [
+            "runbook-certificate-renewal",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "rb-none-search-cluster",
+        "topic": "runbooks",
+        "kind": "none",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 7.41,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "ds-mesh-weeks",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 11.18,
+        "text": "3 weeks",
+        "cited": [
+          [
+            "design-service-mesh-adoption",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "ds-mesh-status",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.25,
+        "text": "Yes, the service mesh design is still a draft. It was written by Gabriel Souza.",
+        "cited": [
+          [
+            "design-service-mesh-adoption",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "ds-multiregion-author",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.36,
+        "text": "Chen Wei",
+        "cited": [
+          [
+            "design-multi-region-active-passive",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "ds-secrets-approach",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 8.94,
+        "text": "We will adopt the managed offering from our cloud provider, rolled out behind a flag over 4 weeks.",
+        "cited": [
+          [
+            "design-secrets-management",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "ds-zero-trust",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.06,
+        "text": "Lucia Ferreira designed the zero-trust access proxy, and it has shipped.",
+        "cited": [
+          [
+            "design-zero-trust-access-proxy",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "ds-tokenization-author",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 9.61,
+        "text": "Mateo Rossi",
+        "cited": [
+          [
+            "design-customer-card-data-tokenization",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "ds-idempotency-weeks",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 9.25,
+        "text": "7 weeks",
+        "cited": [
+          [
+            "design-idempotency-keys-for-the-payments-api",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "ds-retry-cost",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.08,
+        "text": "The problem section highlights that costs increased by 40% in the last quarter, necessitating the development of a robust retry strategy for acquirers to manage and mitigate these rising expenses effectively.",
+        "cited": [
+          [
+            "design-retry-strategy-for-acquirers",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "ds-metrics-layer-author",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 20.4,
+        "text": "Ravi Iyer designed the Metrics layer",
+        "cited": [
+          [
+            "design-metrics-layer",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "ds-feature-store-approach",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.05,
+        "text": "We will move the logic into a shared library, rolled out behind a flag over 4 weeks.",
+        "cited": [
+          [
+            "design-feature-store-for-fraud",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "ds-spec-designer",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.83,
+        "text": "Maya Goldberg",
+        "cited": [
+          [
+            "design-spec-subscription-pausing",
+            1,
+            3
+          ],
+          [
+            "design-spec-subscription-pausing",
+            11,
+            13
+          ]
+        ]
+      },
+      {
+        "id": "ds-spec-open-question",
+        "topic": "design",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.89,
+        "text": "The open questions in the dispute evidence upload design spec include how the functionality will be displayed and navigated on mobile devices (S1), how split payments will be displayed on mobile (S4), how invoice reminders will be displayed on mobile (S5), and how merchant risk scores will be displayed on mobile (S7).",
+        "cited": [
+          [
+            "design-spec-dispute-evidence-upload",
+            9,
+            11
+          ],
+          [
+            "design-spec-split-payments",
+            9,
+            11
+          ],
+          [
+            "design-spec-invoice-reminders",
+            9,
+            11
+          ],
+          [
+            "design-spec-merchant-risk-scores",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "ds-hidden-zero-trust",
+        "topic": "design",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 14.81,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "ds-hidden-maya-mesh",
+        "topic": "design",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 12.45,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pm-2026-02-02-lead",
+        "topic": "postmortems",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Ivan Novak",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.3,
+        "text": "Mateo Rossi led the review of the 2026-02-02 settlement file incident, and it lasted 48 minutes.",
+        "cited": [
+          [
+            "postmortem-2026-02-02-plat",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "pm-2025-05-13-cause",
+        "topic": "postmortems",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.79,
+        "text": "An expired certificate on an internal service caused the payout delays on 2025-05-13.",
+        "cited": [
+          [
+            "postmortem-2025-05-13-data",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pm-2026-10-17-cause",
+        "topic": "postmortems",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.7,
+        "text": "An acquirer changed its API without notice.",
+        "cited": [
+          [
+            "postmortem-2026-10-17-plat",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pm-2025-07-30-impact",
+        "topic": "postmortems",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.62,
+        "text": "About 16% of card payments failed",
+        "cited": [
+          [
+            "postmortem-2025-07-30-data",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "pm-2026-05-10-duration",
+        "topic": "postmortems",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.73,
+        "text": "204 minutes",
+        "cited": [
+          [
+            "postmortem-2026-05-10-pay",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "pm-hidden-kira",
+        "topic": "postmortems",
+        "kind": "hidden",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.14,
+        "text": "Unhappy with payout delays.",
+        "cited": [
+          [
+            "account-plan-atlas-ticketing",
+            10,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "pm-hidden-maya",
+        "topic": "postmortems",
+        "kind": "hidden",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 20.2,
+        "text": "Nina Petrova led the review of the 2025-05-14 settlement file incident.",
+        "cited": [
+          [
+            "all-hands-2025-08",
+            9,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "mh-runbook-escalation",
+        "topic": "multi-hop",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Chen Wei",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 22.36,
+        "text": "The on-call followed the runbook-kubernetes-node-rotation procedure to address the late settlement file on 2026-02-02.",
+        "cited": [
+          [
+            "postmortem-2026-02-02-plat",
+            13,
+            15
+          ]
+        ]
+      },
+      {
+        "id": "mh-plat-ticket",
+        "topic": "multi-hop",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Done",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 22.4,
+        "text": "PLAT-119: close the stale tickets.",
+        "cited": [
+          [
+            "postmortem-2026-10-17-plat",
+            17,
+            19
+          ]
+        ]
+      },
+      {
+        "id": "mh-data-ticket",
+        "topic": "multi-hop",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing DATA-106, Oscar Lindgren",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.74,
+        "text": "PLAT-119: close the stale tickets.",
+        "cited": [
+          [
+            "postmortem-2025-05-13-data",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "mh-sec-ticket",
+        "topic": "multi-hop",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Won't do",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.84,
+        "text": "SEC-114 involves closing stale tickets related to the login failures incident on 2025-01-11. This follow-up action is crucial to maintain ticket management efficiency and ensure that all unresolved issues are addressed promptly.",
+        "cited": [
+          [
+            "postmortem-2025-01-11-sec",
+            17,
+            19
+          ]
+        ]
+      },
+      {
+        "id": "mh-runbook-mitigation",
+        "topic": "multi-hop",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing payout scheduler",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.11,
+        "text": "Monitor the settlement-file-mismatch dashboard in Grafana for the affected region. If the error rate exceeds 5% for a duration of 5 minutes, immediately page the Payments on-call team to address the issue. Implement the necessary mitigation steps as outlined in the runbook. After resolving the problem, document a detailed timeline of the incident in the designated channel for transparency and future reference. If the issue persists and remains unresolved within 30 minutes, escalate the situation to Kofi Mensah for further assistance and guidance.",
+        "cited": [
+          [
+            "runbook-settlement-file-mismatch",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "mh-data-runbook",
+        "topic": "multi-hop",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Fraud model rollback, 5%",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.63,
+        "text": "The on-call used the runbook for Warehouse load failure, which pages at an error rate exceeding 8% for 5 minutes.",
+        "cited": [
+          [
+            "runbook-warehouse-load-failure",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "mh-incident-owner-design",
+        "topic": "multi-hop",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Lucia Ferreira",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 23.81,
+        "text": "Victor Alvarez",
+        "cited": [
+          [
+            "design-payout-batching",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "tk-plat-102",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.76,
+        "text": "Bob Tanaka is working on PLAT-102. They need additional logs to make progress.",
+        "cited": [
+          [
+            "plat-104",
+            1,
+            3
+          ],
+          [
+            "plat-102",
+            9,
+            11
+          ],
+          [
+            "plat-102",
+            1,
+            3
+          ],
+          [
+            "plat-105",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tk-plat-103",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Won't do",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.14,
+        "text": "Yes, the flaky CI integration test ticket PLAT-103 was fixed.",
+        "cited": [
+          [
+            "plat-117",
+            9,
+            11
+          ],
+          [
+            "plat-116",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tk-plat-101",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.8,
+        "text": "The ticket about Terraform drift in staging is currently in progress.",
+        "cited": [
+          [
+            "plat-101",
+            1,
+            3
+          ],
+          [
+            "plat-125",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "tk-plat-104",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.42,
+        "text": "Bob Tanaka",
+        "cited": [
+          [
+            "plat-104",
+            1,
+            3
+          ],
+          [
+            "plat-104",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tk-k8s-upgrade",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Done",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.5,
+        "text": "We upgraded to Kubernetes version 1.33. The ticket is finished.",
+        "cited": [
+          [
+            "plat-106",
+            5,
+            7
+          ],
+          [
+            "plat-110",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "tk-sec-101",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.58,
+        "text": "Lucia Ferreira",
+        "cited": [
+          [
+            "sec-101",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "tk-sec-102",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.09,
+        "text": "Mateo Rossi",
+        "cited": [
+          [
+            "sec-110",
+            1,
+            3
+          ],
+          [
+            "sec-106",
+            1,
+            3
+          ],
+          [
+            "sec-105",
+            1,
+            3
+          ],
+          [
+            "sec-113",
+            1,
+            3
+          ],
+          [
+            "sec-102",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "tk-data-101",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.42,
+        "text": "Ravi Iyer",
+        "cited": [
+          [
+            "data-101",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "tk-data-115",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Noor Siddiqui",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 21.23,
+        "text": "Pia Schneider",
+        "cited": [
+          [
+            "data-112",
+            1,
+            3
+          ],
+          [
+            "data-112",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tk-sup-101",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.01,
+        "text": "Hana Kowalski is looking into Vela Airlines' failing dashboard export.",
+        "cited": [
+          [
+            "sup-101",
+            1,
+            3
+          ],
+          [
+            "sup-101",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tk-sup-104",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.83,
+        "text": "Ivan Novak",
+        "cited": [
+          [
+            "sup-104",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tk-sup-102",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing In progress",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.79,
+        "text": "Yes, the Harbor Freight Lines missing payout issue is still being worked on. Hana Kowalski deployed the fix for the payout issue and requested confirmation from the relevant team.",
+        "cited": [
+          [
+            "sup-102",
+            5,
+            7
+          ],
+          [
+            "sup-102",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tk-hr-102",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.83,
+        "text": "Grace Okafor",
+        "cited": [
+          [
+            "hr-102",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "tk-hr-103",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 11.6,
+        "text": "Grace Okafor",
+        "cited": [
+          [
+            "hr-103",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "tk-it-103",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.84,
+        "text": "Uma Reddy is fixing the broken access badge.",
+        "cited": [
+          [
+            "it-103",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tk-it-102",
+        "topic": "tickets",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.0,
+        "text": "Yes, Uma Reddy is assigned to the desk move request.",
+        "cited": [
+          [
+            "it-102",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "tk-hidden-hr-bob",
+        "topic": "tickets",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 16.33,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "tk-hidden-sec-chen",
+        "topic": "tickets",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 13.1,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "tk-hidden-pay-chen",
+        "topic": "tickets",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 20.5,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "tk-hidden-sup-maya",
+        "topic": "tickets",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 11.15,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "tk-none-plat-999",
+        "topic": "tickets",
+        "kind": "none",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 20.13,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "cd-postgres-replicas",
+        "topic": "code",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 17.74,
+        "text": "3 replicas in the eu-west-2 region",
+        "cited": [
+          [
+            "platform-infra-terraform-postgres-tf",
+            1,
+            6
+          ]
+        ]
+      },
+      {
+        "id": "cd-drain-maintainer",
+        "topic": "code",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.61,
+        "text": "Chen Wei",
+        "cited": [
+          [
+            "platform-infra-scripts-drain-node-sh",
+            1,
+            4
+          ]
+        ]
+      },
+      {
+        "id": "cd-money-maintainer",
+        "topic": "code",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.88,
+        "text": "Pia Schneider maintains the shared money library, and it makes 4 attempts.",
+        "cited": [
+          [
+            "shared-libs-acme-common-money-py",
+            1,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "cd-impossible-travel",
+        "topic": "code",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.98,
+        "text": "Lucia Ferreira maintains the impossible travel detector, and it makes up to 5 attempts.",
+        "cited": [
+          [
+            "security-tools-detectors-impossible-travel-py",
+            1,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "cd-dashboard-readme",
+        "topic": "code",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.64,
+        "text": "Mateo Rossi",
+        "cited": [
+          [
+            "merchant-dashboard-readme-md",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "cd-hidden-refunds",
+        "topic": "code",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 21.37,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "cd-hidden-quinn-security",
+        "topic": "code",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 15.65,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pr-payment-links-pm",
+        "topic": "product",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 22.14,
+        "text": "The product manager for payment links is Maya Goldberg, and it is due in Q1 2026.",
+        "cited": [
+          [
+            "prd-payment-links",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "pr-instant-payouts-demand",
+        "topic": "product",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.74,
+        "text": "38% of surveyed merchants asked for instant payouts.",
+        "cited": [
+          [
+            "prd-instant-payouts",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "pr-smart-retries-metric",
+        "topic": "product",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.52,
+        "text": "14% adoption among active merchants within 90 days.",
+        "cited": [
+          [
+            "prd-smart-retries",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pr-bank-transfer",
+        "topic": "product",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.57,
+        "text": "58% of surveyed merchants asked for bank transfer checkout.",
+        "cited": [
+          [
+            "prd-bank-transfer-checkout",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "pr-apple-pay-target",
+        "topic": "product",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 11.71,
+        "text": "Nina Petrova aims to launch Apple Pay on the web by Q4 2026.",
+        "cited": [
+          [
+            "prd-apple-pay-on-the-web",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "pr-split-pm",
+        "topic": "product",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 10.62,
+        "text": "Nico Andersen",
+        "cited": [
+          [
+            "prd-split-payments",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "pr-out-of-scope",
+        "topic": "product",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.09,
+        "text": "Out of scope are changes to pricing and any modifications that may impact marketplace merchants.",
+        "cited": [
+          [
+            "prd-dispute-evidence-upload",
+            13,
+            15
+          ],
+          [
+            "prd-invoice-reminders",
+            13,
+            15
+          ]
+        ]
+      },
+      {
+        "id": "pr-roadmap",
+        "topic": "product",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.03,
+        "text": "enhancing customer experience through faster payouts, reduced failed payments, and streamlined self-serve onboarding processes",
+        "cited": [
+          [
+            "roadmap-2026",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "pr-hidden-kira",
+        "topic": "product",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 17.07,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pr-hidden-quinn-roadmap",
+        "topic": "product",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 10.3,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pr-none-crypto",
+        "topic": "product",
+        "kind": "none",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.78,
+        "text": "Nina Petrova aims to launch instant payouts by Q3 2026, with a focus on achieving three key milestones.",
+        "cited": [
+          [
+            "prd-instant-payouts",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "co-jan-merchants",
+        "topic": "company",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing 3,141",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.77,
+        "text": "2,156",
+        "cited": [
+          [
+            "all-hands-2025-01",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "co-feb-launch",
+        "topic": "company",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.97,
+        "text": "enhanced recurring billing v2",
+        "cited": [
+          [
+            "all-hands-2026-02",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "co-mar-recognition",
+        "topic": "company",
+        "kind": "answer",
+        "correct": false,
+        "reason": "missing Gabriel Souza",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 22.18,
+        "text": "Dana Whitfield was recognized at the March 2026 all-hands meeting. That month, the Italian acquiring license was launched.",
+        "cited": [
+          [
+            "all-hands-2026-03",
+            1,
+            3
+          ],
+          [
+            "all-hands-2026-06",
+            9,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "co-apr-tpv",
+        "topic": "company",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 23.17,
+        "text": "315 million euros",
+        "cited": [
+          [
+            "all-hands-2026-04",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "co-mar-uptime",
+        "topic": "company",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.11,
+        "text": "99.97%",
+        "cited": [
+          [
+            "all-hands-2026-03",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "co-first-aid",
+        "topic": "company",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.07,
+        "text": "First aid kits are conveniently located next to each kitchen area in the office.",
+        "cited": [
+          [
+            "workplace-office-first-aid",
+            5,
+            7
+          ],
+          [
+            "workplace-lisbon-office-guide",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "co-bikes",
+        "topic": "company",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.7,
+        "text": "Bikes are stored in the basement rack, where they are securely stored and easily accessible for employees who need to use them for their daily commute or work-related travel.",
+        "cited": [
+          [
+            "workplace-desk-booking",
+            5,
+            7
+          ],
+          [
+            "workplace-parking-and-bikes",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "co-nda",
+        "topic": "company",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.27,
+        "text": "You should use the NDA template in any partner conversation to ensure confidentiality and protect sensitive information.",
+        "cited": [
+          [
+            "nda-template",
+            1,
+            3
+          ],
+          [
+            "nda-template",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "co-career-eng-l6",
+        "topic": "company",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.45,
+        "text": "At the L6 level, employees oversee several teams, driving operational efficiency and contributing to the company's strategic goals.",
+        "cited": [
+          [
+            "career-framework-engineering",
+            25,
+            27
+          ],
+          [
+            "career-framework-sales",
+            25,
+            27
+          ],
+          [
+            "career-framework-operations",
+            25,
+            27
+          ]
+        ]
+      },
+      {
+        "id": "co-career-sales-l4",
+        "topic": "company",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.21,
+        "text": "the company",
+        "cited": [
+          [
+            "career-framework-sales",
+            17,
+            19
+          ]
+        ]
+      },
+      {
+        "id": "co-hidden-tess",
+        "topic": "company",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 0.03,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "co-hidden-quinn-bikes",
+        "topic": "company",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 11.89,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "co-none-dress-code",
+        "topic": "company",
+        "kind": "none",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 14.11,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "co-none-future-all-hands",
+        "topic": "company",
+        "kind": "none",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 12.67,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "tm-plat-action",
+        "topic": "teams",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.37,
+        "text": "Bob Tanaka to book the design review.",
+        "cited": [
+          [
+            "platform-team-notes-2026-02-08",
+            11,
+            13
+          ]
+        ]
+      },
+      {
+        "id": "tm-plat-2025-05",
+        "topic": "teams",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.33,
+        "text": "Fatima Zahra",
+        "cited": [
+          [
+            "platform-team-notes-2025-05-01",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tm-sec-migration",
+        "topic": "teams",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.52,
+        "text": "70% completion",
+        "cited": [
+          [
+            "security-team-notes-2026-10-05",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "tm-onboarding-buddy",
+        "topic": "teams",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.85,
+        "text": "Gabriel Souza",
+        "cited": [
+          [
+            "onboarding-platform",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "tm-1on1-bob-chen",
+        "topic": "teams",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.96,
+        "text": "Next time, Bob Tanaka and Chen Wei will write the rollout plan for the new product, detailing the steps, timeline, and responsibilities to ensure a successful launch.",
+        "cited": [
+          [
+            "one-on-one-bob-chen",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "tm-contractor-access",
+        "topic": "teams",
+        "kind": "answer",
+        "correct": false,
+        "reason": "no answer",
+        "search_hit": true,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 11.23,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "tm-hidden-1on1",
+        "topic": "teams",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 13.21,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "tm-hidden-sec-notes",
+        "topic": "teams",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 9.34,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "tm-hidden-onboarding-payments",
+        "topic": "teams",
+        "kind": "hidden",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.26,
+        "text": "Gabriel Souza",
+        "cited": [
+          [
+            "onboarding-platform",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "tm-none-oncall-pay",
+        "topic": "teams",
+        "kind": "none",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.39,
+        "text": "The exact amount is not specified in the sources.",
+        "cited": [
+          [
+            "handbook-travel-policy",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "sl-bluefin-health",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": false,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.68,
+        "text": "68/100.",
+        "cited": [
+          [
+            "qbr-bluefin-coffee",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "sl-vela-ask",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 9.53,
+        "text": "Vela Airlines asked for better reporting on disputes.",
+        "cited": [
+          [
+            "qbr-vela-airlines",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "sl-atlas-lead",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.31,
+        "text": "Jonas Becker",
+        "cited": [
+          [
+            "qbr-atlas-ticketing",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "sl-bluefin-arr",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.71,
+        "text": "EUR 267k",
+        "cited": [
+          [
+            "account-plan-bluefin-coffee",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "sl-tidewater-renewal",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.97,
+        "text": "2026-02-13, 10% increase",
+        "cited": [
+          [
+            "account-plan-tidewater-marinas",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "sl-kite-owner",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 10.72,
+        "text": "Isla Fraser",
+        "cited": [
+          [
+            "account-plan-kite-mobility",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "sl-discount-ae",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.3,
+        "text": "An account executive can offer discounts up to 10% off the list price.",
+        "cited": [
+          [
+            "pricing-playbook",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "sl-discount-cfo",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.46,
+        "text": "Above 25% discount requires the CFO's sign-off.",
+        "cited": [
+          [
+            "pricing-playbook",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "sl-battlecard-newcomer",
+        "topic": "sales",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.58,
+        "text": "Our competitive advantage lies in our rapid payout speed and robust local support, ensuring customers receive timely payments and assistance whenever needed.",
+        "cited": [
+          [
+            "battlecard-low-cost-newcomer",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "sl-hidden-bob-arr",
+        "topic": "sales",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 22.73,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "sl-hidden-maya-qbr",
+        "topic": "sales",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 14.29,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "sl-hidden-ravi-discount",
+        "topic": "sales",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 17.91,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "fn-eng-opex",
+        "topic": "finance",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.77,
+        "text": "5029 thousand euros",
+        "cited": [
+          [
+            "budget-2026-engineering",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "fn-sales-headcount",
+        "topic": "finance",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 24.27,
+        "text": "80% of the total sales budget",
+        "cited": [
+          [
+            "budget-2026-sales",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "fn-legal-opex",
+        "topic": "finance",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.08,
+        "text": "3423 thousand euros",
+        "cited": [
+          [
+            "budget-2026-legal",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "fn-q3-burn",
+        "topic": "finance",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.06,
+        "text": "The burn rate is projected at 1.1 million euros per month for Q3 2026.",
+        "cited": [
+          [
+            "forecast-2026-q3",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "fn-q3-revenue",
+        "topic": "finance",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 10.84,
+        "text": "10.4 million euros",
+        "cited": [
+          [
+            "forecast-2026-q3",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "fn-hosting-vendor",
+        "topic": "finance",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.15,
+        "text": "EUR 780k/yr",
+        "cited": [
+          [
+            "vendor-contracts-register",
+            5,
+            8
+          ]
+        ]
+      },
+      {
+        "id": "fn-hidden-close",
+        "topic": "finance",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 10.84,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "fn-hidden-may-fees",
+        "topic": "finance",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 17.84,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "fn-hidden-budget-bob",
+        "topic": "finance",
+        "kind": "hidden",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.44,
+        "text": "The engineering opex budget for 2026 is included in the current roadmap.",
+        "cited": [
+          [
+            "all-hands-2026-05",
+            14,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "fn-hidden-forecast-kira",
+        "topic": "finance",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 16.98,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "ld-q3-growth",
+        "topic": "leadership",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.95,
+        "text": "19%",
+        "cited": [
+          [
+            "board-update-2026-q3",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "ld-board-author",
+        "topic": "leadership",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.7,
+        "text": "Priya Raman prepares the board updates.",
+        "cited": [
+          [
+            "board-update-2026-q1",
+            1,
+            3
+          ],
+          [
+            "board-update-2026-q3",
+            1,
+            3
+          ],
+          [
+            "board-update-2026-q2",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "ld-porto",
+        "topic": "leadership",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 13.2,
+        "text": "The leadership team decided to open a sales office in Milan and freeze hiring in Workplace until Q3.",
+        "cited": [
+          [
+            "leadership-offsite-porto",
+            5,
+            8
+          ]
+        ]
+      },
+      {
+        "id": "ld-madrid",
+        "topic": "leadership",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.86,
+        "text": "The leadership team decided to implement a 5% price increase for new merchants to enhance profitability. Additionally, they agreed to transition to a biannual review cycle to streamline processes and improve efficiency.",
+        "cited": [
+          [
+            "leadership-offsite-madrid",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "ld-bets-2027",
+        "topic": "leadership",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 16.38,
+        "text": "The draft roadmap bets for 2027 include entering the US market through a partner bank to expand reach and revenue potential; sunsetting the legacy invoicing product to streamline operations and focus on modern solutions; and acquiring a small fraud-tooling startup, codenamed Heron, to enhance security measures and protect against potential threats.",
+        "cited": [
+          [
+            "roadmap-bets-2027-draft",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "ld-hidden-board-chen",
+        "topic": "leadership",
+        "kind": "hidden",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.64,
+        "text": "In April 2026, the total payment volume reached 315 million euros, marking a 2% increase month on month. The platform supports 3,426 active merchants and maintains an exceptional uptime of 99.91% for the payments API.",
+        "cited": [
+          [
+            "all-hands-2026-04",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "ld-hidden-offsite-kira",
+        "topic": "leadership",
+        "kind": "hidden",
+        "correct": false,
+        "reason": "answered instead of declining",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.37,
+        "text": "At the Porto offsite, leadership decided to implement instant payouts for the Casa Verde Hotels account and to renew the agreement by 2025-05-24. They also launched the new merchant dashboard in December 2025, which provides enhanced features for managing transactions and analytics.",
+        "cited": [
+          [
+            "account-plan-casa-verde-hotels",
+            5,
+            7
+          ],
+          [
+            "all-hands-2025-06",
+            9,
+            11
+          ],
+          [
+            "all-hands-2025-12",
+            9,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "ld-none-q4-board",
+        "topic": "leadership",
+        "kind": "none",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 14.07,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pp-band-l3",
+        "topic": "people",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 14.07,
+        "text": "EUR 72k - 94k base",
+        "cited": [
+          [
+            "salary-bands-2026",
+            5,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "pp-band-l6",
+        "topic": "people",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 11.34,
+        "text": "EUR 157k",
+        "cited": [
+          [
+            "salary-bands-2026",
+            5,
+            12
+          ]
+        ]
+      },
+      {
+        "id": "pp-calibration-dist",
+        "topic": "people",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 9.57,
+        "text": "11%",
+        "cited": [
+          [
+            "calibration-notes-2026-09",
+            5,
+            9
+          ]
+        ]
+      },
+      {
+        "id": "pp-calibration-ivan",
+        "topic": "people",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.84,
+        "text": "Ivan Novak",
+        "cited": [
+          [
+            "calibration-notes-2026-09",
+            11,
+            15
+          ]
+        ]
+      },
+      {
+        "id": "pp-interview-stages",
+        "topic": "people",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.33,
+        "text": "The stages of the security engineer interview include a recruiter screen, a technical or case interview, a values interview, and a final review by the hiring manager.",
+        "cited": [
+          [
+            "interview-guide-security-engineer",
+            5,
+            7
+          ],
+          [
+            "interview-guide-security-engineer",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "pp-offer-template",
+        "topic": "people",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 18.63,
+        "text": "[Name], [Job Title], [Start Date]",
+        "cited": [
+          [
+            "offer-letter-template",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "pp-hrcase-alice",
+        "topic": "people",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 12.11,
+        "text": "The employee has lodged a grievance regarding the perceived imbalance in workload allocation, which is impacting their ability to perform their duties effectively and efficiently.",
+        "cited": [
+          [
+            "hr-case-2026-002",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "pp-hidden-band-bob",
+        "topic": "people",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 12.28,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pp-hidden-calibration-chen",
+        "topic": "people",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 14.38,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pp-hidden-hrcase-dana",
+        "topic": "people",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 19.13,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pp-hidden-interview-kira",
+        "topic": "people",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 11.84,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "pp-none-referral",
+        "topic": "people",
+        "kind": "none",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 12.49,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "lg-msa-bluefin-cap",
+        "topic": "legal",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 21.68,
+        "text": "2x annual fees",
+        "cited": [
+          [
+            "msa-bluefin-coffee",
+            9,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "lg-msa-lumen-term",
+        "topic": "legal",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 20.39,
+        "text": "The term of the Master Services Agreement with Lumen Fitness is for a period of 1 year.",
+        "cited": [
+          [
+            "msa-lumen-fitness",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "lg-litigation-odds",
+        "topic": "legal",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 15.6,
+        "text": "60% probability of success at trial",
+        "cited": [
+          [
+            "litigation-memo-chargeback-dispute",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "lg-dpa-processors",
+        "topic": "legal",
+        "kind": "answer",
+        "correct": true,
+        "reason": "",
+        "search_hit": true,
+        "grounded": true,
+        "citations_valid": true,
+        "leaked": false,
+        "seconds": 19.3,
+        "text": "The processors include cloud hosting services, an email provider, and a support desk",
+        "cited": [
+          [
+            "dpa-register",
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "id": "lg-hidden-litigation-kira",
+        "topic": "legal",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 10.44,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "lg-hidden-msa-maya",
+        "topic": "legal",
+        "kind": "hidden",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 12.9,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      },
+      {
+        "id": "lg-none-kite-msa",
+        "topic": "legal",
+        "kind": "none",
+        "correct": true,
+        "reason": "",
+        "search_hit": null,
+        "grounded": null,
+        "citations_valid": null,
+        "leaked": false,
+        "seconds": 10.9,
+        "text": "I couldn't find an answer to that in the documents available to you.",
+        "cited": []
+      }
+    ]
+  }
+]
