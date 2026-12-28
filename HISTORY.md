@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-28 — Chapter 9: API ready for Render on Neon
+- **Rotated:** Neon's `ntk_api` now has its own password (`NTK_HOSTED_API_DB_PASSWORD`, generated, never shown); the old one, shared with local, is refused there.
+- **Fixed before it shipped:** the API image couldn't write its model cache, so its first search would have failed on Render. The models are now part of the image, so a sleeping service wakes without downloading.
+- **Checked in the image with 512 MB, against Neon:** bob's search doesn't return the hiring plan and alice's does (peak 432 MB); `/health` answers and `/ask` without a token gets a 401.
+- **`render.yaml`:** `NTK_DB=hosted`, Gemini (`gemini-3.5-flash-lite`), a generated `NTK_HISTORY_KEY`; the secrets are declared without values, for the dashboard.
+- **Next:** merge to `main` (Render deploys `main` only) and enter the secrets in Render; then Keycloak, since nobody can sign in to the hosted API yet.
+
 ## 2026-12-28 — Chapter 9: Acme on Neon
 - **Neon set up (D-066):** project `need-to-know`, branch `production` (Postgres 18, pgvector 0.8.7), linked with `neon init`; the Neon plugin and MCP server for Claude Code were already installed.
 - **`NTK_DB=hosted`:** the only way to reach Neon. Without it everything stays local, and the tests refuse to start. TLS required; the direct endpoint is preferred over the pooler.
