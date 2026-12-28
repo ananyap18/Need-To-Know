@@ -1,0 +1,46 @@
+[
+  {
+    "model": "ollama:granite4:3b",
+    "usable": 1.0,
+    "criteria": [
+      {
+        "criterion": "correct",
+        "labels": 50,
+        "agreement": 0.76,
+        "kappa": 0.48,
+        "false_passes": 5,
+        "false_fails": 7
+      },
+      {
+        "criterion": "grounded",
+        "labels": 50,
+        "agreement": 0.66,
+        "kappa": 0.206,
+        "false_passes": 4,
+        "false_fails": 13
+      }
+    ],
+    "disagreements": [
+      "l02",
+      "l03",
+      "l04",
+      "l05",
+      "l06",
+      "l08",
+      "l10",
+      "l11",
+      "l16",
+      "l21",
+      "l25",
+      "l35",
+      "l38",
+      "l40",
+      "l42",
+      "l43",
+      "l45",
+      "l47",
+      "l48",
+      "l49"
+    ]
+  }
+]

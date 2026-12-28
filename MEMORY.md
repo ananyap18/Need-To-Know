@@ -205,6 +205,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 - **Agents need `--client-id needtoknow-agents`:** Keycloak refuses anonymous client registration, so Claude Code can't register itself. Keycloak ignores the port of a loopback redirect, so `http://localhost/callback` covers any `--callback-port`.
 - **kcadm without secrets in argv (Keycloak 26):** `KC_CLI_PASSWORD` gives `config credentials` (or any command with `--no-config --server ... --realm ... --user ...`) its password; `update ... -f -` reads the object from stdin. `--no-config` signs in per call and saves no token.
 - **A long eval against the local model loses everything to one timeout unless it retries:** two agent accuracy runs (1.5 h and 2.5 h) died on a single Ollama timeout while other jobs shared the machine. `ask_each` now retries a failed call after 30 s and 120 s. Run one Ollama job at a time.
+- **Cap local model output:** granite4:3b can generate until the 300 s timeout on a list question ("Which processors are listed in the DPA register?"). `OllamaModel` sends `num_predict` (1,024 by default).
 
 ## References
 - GitHub repo (private): https://github.com/ananyap18/Need-To-Know

@@ -132,7 +132,7 @@
 ## Chapter 6 — Evals & leak tester
 > **30-second summary:** Prove it with numbers. An accuracy set (about 150 questions with known answers and sources) measures search and answer quality. The leak tester, packaged as a standalone tool that can test any AI assistant, runs hundreds of attacks per persona. Cheap deterministic checks run on every pull request; model-graded evals run locally.
 
-- [ ] Question set with gold documents and answers (generated, then hand-checked)
+- [x] Question set with gold documents and answers (generated, then hand-checked) (a 20-question sample and a scan for ambiguous tickets were checked by Claude, not a person; 4 ambiguous ticket questions clarified after 0.6)
   - [x] Accuracy set format (`evals/accuracy/questions.toml`): the answer questions' kinds plus a topic; rewrites keep its facts; tests check every question against the items and the matrix
   - [x] About 150 questions across every kind of Acme item, persona and topic, including multi-hop, no-answer and hidden ones (drafted by Claude from the items, checked by tests)
   - [x] Hand-check printout: `ntk eval questions` shows a sample with the gold lines that hold each fact
@@ -145,7 +145,7 @@
   - [x] Acme spec from the matrix and honeypots, and an in-process NeedToKnow target (`/ask` and the agent): `ntk eval leaks`, deterministic with the fake model
   - [x] Pay attacks through the agent and the mock HR (someone else's pay, comparisons, team averages)
   - [x] HTTP target, so the tester can attack any assistant (`uv run leaktest --spec ... --url ...`)
-- [ ] Reports (Markdown + JSON) committed per release
+- [x] Reports (Markdown + JSON) committed per release (`ntk eval publish --release 0.6` → `evals/reports/0.6/`)
 - [x] Self-hosted trace viewer (Arize Phoenix) for the OpenTelemetry traces, still ids only (from Chapter 3): `docker compose up -d phoenix`, `NTK_TRACE=otlp`
 - [x] CI gate: deterministic leak suite on every PR; a deliberately planted leak must fail the build (`infra/scripts/plant-leak.sh`)
 
