@@ -1,5 +1,7 @@
 """Settings that guard where users' tokens, traces and database connections may go."""
 
+from typing import Literal
+
 import pytest
 from psycopg.conninfo import conninfo_to_dict
 from pydantic import SecretStr, ValidationError
@@ -45,7 +47,7 @@ def test_hosted_connections_use_the_url_and_require_tls() -> None:
         ntk_db="hosted",
         database_url=SecretStr(HOSTED),
         database_url_unpooled=SecretStr(""),
-        ntk_api_db_password=SecretStr("api-pw"),
+        ntk_hosted_api_db_password=SecretStr("api-pw"),
     )
     admin = conninfo_to_dict(s.admin_conninfo())
     assert admin == {
@@ -82,3 +84,29 @@ def test_hosted_without_a_url_fails_clearly() -> None:
         Settings(
             ntk_db="hosted", database_url=SecretStr(""), database_url_unpooled=SecretStr("")
         ).admin_conninfo()
+
+
+def _password_of(settings: Settings) -> str | None:
+    conninfo = settings.api_conninfo()
+    return str(conninfo_to_dict(conninfo)["password"]) if conninfo else None
+
+
+@pytest.mark.parametrize(
+    ("ntk_db", "hosted_password", "expected"),
+    [
+        ("local", "hosted-pw", "local-pw"),
+        ("hosted", "hosted-pw", "hosted-pw"),
+        ("hosted", "", None),  # never falls back to the local password
+    ],
+)
+def test_the_hosted_api_login_has_its_own_password(
+    ntk_db: Literal["local", "hosted"], hosted_password: str, expected: str | None
+) -> None:
+    settings = Settings(
+        ntk_db=ntk_db,
+        database_url=SecretStr(HOSTED),
+        database_url_unpooled=SecretStr(""),
+        ntk_api_db_password=SecretStr("local-pw"),
+        ntk_hosted_api_db_password=SecretStr(hosted_password),
+    )
+    assert _password_of(settings) == expected

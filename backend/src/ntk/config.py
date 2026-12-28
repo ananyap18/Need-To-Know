@@ -74,6 +74,8 @@ class Settings(BaseSettings):
     # applies (migration 0009). Its password is set with `ntk db api-password`.
     ntk_api_db_user: str = "ntk_api"
     ntk_api_db_password: SecretStr = SecretStr("")
+    # The same login on the hosted database has its own password: NTK_DB=hosted uses this one.
+    ntk_hosted_api_db_password: SecretStr = SecretStr("")
     # Signs the chat turns clients send back for follow-up questions (ntk.agent.history).
     ntk_history_key: SecretStr = SecretStr("")
     # Tracing (ntk.tracing): "off", "console", or "otlp" to send them to a viewer (Phoenix).
@@ -146,12 +148,23 @@ class Settings(BaseSettings):
         url = self._hosted_url()
         return unquote(url.username or ""), unquote(url.password) if url.password else None
 
+    @property
+    def api_db_password_name(self) -> str:
+        """The setting that holds the API login's password for this database."""
+        return "NTK_API_DB_PASSWORD" if self.ntk_db == "local" else "NTK_HOSTED_API_DB_PASSWORD"
+
+    def api_db_password(self) -> str:
+        """The API login's password for this database (local or hosted); never print it."""
+        if self.ntk_db == "local":
+            return self.ntk_api_db_password.get_secret_value()
+        return self.ntk_hosted_api_db_password.get_secret_value()
+
     def api_conninfo(self, dbname: str | None = None) -> str | None:
         """Connection string for the API's login role, or None if its password isn't set.
 
         It contains the password: pass it straight to `connect`, never log or print it.
         """
-        password = self.ntk_api_db_password.get_secret_value()
+        password = self.api_db_password()
         if not password:
             return None
         return make_conninfo(**self._server(dbname), user=self.ntk_api_db_user, password=password)

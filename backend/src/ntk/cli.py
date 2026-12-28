@@ -590,16 +590,16 @@ def _db_api_password(args: argparse.Namespace) -> int:
     from ntk.api.db import set_password_statement
 
     settings = get_settings()
-    password = settings.ntk_api_db_password.get_secret_value()
+    password = settings.api_db_password()
+    name = settings.api_db_password_name
     if not password:
         print(
-            "NTK_API_DB_PASSWORD is not in .env: run infra/scripts/make-env.sh --add-missing",
-            file=sys.stderr,
+            f"{name} is not in .env: run infra/scripts/make-env.sh --add-missing", file=sys.stderr
         )
         return 1
     with psycopg.connect(settings.admin_conninfo(), autocommit=True) as conn:
         conn.execute(set_password_statement(settings.ntk_api_db_user, password))
-    print(f"Set the password of {settings.ntk_api_db_user} from .env (not shown).")
+    print(f"Set the password of {settings.ntk_api_db_user} from {name} (not shown).")
     return 0
 
 
@@ -733,7 +733,8 @@ def build_parser() -> argparse.ArgumentParser:
     db = commands.add_parser("db", help="database setup (admin only)")
     db_commands = db.add_subparsers(dest="db_command", required=True)
     pw = db_commands.add_parser(
-        "api-password", help="set the API login's password from NTK_API_DB_PASSWORD in .env"
+        "api-password",
+        help="set the API login's password from .env (with NTK_DB=hosted: the hosted one)",
     )
     pw.set_defaults(run=_db_api_password)
 
