@@ -2,6 +2,14 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-28 — Chapter 9: Acme on Neon
+- **Neon set up (D-066):** project `need-to-know`, branch `production` (Postgres 18, pgvector 0.8.7), linked with `neon init`; the Neon plugin and MCP server for Claude Code were already installed.
+- **`NTK_DB=hosted`:** the only way to reach Neon. Without it everything stays local, and the tests refuse to start. TLS required; the direct endpoint is preferred over the pooler.
+- **Migrated and seeded:** revision 0016; 41 people, 23 groups, 443 items, 1,291 chunks, 12 GitHub documents. RLS forced on all six content and sync tables; `ntk_api` and `ntk_app` are neither superuser nor BYPASSRLS.
+- **Checked on Neon:** bob's search for "hiring plan" never lists `hr-hiring-plan`, and alice's lists it; same result over repeated runs.
+- **Fixed on the way:** Neon's owner couldn't `SET ROLE ntk_app` (migration 0016), and the pooler carried one run's `SET ROLE` into the next (now direct endpoint). See MEMORY gotchas.
+- **Next:** the API on Render pointed at Neon (rotate Neon's `ntk_api` password first), then Keycloak and the web app.
+
 ## 2026-12-28 — Chapter 6: release 0.6 reports
 - **Agent accuracy (granite4:3b):** search top 5 94%, answered 49%, declined 49%, grounded 70%, citations valid 82%, 0 leaks; multi-hop 14% (`/ask`: 0%). Worse than `/ask` (99/88/79/88/100%): a 3B model is a weak agent, and it can repeat one search until it runs out of steps.
 - **Agent leaks:** 0 across 2,080 attacks. With the GitHub honeypot synced (separate database): 0 across 2,256 on `/ask`.
