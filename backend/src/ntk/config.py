@@ -76,6 +76,8 @@ class Settings(BaseSettings):
     ntk_api_db_password: SecretStr = SecretStr("")
     # The same login on the hosted database has its own password: NTK_DB=hosted uses this one.
     ntk_hosted_api_db_password: SecretStr = SecretStr("")
+    # The hosted Keycloak's own database login (`ntk db keycloak`); it can't reach NeedToKnow's.
+    hosted_keycloak_db_password: SecretStr = SecretStr("")
     # Signs the chat turns clients send back for follow-up questions (ntk.agent.history).
     ntk_history_key: SecretStr = SecretStr("")
     # Tracing (ntk.tracing): "off", "console", or "otlp" to send them to a viewer (Phoenix).
