@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-28 — Chapter 9: Keycloak ready for Render (D-067)
+- **Neon:** a `keycloak` database and login (`ntk db keycloak`). NeedToKnow's database now grants CONNECT to `ntk_api` only (plus the owner and Neon's roles), and the `keycloak` login is refused there; checked.
+- **Image:** `infra/keycloak/Dockerfile`, production mode, prebuilt for Postgres, with the hosted realm. Its first start created Keycloak's tables on Neon and imported Acme (41 users) with the hosted secrets; a temporary `admin` exists.
+- **Checked at Render's limits (512 MB, 0.1 CPU):** a wake takes about 3 minutes at about 420 MB. Example tokens for bob and alice: the web client's carry the audiences `needtoknow-api` and `mock-hr` and the users' groups, the agents client's only `needtoknow-mcp`; the web client uses the hosted secret.
+- **`render.yaml`:** the `needtoknow-keycloak` service; the API's `KEYCLOAK_URL` points at it.
+- **Next:** sync the Blueprint in Render and enter Keycloak's four secrets; then the web app on Vercel, which also gives `APP_URL` its real value.
+
 ## 2026-12-28 — Chapter 9: API ready for Render on Neon
 - **Rotated:** Neon's `ntk_api` now has its own password (`NTK_HOSTED_API_DB_PASSWORD`, generated, never shown); the old one, shared with local, is refused there.
 - **Fixed before it shipped:** the API image couldn't write its model cache, so its first search would have failed on Render. The models are now part of the image, so a sleeping service wakes without downloading.
