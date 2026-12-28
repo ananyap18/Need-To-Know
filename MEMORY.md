@@ -220,7 +220,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 ## References
 - GitHub repo (private): https://github.com/ananyap18/Need-To-Know
 - Live API on Render (free plan, sleeps after 15 min idle): https://needtoknow-api.onrender.com/health
-- Render didn't apply new `envVars` from `render.yaml` on a merge deploy: after changing them, sync the Blueprint (Blueprints → Manual Sync) or add them in the dashboard.
+- **The Render Blueprint (`exs-dciiavifngtc73e22ctg`) was still linked to `chapter-0-foundations`** on 2026-12-28, though the service deployed `main`: that's why `render.yaml` changes never applied. A sync from the old branch would move the API back to it. Keep the Blueprint's branch on `main` (Blueprint → Settings), and check the commit a sync names before approving.
 - Render service `needtoknow-api`: `srv-dciib0uk1f9s73b4ftng` (settings: https://dashboard.render.com/web/srv-dciib0uk1f9s73b4ftng/env)
 
 ## Glossary
