@@ -217,6 +217,7 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 ## References
 - GitHub repo (private): https://github.com/ananyap18/Need-To-Know
 - Live API on Render (free plan, sleeps after 15 min idle): https://needtoknow-api.onrender.com/health
+- Render didn't apply new `envVars` from `render.yaml` on a merge deploy: after changing them, sync the Blueprint (Blueprints → Manual Sync) or add them in the dashboard.
 - Render service `needtoknow-api`: `srv-dciib0uk1f9s73b4ftng` (settings: https://dashboard.render.com/web/srv-dciib0uk1f9s73b4ftng/env)
 
 ## Glossary
