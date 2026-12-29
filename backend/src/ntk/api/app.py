@@ -30,7 +30,7 @@ import ntk
 from ntk.acl.admin import NotAdmin, explain_for_admin
 from ntk.acl.resolver import Principal, UnknownDocument, UnknownUser
 from ntk.agent.history import MAX_TOKEN, MAX_TURNS, sign, verify
-from ntk.agent.hr import Fetch, HrClient, urllib_fetch
+from ntk.agent.hr import Fetch, HrClient, urllib_fetch, wake
 from ntk.agent.loop import AgentResult, run_agent
 from ntk.agent.tools import ToolContext
 from ntk.answer.answer import NO_ANSWER, Answer, Citation, answer
@@ -187,6 +187,8 @@ def create_app(
         version=ntk.__version__,
         summary="Permission-aware AI search with a built-in leak tester.",
     )
+    if hr_fetch is None:
+        wake(settings.hr_base_url)  # a hosted HR sleeps when idle; local HR is left alone
 
     @lru_cache(maxsize=1)
     def default_resolver() -> KeyResolver:

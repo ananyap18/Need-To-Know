@@ -6,6 +6,8 @@ is cached here: every lookup asks HR again, so a changed reporting line counts a
 """
 
 import json
+import logging
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -40,6 +42,37 @@ def urllib_fetch(timeout: float = 10.0) -> Fetch:
             raise HrUnavailable(f"can't reach HR ({type(e).__name__})") from e
 
     return fetch
+
+
+log = logging.getLogger(__name__)
+
+# How long a wake-up call waits: a sleeping free-plan HR service can take a minute or more.
+WAKE_TIMEOUT = 180.0
+
+
+def wake(base_url: str, get: Callable[[str], object] | None = None) -> threading.Thread | None:
+    """Ask a hosted HR for `/health` in the background, so it's awake by the first pay question.
+
+    Free hosts put idle services to sleep, and a pay lookup gives HR only 10 seconds. Only for
+    https (hosted) addresses; no token or user is sent, and any failure is ignored.
+    """
+    if urllib.parse.urlsplit(base_url).scheme != "https":
+        return None
+    url = f"{base_url.rstrip('/')}/health"
+
+    def default_get(target: str) -> object:
+        with NO_REDIRECTS.open(target, timeout=WAKE_TIMEOUT) as response:
+            return response.status
+
+    def run() -> None:
+        try:
+            (get or default_get)(url)
+        except Exception as e:  # best effort: a pay lookup reports HR down on its own
+            log.info("couldn't wake HR (%s)", type(e).__name__)
+
+    thread = threading.Thread(target=run, name="wake-hr", daemon=True)
+    thread.start()
+    return thread
 
 
 @dataclass(frozen=True)
