@@ -9,6 +9,13 @@ export type Tokens = { access: string; refresh: string; refreshExpiresIn: number
 const endpoint = (c: Config, name: string) =>
   `${c.keycloakUrl}/realms/${c.realm}/protocol/openid-connect/${name}`;
 
+/**
+ * How long a token request (sign-in code, refresh) may take. Long, because the hosted Keycloak
+ * sleeps on a free plan: right after a wake, at 0.1 CPU, exchanging a code took over 10 s, and
+ * a 10 s limit turned the first sign-in after every wake into "Sign-in didn't work".
+ */
+export const TOKEN_TIMEOUT_MS = 45_000;
+
 export const callbackUrl = (c: Config) => `${c.appUrl}/api/auth/callback`;
 
 export const randomToken = () => randomBytes(32).toString("base64url");
@@ -36,7 +43,7 @@ async function tokenRequest(c: Config, form: Record<string, string>, f: Fetch): 
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: c.clientId, client_secret: c.clientSecret, ...form }),
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
     cache: "no-store",
   });
 }
