@@ -37,6 +37,8 @@ services:
         generateValue: true
       - key: KEYCLOAK_URL # the hosted Keycloak below: the issuer of the tokens the API accepts
         value: https://needtoknow-keycloak.onrender.com
+      - key: HR_BASE_URL # the mock HR service below, for the agent's pay lookups (D-049)
+        value: https://needtoknow-mockhr.onrender.com
 
   # Keycloak (sign-in) on the free plan. Its data lives in its own `keycloak` database on Neon
   # (`NTK_DB=hosted uv run ntk db keycloak`), so sleeping loses nothing. Values: .env's HOSTED_*.
@@ -74,3 +76,27 @@ services:
         sync: false
       - key: APP_URL # the web app's address, filled into the realm at import (D-064)
         value: https://need-to-know-iota.vercel.app
+
+  # The mock HR service (pay, its own permission rules) on the free plan. It checks each
+  # user's own Keycloak token; no database and no secrets. The API wakes it when it starts.
+  - type: web
+    name: needtoknow-mockhr
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./infra/mockhr/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - infra/mockhr/**
+        - backend/src/mockhr/**
+        - backend/uv.lock
+        - data/acme/org.toml
+        - render.yaml
+    envVars:
+      - key: MOCKHR_ISSUER # tokens from the hosted Keycloak only
+        value: https://needtoknow-keycloak.onrender.com/realms/acme
+      - key: MOCKHR_JWKS_URL
+        value: https://needtoknow-keycloak.onrender.com/realms/acme/protocol/openid-connect/certs
