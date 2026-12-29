@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapters 0-8 done; Chapter 9 in progress (live demo works; mock HR, history scan and going public left) · Live at https://need-to-know-iota.vercel.app · **Repo:** private until the demo works (made public in Chapter 9)
+**Status:** Chapters 0-8 done; Chapter 9 in progress (live demo works; only hosting mock HR left) · Live at https://need-to-know-iota.vercel.app · **Repo:** public since 2026-12-29
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -189,7 +189,7 @@
 - [x] Deploy on every merge to `main` (Render after CI passes, Vercel's production branch); seeded demo data (Neon); free uptime check (`.github/workflows/uptime.yml`, D-068)
 - [x] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
 - [x] `set-user-password.sh` passes passwords to `kcadm` on its command line (visible to `ps` while it runs): feed them through stdin or a config file
-- [ ] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead)
+- [x] Full-history gitleaks scan + manual review, then make the repo public (with the user's go-ahead): 246 commits on every branch, 0 findings; public on 2026-12-29
 
 **Done when:** the public URL runs the full demo and the history scan is clean.
 
