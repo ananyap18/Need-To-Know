@@ -2,6 +2,14 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-29 — Chapter 9: the live demo works
+- **Vercel:** the user set the web app's seven settings (`APP_URL` the Vercel address, the hosted Keycloak and API, the `HOSTED_` client and session secrets) and redeployed.
+- **Checked live, in a real browser:** bob and alice got throwaway passwords through the hosted Keycloak's admin API (D-042), signed in on https://need-to-know-iota.vercel.app, and asked "hiring plan". bob's sources were four all-hands notes, with no `hr-hiring-plan`; alice's were `hr-hiring-plan`. Both passwords removed afterwards (none left).
+- **Permanent admin:** `infra/scripts/hosted-keycloak-admin.py` made `ntk-admin` in the master realm with a generated password (`HOSTED_KC_ADMIN_PASSWORD`, never shown), checked it signs in on its own and sees acme's 41 users, then deleted the bootstrap `admin`. A second run signs in as `ntk-admin` and changes nothing.
+- **Uptime (D-068):** `.github/workflows/uptime.yml` checks the API, Keycloak and the web app every 6 hours. Render deploys `main` after CI passes and Vercel's production branch is `main`, so every merge deploys.
+- **Not done:** the mock HR service isn't hosted, so pay questions can't be answered live.
+- **Next:** the PR to `main` (the user's OK to merge), the full-history gitleaks scan, then making the repo public (the user's go-ahead). Then decide whether to host mock HR.
+
 ## 2026-12-28 — Chapter 9: Keycloak ready for Render (D-067)
 - **Neon:** a `keycloak` database and login (`ntk db keycloak`). NeedToKnow's database now grants CONNECT to `ntk_api` only (plus the owner and Neon's roles), and the `keycloak` login is refused there; checked.
 - **Image:** `infra/keycloak/Dockerfile`, production mode, prebuilt for Postgres, with the hosted realm. Its first start created Keycloak's tables on Neon and imported Acme (41 users) with the hosted secrets; a temporary `admin` exists.
