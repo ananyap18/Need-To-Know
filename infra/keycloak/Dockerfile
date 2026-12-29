@@ -14,7 +14,11 @@ COPY --from=build /opt/keycloak/ /opt/keycloak/
 COPY hosted/acme-realm.json /opt/keycloak/data/import/acme-realm.json
 # Behind Render's TLS proxy: plain HTTP inside, the public https address in tokens.
 # Health is served on the main port (Render checks only that one): /health/ready.
-ENV KC_HTTP_ENABLED=true \
+# One instance only: a local cache, not the default cluster. Clustered, it looked for peers
+# every 5 seconds (JGroups warnings), and sign-in codes and login sessions lived in a
+# distributed cache; the first sign-ins after a start failed.
+ENV KC_CACHE=local \
+    KC_HTTP_ENABLED=true \
     KC_HTTP_PORT=8080 \
     KC_PROXY_HEADERS=xforwarded \
     MALLOC_ARENA_MAX=2 \
