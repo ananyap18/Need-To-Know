@@ -9,7 +9,8 @@ The project diary: newest entry first, one entry per working session. (`MEMORY.m
 - **`render.yaml`:** the `needtoknow-keycloak` service; the API's `KEYCLOAK_URL` points at it.
 - **Live on Render:** the Blueprint was still linked to `chapter-0-foundations`; the user moved it to `main` and synced (creating `needtoknow-keycloak`, adding the API's `KEYCLOAK_URL`). Its first deploy failed without the four secrets, as expected; after the user entered them it serves the realm at https://needtoknow-keycloak.onrender.com.
 - **Checked live:** tokens from the hosted Keycloak carry its https issuer; bob's and alice's web tokens have the audiences `needtoknow-api` and `mock-hr` and their groups, the agents client's only `needtoknow-mcp`; the web client uses the hosted secret; `/health/ready` answers.
-- **Next:** the web app on Vercel (gives `APP_URL` its real value), then a signed-in search end to end against the hosted API. Replace the temporary `admin` with a permanent one.
+- **Web app on Vercel:** project `need-to-know` (root `frontend`, Production only), https://need-to-know-iota.vercel.app; Keycloak's web client points there (admin API), and `render.yaml`'s `APP_URL` too. The user must set Vercel's `APP_URL` to that address and redeploy. Vercel CLI (npx, signed in), plugin and MCP server (needs `/mcp` sign-in) are set up.
+- **Next:** check sign-in and a search end to end on the live site (bob must not see `hr-hiring-plan`, alice must); a permanent Keycloak admin in place of the temporary `admin`; merge `chapter-9-deploy` (docs and the Vercel address) to `main`; uptime check; full-history gitleaks scan; then make the repo public (the user's go-ahead).
 
 ## 2026-12-28 — Chapter 9: API ready for Render on Neon
 - **Rotated:** Neon's `ntk_api` now has its own password (`NTK_HOSTED_API_DB_PASSWORD`, generated, never shown); the old one, shared with local, is refused there.
