@@ -1,0 +1,7 @@
+# Built from the repo root: send only what the Dockerfile copies.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/src/mockhr/
+!data/acme/org.toml
+**/__pycache__
