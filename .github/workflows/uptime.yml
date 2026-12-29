@@ -1,0 +1,37 @@
+name: Uptime
+
+# Checks the live demo every 6 hours (and on demand). Render's free services sleep after 15 idle
+# minutes and take about 3 minutes to wake, so each check waits up to 6 minutes. Every 6 hours
+# keeps the cost small: a few CI minutes a run, and about 15 awake minutes per service on Render.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  live:
+    name: Live demo answers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        url:
+          - https://needtoknow-api.onrender.com/health # GET only: HEAD gets a 405
+          - https://needtoknow-keycloak.onrender.com/realms/acme
+          - https://need-to-know-iota.vercel.app/
+    steps:
+      - name: GET ${{ matrix.url }}
+        env:
+          URL: ${{ matrix.url }}
+        run: |
+          for attempt in $(seq 1 12); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$URL" || true)
+            echo "attempt $attempt: $code"
+            [ "$code" = 200 ] && exit 0
+            sleep 30
+          done
+          echo "::error::$URL did not answer 200 within 6 minutes"
+          exit 1
