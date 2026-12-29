@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-29 — Chapter 9: merged and public
+- **Merged:** PR #11 (`ed420b6`, all checks green, with the user's OK). Render redeployed Keycloak (`render.yaml` changed) and Vercel deployed `main`; the API's paths didn't change, so it kept its build.
+- **Public:** with the user's go-ahead, after the full-history scan (gitleaks: 246 commits on every branch, 0 findings; a manual search for passwords, tokens, keys, connection strings and Neon hosts found only a test's fake password, digests and hashes). Commit author emails include a personal address; the user chose to go public as is.
+- **Uptime:** run by hand on `main`; the API, Keycloak and the web app all answered.
+- **Checked live again after the merge:** bob doesn't see `hr-hiring-plan`, alice does. The first two tries failed with "Sign-in didn't work" while Keycloak was just restarted by the deploy; a traced sign-in a few minutes later went through, and so did the full check. See MEMORY gotchas.
+- **Next:** host the mock HR service (the last open Chapter 9 box), then Chapter 10.
+
 ## 2026-12-29 — Chapter 9: the live demo works
 - **Vercel:** the user set the web app's seven settings (`APP_URL` the Vercel address, the hosted Keycloak and API, the `HOSTED_` client and session secrets) and redeployed.
 - **Checked live, in a real browser:** bob and alice got throwaway passwords through the hosted Keycloak's admin API (D-042), signed in on https://need-to-know-iota.vercel.app, and asked "hiring plan". bob's sources were four all-hands notes, with no `hr-hiring-plan`; alice's were `hr-hiring-plan`. Both passwords removed afterwards (none left).
