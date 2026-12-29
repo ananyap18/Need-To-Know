@@ -64,11 +64,13 @@ services:
         value: keycloak
       - key: KC_DB_PASSWORD # HOSTED_KEYCLOAK_DB_PASSWORD
         sync: false
-      - key: KC_BOOTSTRAP_ADMIN_USERNAME # a temporary admin, created on the first start only
+      # A temporary admin, created only when the master realm is first made; deleted on
+      # 2026-12-29 for the permanent ntk-admin (infra/scripts/hosted-keycloak-admin.py).
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME
         value: admin
       - key: KC_BOOTSTRAP_ADMIN_PASSWORD # HOSTED_KC_BOOTSTRAP_ADMIN_PASSWORD
         sync: false
       - key: KEYCLOAK_CLIENT_SECRET # HOSTED_KEYCLOAK_CLIENT_SECRET, filled into the realm at import
         sync: false
       - key: APP_URL # the web app's address, filled into the realm at import (D-064)
-        value: https://needtoknow-web.invalid
+        value: https://need-to-know-iota.vercel.app

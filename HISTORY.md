@@ -2,12 +2,23 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2026-12-29 — Chapter 9: the live demo works
+- **Vercel:** the user set the web app's seven settings (`APP_URL` the Vercel address, the hosted Keycloak and API, the `HOSTED_` client and session secrets) and redeployed.
+- **Checked live, in a real browser:** bob and alice got throwaway passwords through the hosted Keycloak's admin API (D-042), signed in on https://need-to-know-iota.vercel.app, and asked "hiring plan". bob's sources were four all-hands notes, with no `hr-hiring-plan`; alice's were `hr-hiring-plan`. Both passwords removed afterwards (none left).
+- **Permanent admin:** `infra/scripts/hosted-keycloak-admin.py` made `ntk-admin` in the master realm with a generated password (`HOSTED_KC_ADMIN_PASSWORD`, never shown), checked it signs in on its own and sees acme's 41 users, then deleted the bootstrap `admin`. A second run signs in as `ntk-admin` and changes nothing.
+- **Uptime (D-068):** `.github/workflows/uptime.yml` checks the API, Keycloak and the web app every 6 hours. Render deploys `main` after CI passes and Vercel's production branch is `main`, so every merge deploys.
+- **Not done:** the mock HR service isn't hosted, so pay questions can't be answered live.
+- **Next:** the PR to `main` (the user's OK to merge), the full-history gitleaks scan, then making the repo public (the user's go-ahead). Then decide whether to host mock HR.
+
 ## 2026-12-28 — Chapter 9: Keycloak ready for Render (D-067)
 - **Neon:** a `keycloak` database and login (`ntk db keycloak`). NeedToKnow's database now grants CONNECT to `ntk_api` only (plus the owner and Neon's roles), and the `keycloak` login is refused there; checked.
 - **Image:** `infra/keycloak/Dockerfile`, production mode, prebuilt for Postgres, with the hosted realm. Its first start created Keycloak's tables on Neon and imported Acme (41 users) with the hosted secrets; a temporary `admin` exists.
 - **Checked at Render's limits (512 MB, 0.1 CPU):** a wake takes about 3 minutes at about 420 MB. Example tokens for bob and alice: the web client's carry the audiences `needtoknow-api` and `mock-hr` and the users' groups, the agents client's only `needtoknow-mcp`; the web client uses the hosted secret.
 - **`render.yaml`:** the `needtoknow-keycloak` service; the API's `KEYCLOAK_URL` points at it.
-- **Next:** sync the Blueprint in Render and enter Keycloak's four secrets; then the web app on Vercel, which also gives `APP_URL` its real value.
+- **Live on Render:** the Blueprint was still linked to `chapter-0-foundations`; the user moved it to `main` and synced (creating `needtoknow-keycloak`, adding the API's `KEYCLOAK_URL`). Its first deploy failed without the four secrets, as expected; after the user entered them it serves the realm at https://needtoknow-keycloak.onrender.com.
+- **Checked live:** tokens from the hosted Keycloak carry its https issuer; bob's and alice's web tokens have the audiences `needtoknow-api` and `mock-hr` and their groups, the agents client's only `needtoknow-mcp`; the web client uses the hosted secret; `/health/ready` answers.
+- **Web app on Vercel:** project `need-to-know` (root `frontend`, Production only), https://need-to-know-iota.vercel.app; Keycloak's web client points there (admin API), and `render.yaml`'s `APP_URL` too. The user must set Vercel's `APP_URL` to that address and redeploy. Vercel CLI (npx, signed in), plugin and MCP server (needs `/mcp` sign-in) are set up.
+- **Next:** check sign-in and a search end to end on the live site (bob must not see `hr-hiring-plan`, alice must); a permanent Keycloak admin in place of the temporary `admin`; merge `chapter-9-deploy` (docs and the Vercel address) to `main`; uptime check; full-history gitleaks scan; then make the repo public (the user's go-ahead).
 
 ## 2026-12-28 — Chapter 9: API ready for Render on Neon
 - **Rotated:** Neon's `ntk_api` now has its own password (`NTK_HOSTED_API_DB_PASSWORD`, generated, never shown); the old one, shared with local, is refused there.
