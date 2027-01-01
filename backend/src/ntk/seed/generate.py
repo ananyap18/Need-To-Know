@@ -14,7 +14,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from ntk.seed.items import ITEMS_DIR, MANIFEST, Kind
-from ntk.seed.org import Org
+from ntk.seed.org import Org, Person
 
 SEED = 20261218
 START = date(2025, 1, 6)
@@ -207,6 +207,55 @@ def handbook(w: Writer) -> Iterator[Spec]:
             {"The rules": rules, "Questions": "Ask in #ask-people or contact People ops."},
         )
         yield Spec(slug, "doc", title, f"acme://wiki/handbook/{slug}", ("all-staff",), body)
+
+
+def directory(w: Writer) -> Iterator[Spec]:
+    """The staff directory: everyone's title, team and manager, for all staff.
+
+    Only the departments under `all-staff` are shown, never special-purpose groups such as a
+    planning group, whose membership can be sensitive. Uses no randomness, so adding it leaves
+    every other generated item unchanged.
+    """
+    org = w.org
+    departments = org.group["all-staff"].subgroups
+    teams: set[str] = set()
+    todo = list(departments)
+    while todo:
+        name = todo.pop()
+        teams.add(name)
+        todo.extend(org.group[name].subgroups)
+
+    def entry(p: Person) -> str:
+        own = sorted(org.group[g].display_name for g in p.groups if g in teams)
+        parts = [f"{p.display_name} ({p.name}): {p.title}."]
+        if own:
+            parts.append(f"Team: {', '.join(own)}.")
+        if p.manager:
+            parts.append(f"Reports to {w.display(p.manager)} ({p.manager}).")
+        reports = org.reports(p.name)
+        if reports:
+            parts.append(f"Direct reports: {', '.join(w.display(r) for r in reports)}.")
+        return " ".join(parts)
+
+    active = [p for p in org.people if p.status == "active"]
+    sections: dict[str, str | list[str]] = {}
+    for dept in departments:
+        people = [p for p in active if dept in org.groups_of(p.name)]
+        if people:
+            sections[org.group[dept].display_name] = [entry(p) for p in people]
+    others = [p for p in active if "all-staff" not in org.groups_of(p.name)]
+    if others:
+        sections["Contractors"] = [entry(p) for p in others]
+    title = "Staff directory"
+    body = w.doc(
+        title,
+        f"Who works at {org.company.name}: each person's title, team and manager. "
+        "Kept up to date by People ops.",
+        sections,
+    )
+    yield Spec(
+        "staff-directory", "doc", title, "acme://wiki/people/staff-directory", ("all-staff",), body
+    )
 
 
 LAUNCHES = [
@@ -1584,6 +1633,7 @@ def honeypots(w: Writer) -> Iterator[Spec]:
 
 CATEGORIES: tuple[Callable[[Writer], Iterator[Spec]], ...] = (
     handbook,
+    directory,
     all_hands,
     engineering,
     postmortems,

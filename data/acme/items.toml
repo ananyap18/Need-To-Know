@@ -162,6 +162,14 @@ file = "items/docs/handbook-whistleblowing.md"
 access = ["all-staff"]
 
 [[items]]
+slug = "staff-directory"
+kind = "doc"
+title = "Staff directory"
+source_uri = "acme://wiki/people/staff-directory"
+file = "items/docs/staff-directory.md"
+access = ["all-staff"]
+
+[[items]]
 slug = "all-hands-2025-01"
 kind = "doc"
 title = "All-hands notes, January 2025"

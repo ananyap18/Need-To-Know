@@ -20,6 +20,7 @@ from ntk.seed.rewriter import (
     split_sections,
 )
 from ntk.seed.rewrites import (
+    KEPT_AS_WRITTEN,
     REWRITABLE_KINDS,
     Checks,
     Record,
@@ -202,6 +203,11 @@ def test_the_next_run_skips_items_whose_source_is_unchanged(tmp_path: Path) -> N
     assert pending(manifest, store, force=True) == list(manifest.items)
 
 
+def test_items_kept_as_written_are_never_sent_to_the_model(tmp_path: Path) -> None:
+    manifest, store = build(tmp_path, spec(), spec("staff-directory"))
+    assert [i.slug for i in pending(manifest, store, force=True)] == ["travel-notes"]
+
+
 def test_a_changed_source_is_asked_again_and_the_old_rewrite_is_not_used(tmp_path: Path) -> None:
     manifest, store = build(tmp_path, spec())
     run(store, manifest, FakeModel(expand))
@@ -329,7 +335,11 @@ def test_the_committed_rewrites_are_current_and_pass_every_check() -> None:
 
 def test_every_document_and_ticket_has_been_rewritten_or_has_a_recorded_reason() -> None:
     records = RewriteStore().records
-    asked = [i.slug for i in MANIFEST.items if i.kind in REWRITABLE_KINDS]
+    asked = [
+        i.slug
+        for i in MANIFEST.items
+        if i.kind in REWRITABLE_KINDS and i.slug not in KEPT_AS_WRITTEN
+    ]
     assert [s for s in asked if s not in records] == [], "run `uv run ntk rewrite`"
     assert not [s for s, r in records.items() if r.status == "fallback" and not r.reason]
 
