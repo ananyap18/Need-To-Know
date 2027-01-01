@@ -2,6 +2,11 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2027-01-01 — Chapter 10: README
+- **What:** the README now leads with the live demo and the shared logins (what to ask as bob and alice), a simpler architecture diagram with the five places permissions are checked, the 0.6 results plus speed (RLS 0.36 → 2.5 ms, search ~140 ms, GitHub removal ≤ 0.07 s), a design-decisions table linking MEMORY, how to run it (with the fake model if there's no Ollama), the layout and status.
+- **Found:** there's no LICENSE file; the user picks one.
+- **Next:** license, demo video, write-up, resume line.
+
 ## 2027-01-01 — Chapter 10: visitors can sign in; a staff directory
 - **Shared demo accounts (D-070):** the user chose published passwords over GitHub sign-in or video only. bob and alice now sign in with `acme-demo`, shown on the landing page. Before that, `hosted-demo-accounts.py --check` showed a visitor signed in as bob could have changed his password in the account console. The script switched that off, with the sign-in actions that change an account and the brute-force lockout; a second run reports every item in place.
 - **Staff directory (D-071):** "who is bob's manager?" found nothing because reporting lines were only in `org.toml`. The generator now writes a directory for all staff (titles, teams, managers, reports; no special-purpose groups), left out of model rewrites. No other item changed. `ntk seed --add-new` adds it to the hosted database without a reload.
