@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { Explanation, Principal } from "@/lib/explain";
+import { AppHeader, Identity, buttonPrimary, buttonSecondary } from "@/components/Brand";
 
 const MESSAGES: Record<string, string> = {
   "admins-only": "Only search admins can see why someone can or can't see a document.",
@@ -53,26 +54,26 @@ export function Explainer({ user, initial }: { user: string; initial: { user: st
   }
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold tracking-tight">Why can X see Y?</h1>
-        <nav className="flex items-center gap-3 text-sm">
-          <span className="text-stone-600">
-            Signed in as <strong>{user}</strong>
-          </span>
-          <Link href="/" className="rounded border border-stone-300 px-3 py-1 hover:bg-stone-100">
-            Back to chat
-          </Link>
-        </nav>
-      </header>
+    <>
+    <AppHeader>
+      <Identity user={user} />
+      <Link href="/" className={buttonSecondary}>
+        Back to chat
+      </Link>
+    </AppHeader>
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">Why can X see Y?</h1>
+        <p className="text-stone-600">Trace a permission decision: who a document is shared with, and which groups connect a person to it.</p>
+      </div>
 
-      <p role="note" className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
+      <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
         Admin view: this shows who a document is shared with, even when the person asked about
         can&apos;t see it. Every lookup is recorded in the audit log under your name.
       </p>
 
-      <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm">
+      <form onSubmit={submit} className="flex flex-wrap items-end gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
+        <label className="flex flex-col gap-1 text-sm font-medium text-stone-700">
           Username
           <input
             value={subject}
@@ -80,10 +81,10 @@ export function Explainer({ user, initial }: { user: string; initial: { user: st
             maxLength={64}
             placeholder="bob"
             autoComplete="off"
-            className="rounded border border-stone-300 px-3 py-2"
+            className="rounded-lg border border-stone-300 px-3 py-2 font-normal outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
           />
         </label>
-        <label className="flex flex-1 flex-col gap-1 text-sm">
+        <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-stone-700">
           Document slug
           <input
             value={document}
@@ -91,13 +92,13 @@ export function Explainer({ user, initial }: { user: string; initial: { user: st
             maxLength={200}
             placeholder="hr-hiring-plan"
             autoComplete="off"
-            className="rounded border border-stone-300 px-3 py-2"
+            className="rounded-lg border border-stone-300 px-3 py-2 font-normal outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
           />
         </label>
         <button
           type="submit"
           disabled={state.kind === "busy"}
-          className="rounded bg-stone-900 px-4 py-2 text-white hover:bg-stone-700 disabled:opacity-50"
+          className={`${buttonPrimary} py-2.5`}
         >
           Explain
         </button>
@@ -112,13 +113,14 @@ export function Explainer({ user, initial }: { user: string; initial: { user: st
         {state.kind === "done" && <Result result={state.result} />}
       </section>
     </main>
+    </>
   );
 }
 
 function Result({ result }: { result: Explanation }) {
   const onList = new Set(result.shared_with);
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-stone-200 bg-white p-4">
+    <div className="flex flex-col gap-5 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
       <p className="text-lg">
         <strong>{result.user}</strong> → <code>{result.document}</code>:{" "}
         <span className={result.allowed ? "font-semibold text-green-800" : "font-semibold text-red-800"}>
@@ -127,12 +129,12 @@ function Result({ result }: { result: Explanation }) {
       </p>
 
       <div>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Shared with</h2>
+        <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">Shared with</h2>
         <p>{result.shared_with.length ? result.shared_with.join(", ") : "nobody"}</p>
       </div>
 
       <div>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">Because</h2>
+        <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">Because</h2>
         {result.allowed ? (
           <ul className="list-disc pl-5">
             {result.matches.map((m) => (
@@ -147,10 +149,10 @@ function Result({ result }: { result: Explanation }) {
       </div>
 
       <div>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
+        <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">
           {result.user} acts as
         </h2>
-        <ul className="flex flex-col gap-1 text-sm">
+        <ul className="flex flex-col gap-1 text-sm font-medium text-stone-700">
           {result.acts_as.map((p) => (
             <li key={p.name} className={onList.has(p.name) ? "font-semibold text-green-800" : ""}>
               {p.name} <span className="text-stone-500">({p.kind === "user" ? "the user" : chain(p)})</span>
