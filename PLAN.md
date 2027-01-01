@@ -196,6 +196,7 @@
 ## Chapter 10 — Launch
 > **30-second summary:** Package the story for recruiters: a README with architecture, decisions and eval results, a 2-minute demo video, a write-up, and the resume line.
 
+- [x] Polish the web app's look: landing page with the bob/alice example, chat with suggestions, source cards, agent step timeline
 - [ ] README: architecture diagram, design decisions, results tables, how to run
 - [ ] 2-minute demo video: Alice vs Bob, the leak tester, an agent via MCP
 - [ ] Write-up / LinkedIn post
