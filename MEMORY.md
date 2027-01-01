@@ -227,6 +227,8 @@ The handbook: decisions and why, rules that must never break, conventions, gotch
 
 - **Live checks with throwaway passwords (D-042) replace the demo password** of bob and alice. After one, run `python3 infra/scripts/hosted-demo-accounts.py` (from a worktree: `NTK_ENV_FILE=<main repo>/.env`) to restore it; `--check` confirms. It signs in once: on a just-woken Keycloak the admin token (60 s) can expire mid-run with a 401; run it again, it's safe to repeat.
 
+- **No CI job runs the Playwright tests**, so a UI change can break them unnoticed: the 2027-01-01 redesign did twice (a suggestion card's "asks HR" also matched `{ name: "Ask" }`, and an `sr-only` checkbox couldn't be clicked). Run `npm run e2e` locally before merging a UI change (from a worktree: load the main repo's `.env` into the environment first), and match button names with `exact: true`.
+
 ## References
 - GitHub repo (public since 2026-12-29; CI minutes now free): https://github.com/ananyap18/Need-To-Know
 - Live API on Render (free plan, sleeps after 15 min idle): https://needtoknow-api.onrender.com/health

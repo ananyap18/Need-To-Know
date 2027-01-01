@@ -289,19 +289,22 @@ export function Chat({ user, personas }: { user: string; personas: string[] }) {
               </button>
             </div>
             <label className="mt-2.5 flex w-fit cursor-pointer items-center gap-2.5 text-sm text-stone-600 select-none">
-              <input
-                type="checkbox"
-                checked={agent}
-                onChange={(e) => {
-                  setAgent(e.target.checked);
-                  startOver();
-                }}
-                className="peer sr-only"
-              />
-              <span
-                aria-hidden="true"
+              <span className="relative inline-flex">
+                {/* The real checkbox lies invisibly over the track, so it can be clicked itself. */}
+                <input
+                  type="checkbox"
+                  checked={agent}
+                  onChange={(e) => {
+                    setAgent(e.target.checked);
+                    startOver();
+                  }}
+                  className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0"
+                />
+                <span
+                  aria-hidden="true"
                 className="relative h-5 w-9 rounded-full bg-stone-300 transition peer-checked:bg-emerald-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-600 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-4"
-              />
+                />
+              </span>
               <span>
                 <span className="font-medium text-stone-800">Agent</span>{" "}
                 <span className="text-stone-500">(several steps, remembers this conversation)</span>
