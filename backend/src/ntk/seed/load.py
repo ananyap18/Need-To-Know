@@ -1,12 +1,15 @@
 """Write the seed into the database. Runs as the admin: the app role can't write these tables."""
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 import psycopg
 from psycopg import sql
 
 from ntk.seed.org import Org
+
+if TYPE_CHECKING:
+    from ntk.seed.items import Manifest
 
 SEEDED_TABLES = (
     "audit_event",  # refers to users; reloading the seed starts a fresh log
@@ -62,3 +65,36 @@ def write_org(conn: psycopg.Connection[Any], org: Org) -> dict[str, UUID]:
             ],
         )
     return ids
+
+
+class SeedMismatch(Exception):
+    """The database's people and groups differ from the org file: reload the seed instead."""
+
+
+def principal_ids(conn: psycopg.Connection[Any], org: Org) -> dict[str, UUID]:
+    """name -> id for the org's people and groups already in the database."""
+    ids: dict[str, UUID] = {}
+    for kind, names in (("user", list(org.person)), ("group", list(org.group))):
+        rows = conn.execute(
+            "SELECT name, id FROM principal WHERE kind = %s AND name = ANY(%s)", (kind, names)
+        ).fetchall()
+        ids.update({name: pid for name, pid in rows})
+    return ids
+
+
+def add_new_items(conn: psycopg.Connection[Any], manifest: "Manifest", org: Org) -> dict[str, UUID]:
+    """Insert the manifest's items the database doesn't have yet; returns slug -> document id.
+
+    For a database already seeded, such as the hosted one, where a full reload would also wipe
+    the audit log and the synced GitHub data. Existing items, people and groups are left as
+    they are: an item whose text or access changed needs a full reload.
+    """
+    from ntk.seed.items import write_items
+
+    have = {r[0] for r in conn.execute("SELECT slug FROM document").fetchall()}
+    new = [item for item in manifest.items if item.slug not in have]
+    ids = principal_ids(conn, org)
+    missing = sorted({name for item in new for name in item.access} - set(ids))
+    if missing:
+        raise SeedMismatch(f"not in the database: {', '.join(missing)}")
+    return write_items(conn, manifest, ids, only={item.slug for item in new})
