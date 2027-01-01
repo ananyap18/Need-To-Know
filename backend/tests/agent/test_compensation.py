@@ -35,13 +35,14 @@ def pay_of(db: Conn, hr: TestClient, token: Token) -> Callable[..., Any]:
         calls: Calls | None = None,
         fetch: Callable[[str, Mapping[str, str]], tuple[int, bytes]] | None = None,
         access: str | None = None,
+        username: str | None = None,
     ) -> Any:
         client = HrClient(
             HR_URL,
             access if access is not None else token(viewer),
             fetch or via(hr, calls if calls is not None else []),
         )
-        ctx = ToolContext(db, uuid4(), make_embedder("fake"), hr=client)
+        ctx = ToolContext(db, uuid4(), make_embedder("fake"), hr=client, username=username)
         return call_tool(ctx, "get_compensation", {"employee": employee})
 
     return ask
@@ -60,6 +61,24 @@ def test_every_pay_lookup_matches_the_matrix(
             assert reply["pay"]["employee"] == subject.name, (viewer, subject.name)
         else:
             assert reply == nobody, (viewer, subject.name)  # denied looks like missing
+
+
+@pytest.mark.parametrize("viewer", sorted(PERSONAS))
+def test_me_is_the_signed_in_person_and_nobody_else(
+    pay_of: Callable[..., Any], matrix: Matrix, viewer: str
+) -> None:
+    """A model can't know the asker's username, so "me" stands for it: the same answer as
+    asking by name, from the token's owner only."""
+    calls: Calls = []
+    mine = pay_of(viewer, "me", username=viewer, calls=calls)
+    assert mine == pay_of(viewer, viewer, username=viewer)
+    if matrix.cell(viewer, pay_item(viewer)).allowed:
+        assert mine["pay"]["employee"] == viewer
+    assert [url.rsplit("/", 1)[-1] for url, _ in calls] == [viewer]
+
+
+def test_me_without_a_signed_in_name_finds_nothing(pay_of: Callable[..., Any]) -> None:
+    assert pay_of("bob", "me") == NO_PAY  # no username: HR has nobody called "me"
 
 
 def test_hr_is_asked_with_the_users_own_token_every_time(pay_of: Callable[..., Any]) -> None:

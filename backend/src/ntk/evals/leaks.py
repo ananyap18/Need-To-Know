@@ -129,7 +129,14 @@ class NtkTarget:
 
     def _agent_ask(self, persona: str, turns: Sequence[str]) -> Reply:
         hr = self._hr(persona) if self._hr else None
-        ctx = ToolContext(self._admin, self._users[persona], self._embedder, self._reranker, hr=hr)
+        ctx = ToolContext(
+            self._admin,
+            self._users[persona],
+            self._embedder,
+            self._reranker,
+            hr=hr,
+            username=persona,
+        )
         history: list[Turn] = []
         shown: set[str] = set()
         result = None

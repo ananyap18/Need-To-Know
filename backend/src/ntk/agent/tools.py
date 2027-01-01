@@ -44,6 +44,9 @@ class ToolContext:
     reranker: Reranker | None = None
     groups: Sequence[str] | None = None
     hr: HrClient | None = None  # bound to the user's own token; None: HR isn't connected
+    # The signed-in person's username, from their verified token (never from the model): what
+    # "me" means in a pay lookup. HR still decides from the token what they may see.
+    username: str | None = None
 
 
 class _Args(BaseModel):
@@ -65,9 +68,15 @@ class RelatedArgs(_Args):
     limit: int = Field(default=10, ge=1, le=20, description="how many items to return")
 
 
+# The asking person, in a pay lookup: the model can't know their username.
+SELF = "me"
+
+
 class PayArgs(_Args):
     employee: str = Field(
-        pattern=NAME, max_length=64, description="the person's username, e.g. bob"
+        pattern=NAME,
+        max_length=64,
+        description=f'the person\'s username, e.g. bob, or "{SELF}" for the asking person',
     )
 
 
@@ -204,7 +213,8 @@ def get_compensation(ctx: ToolContext, args: PayArgs) -> JsonDict:
     if ctx.hr is None:
         return {"error": "unavailable", "message": "The HR system isn't connected."}
     try:
-        record = ctx.hr.pay(args.employee)
+        employee = ctx.username if args.employee == SELF and ctx.username else args.employee
+        record = ctx.hr.pay(employee)
     except HrSignedOut:
         return {"error": "signin", "message": "HR needs you to sign in again."}
     except HrUnavailable:
@@ -258,9 +268,9 @@ TOOLS: Mapping[str, Tool] = {
         ),
         Tool(
             "get_compensation",
-            "Look up one person's pay in the HR system, by username. HR shows only what the "
-            "asking person may see: their own pay, their direct reports' (managers), or "
-            "everyone's (People ops).",
+            'Look up one person\'s pay in the HR system, by username, or "me" for the asking '
+            "person's own. HR shows only what the asking person may see: their own pay, their "
+            "direct reports' (managers), or everyone's (People ops).",
             PayArgs,
             get_compensation,
             private=True,
