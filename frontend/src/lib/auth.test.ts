@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { callback, login, logout, sessionFromCookie } from "./auth";
 import { LOGIN_COOKIE, SESSION_COOKIE } from "./cookies";
+import { TOKEN_TIMEOUT_MS } from "./oidc";
 import { seal } from "./session";
 import {
   SECRET,
@@ -98,6 +99,21 @@ describe("callback", () => {
     const { to, cookies } = startLogin();
     const state = to.searchParams.get("state") ?? "";
     rejected(await callback(callbackRequest(`error=access_denied&state=${state}`, cookies), c));
+  });
+
+  it("gives a just-woken Keycloak time to exchange the code", async () => {
+    const { to, cookies } = startLogin();
+    const state = to.searchParams.get("state") ?? "";
+    const keycloak = stubFetch({ "/token": () => tokenResponse({ access_token: fakeAccessToken("bob") }) });
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    try {
+      const response = await callback(callbackRequest(`code=abc&state=${state}`, cookies), c, keycloak.fetch);
+      expect(response.headers.get("location")).toBe("http://app.test/");
+      expect(timeout).toHaveBeenCalledWith(TOKEN_TIMEOUT_MS);
+      expect(TOKEN_TIMEOUT_MS).toBeGreaterThanOrEqual(30_000); // a wake at 0.1 CPU took over 10 s
+    } finally {
+      timeout.mockRestore();
+    }
   });
 
   it("fails plainly when Keycloak refuses the code", async () => {
