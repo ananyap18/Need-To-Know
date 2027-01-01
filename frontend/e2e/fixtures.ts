@@ -26,7 +26,7 @@ export async function ask(page: Page, question: string): Promise<string[]> {
   const agent = await page.getByRole("checkbox", { name: /^Agent/ }).isChecked();
   const done = page.waitForResponse((r) => r.url().endsWith(agent ? "/api/agent" : "/api/ask"));
   await page.locator("#question").fill(question);
-  await page.getByRole("button", { name: "Ask" }).click();
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
   await (await done).finished();
   await expect(page.locator(".animate-pulse")).toHaveCount(0);
   return page.locator("aside[aria-label=Sources] li").evaluateAll((items) =>
