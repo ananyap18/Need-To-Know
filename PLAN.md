@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapters 0-9 done; Chapter 10 next · Live at https://need-to-know-iota.vercel.app · **Repo:** public since 2026-12-29
+**Status:** Chapters 0-9 done; Chapter 10 under way · Live at https://need-to-know-iota.vercel.app · **Repo:** public since 2026-12-29
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -199,7 +199,7 @@
 - [x] Polish the web app's look: landing page with the bob/alice example, chat with suggestions, source cards, agent step timeline
 - [x] Shared demo accounts for visitors (bob and alice, published password, realm locked down)
 - [x] Staff directory, so questions about managers and teams have an answer
-- [ ] README: architecture diagram, design decisions, results tables, how to run
+- [x] README: architecture diagram, design decisions, results tables, how to run
 - [ ] 2-minute demo video: Alice vs Bob, the leak tester, an agent via MCP
 - [ ] Write-up / LinkedIn post
 - [ ] Resume bullet with real numbers
