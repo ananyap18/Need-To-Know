@@ -2,6 +2,13 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2027-01-01 — Chapter 10: the web app gets a real look
+- **Why:** trying the live demo, the user found the UI "very basic and AI generated".
+- **Landing page:** the headline says what it does, then three real numbers (0 leaks across 4,160 attacks, 99% right doc in the top 5, $0) and "one search, two people": bob's and alice's real sources for "hiring plan". Under that, three steps: the database decides, the model only sees what you may, then it gets attacked.
+- **Chat:** a shared header (mark, identity, sign out), a welcome screen with three suggested questions (one runs the agent), user and assistant turns, citation chips, the agent's steps as a timeline, a sticky composer with an Agent switch, and source cards (private pay records are marked as shown only to you). The "Why can X see Y?" page uses the same style.
+- **Kept:** all logic, labels and roles the e2e and unit tests use; tsc, eslint and vitest (110) pass.
+- **Next:** README, demo video, write-up, resume line.
+
 ## 2027-01-01 — Chapter 9 done: mock HR live, sign-in and pay fixed
 - **Mock HR on Render (PR #13):** `needtoknow-mockhr`, a third free service with no database and no secrets; it trusts only the hosted Keycloak's tokens. Image: four packages at the lockfile's versions plus `org.toml`; checked at 512 MB / 0.1 CPU (about 18 s to start, 44 MB). The API gets `HR_BASE_URL` and wakes HR at startup.
 - **First sign-in after a wake failed (PRs #14, #15):** a trace with a timestamp per step showed the callback taking 10.4 s on a just-woken Keycloak, then `?error=signin`: the web app gave token requests 10 s. Now 45 s (`TOKEN_TIMEOUT_MS`), and the callback route may run 60 s. Checked live: Keycloak asleep, woken, then one sign-in: the callback took 11.8 s and bob was signed in. `KC_CACHE=local` (PR #14) stopped Keycloak running as a cluster of one, but wasn't the cause.
