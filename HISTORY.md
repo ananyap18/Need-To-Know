@@ -2,6 +2,14 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2027-01-01 — Chapter 9 done: mock HR live, sign-in and pay fixed
+- **Mock HR on Render (PR #13):** `needtoknow-mockhr`, a third free service with no database and no secrets; it trusts only the hosted Keycloak's tokens. Image: four packages at the lockfile's versions plus `org.toml`; checked at 512 MB / 0.1 CPU (about 18 s to start, 44 MB). The API gets `HR_BASE_URL` and wakes HR at startup.
+- **First sign-in after a wake failed (PRs #14, #15):** a trace with a timestamp per step showed the callback taking 10.4 s on a just-woken Keycloak, then `?error=signin`: the web app gave token requests 10 s. Now 45 s (`TOKEN_TIMEOUT_MS`), and the callback route may run 60 s. Checked live: Keycloak asleep, woken, then one sign-in: the callback took 11.8 s and bob was signed in. `KC_CACHE=local` (PR #14) stopped Keycloak running as a cluster of one, but wasn't the cause.
+- **Pay for "my pay" found nothing (PR #16, D-069):** the hosted model asked HR for `/pay/me`. The tool now maps `"me"` to the signed-in username from the token. Matrix tests for every persona.
+- **Checked live after the merges:** bob doesn't see `hr-hiring-plan`, alice does; bob asking his own pay gets it (HR: `GET /pay/bob` 200, base 106,800 shown), and asking alice's gets nothing (`GET /pay/alice` 404, none of her figures shown). Throwaway passwords removed after each run (none left).
+- **Also:** `npm audit` flagged two new moderate `minimatch` advisories (lint tooling only); patched in the lockfile.
+- **Next:** Chapter 10 (README, demo video, write-up, resume line).
+
 ## 2026-12-29 — Chapter 9: merged and public
 - **Merged:** PR #11 (`ed420b6`, all checks green, with the user's OK). Render redeployed Keycloak (`render.yaml` changed) and Vercel deployed `main`; the API's paths didn't change, so it kept its build.
 - **Public:** with the user's go-ahead, after the full-history scan (gitleaks: 246 commits on every branch, 0 findings; a manual search for passwords, tokens, keys, connection strings and Neon hosts found only a test's fake password, digests and hashes). Commit author emails include a personal address; the user chose to go public as is.

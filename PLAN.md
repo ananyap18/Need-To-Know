@@ -3,7 +3,7 @@
 > **30-second summary of the whole project**
 > NeedToKnow is open-source AI search over a company's documents, code and tickets that only ever answers from what the person asking is allowed to see. Permissions are enforced by the database itself (Postgres Row-Level Security), before any AI model sees the text. An agent can do multi-step research and look up personal records like pay live in the HR system, but only with the user's own permissions. A built-in leak tester attacks the system hundreds of ways to prove nothing leaks. Everything runs at zero cost: local open models and free hosting.
 
-**Status:** Chapters 0-8 done; Chapter 9 in progress (live demo works; only hosting mock HR left) · Live at https://need-to-know-iota.vercel.app · **Repo:** public since 2026-12-29
+**Status:** Chapters 0-9 done; Chapter 10 next · Live at https://need-to-know-iota.vercel.app · **Repo:** public since 2026-12-29
 
 ## How to work through this plan
 1. Chapters run in order. Each starts with a 30-second summary so anyone can catch up fast.
@@ -183,9 +183,9 @@
 
 - [x] Frontend on Vercel's free tier against the deployed API (moved from Chapter 4, D-044); checked live: bob doesn't see `hr-hiring-plan`, alice does
 - [x] Neon (Postgres + pgvector) free tier, migrated and seeded with Acme; RLS checked on it (D-066)
-- [ ] API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
+- [x] API, UI, Keycloak and the mock HR service on free tiers (if Keycloak can't be hosted free, the live demo uses GitHub sign-in and Keycloak is shown in the video); free hosted model for the demo
   - [x] API (Render, Gemini `gemini-3.5-flash-lite`), UI (Vercel) and Keycloak (Render, data on Neon) live; Keycloak's temporary `admin` replaced by `ntk-admin`
-  - [ ] Mock HR service hosted, so pay lookups work in the live demo (today it runs only locally)
+  - [x] Mock HR service hosted (`needtoknow-mockhr` on Render), so pay lookups work in the live demo: bob gets his own pay, not alice's (checked live, 2027-01-01)
 - [x] Deploy on every merge to `main` (Render after CI passes, Vercel's production branch); seeded demo data (Neon); free uptime check (`.github/workflows/uptime.yml`, D-068)
 - [x] The hosted Keycloak realm has no `localhost` redirect URIs or web origins (the local realm allows 3000 and 3100)
 - [x] `set-user-password.sh` passes passwords to `kcadm` on its command line (visible to `ps` while it runs): feed them through stdin or a config file
