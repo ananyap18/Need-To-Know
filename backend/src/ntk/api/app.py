@@ -304,6 +304,7 @@ def create_app(
                         rerank,
                         groups=None if body.view_as else who.groups,
                         hr=hr,
+                        username=who.username,  # HR's token is always theirs
                     )
                     result = run_agent(
                         ctx,
