@@ -6,6 +6,7 @@ in its own file, the way a real connector delivers content and permissions separ
 
 import tomllib
 from collections import Counter
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any, Literal, Self
 from uuid import UUID
@@ -94,15 +95,20 @@ def write_items(
     manifest: Manifest,
     ids: dict[str, UUID],
     root: Path = ITEMS_DIR,
-) -> None:
-    """Insert every item and its access list. `ids` maps principal names to ids (`write_org`).
+    only: Collection[str] | None = None,
+) -> dict[str, UUID]:
+    """Insert every item (or those whose slug is in `only`) and its access list; returns
+    slug -> document id. `ids` maps principal names to ids (`write_org`).
 
     An item's text is its model rewrite while a current one exists, else its generated source.
     """
     from ntk.seed.rewrites import item_texts
 
     texts = item_texts(manifest, root)
+    written: dict[str, UUID] = {}
     for item in manifest.items:
+        if only is not None and item.slug not in only:
+            continue
         body = texts[item.slug]
         row = conn.execute(
             "INSERT INTO document (slug, kind, title, body, source_uri) "
@@ -116,3 +122,5 @@ def write_items(
                 "INSERT INTO document_access (document_id, principal_id) VALUES (%s, %s)",
                 [(row[0], ids[name]) for name in item.access],
             )
+        written[item.slug] = row[0]
+    return written

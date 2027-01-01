@@ -14,6 +14,9 @@ from ntk.config import get_settings
 
 if TYPE_CHECKING:
     from ntk.github.snapshot import Org
+    from ntk.ingest.embedding import Embedder
+    from ntk.seed.items import Manifest
+    from ntk.seed.org import Org as AcmeOrg
 
 
 def _seed(args: argparse.Namespace) -> int:
@@ -31,6 +34,8 @@ def _seed(args: argparse.Namespace) -> int:
         print("The items don't match the org:\n- " + "\n- ".join(found))
         return 1
     embedder = make_embedder(get_settings().ntk_embedding_model)
+    if args.add_new:
+        return _seed_add_new(manifest, org, embedder)
     with psycopg.connect(get_settings().admin_conninfo()) as conn, conn.transaction():
         if not is_empty(conn):
             if not args.replace:
@@ -45,6 +50,26 @@ def _seed(args: argparse.Namespace) -> int:
         f"{len(manifest.items)} items and {chunks + github.chunks} chunks, "
         f"with {github.docs_added} documents from the recorded GitHub org."
     )
+    return 0
+
+
+def _seed_add_new(manifest: "Manifest", org: "AcmeOrg", embedder: "Embedder") -> int:
+    """`ntk seed --add-new`: only the items the database lacks, with their chunks."""
+    from ntk.ingest.store import chunk_documents
+    from ntk.seed.load import SeedMismatch, add_new_items, is_empty
+
+    with psycopg.connect(get_settings().admin_conninfo()) as conn, conn.transaction():
+        if is_empty(conn):
+            print("The database is empty: run `ntk seed` without --add-new.")
+            return 1
+        try:
+            added = add_new_items(conn, manifest, org)
+        except SeedMismatch as err:
+            print(f"Nothing added: the people or groups changed ({err}); reload the seed.")
+            return 1
+        chunks = chunk_documents(conn, embedder, only=added.values()) if added else 0
+    names = ", ".join(sorted(added)) or "none"
+    print(f"Added {len(added)} new items ({names}) and {chunks} chunks.")
     return 0
 
 
@@ -649,6 +674,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     seed = commands.add_parser("seed", help="load the Acme seed into the local database")
     seed.add_argument("--replace", action="store_true", help="delete existing data first")
+    seed.add_argument(
+        "--add-new",
+        action="store_true",
+        help="add only the items the database lacks, keeping everything else",
+    )
     seed.set_defaults(run=_seed)
 
     gen = commands.add_parser(

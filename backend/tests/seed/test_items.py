@@ -49,13 +49,13 @@ def test_the_manifest_agrees_with_the_org_and_the_files() -> None:
         ),
         (
             "bob",
-            {"runbook-postgres-failover", "interview-guide-backend-engineer"},
+            {"runbook-postgres-failover", "interview-guide-backend-engineer", "staff-directory"},
             {"salary-bands-2026", "hr-hiring-plan"},
         ),
         (
             "quinn",
             {"runbook-terraform-state-lock", "contractor-onboarding"},
-            {"handbook-paid-time-off", "runbook-postgres-failover"},
+            {"handbook-paid-time-off", "runbook-postgres-failover", "staff-directory"},
         ),
         ("dana", {"board-update-2026-q1", "salary-bands-2026"}, {"hr-case-2026-001"}),
         (
@@ -71,6 +71,25 @@ def test_personas_see_and_miss_the_expected_items(
     visible = _visible_to(person)
     assert sees <= visible
     assert not never_sees & visible
+
+
+def test_the_staff_directory_lists_everyone_here_with_their_manager_and_nothing_sensitive() -> None:
+    text = (ITEMS_DIR / "items" / "docs" / "staff-directory.md").read_text()
+    lines = {line.split(" (", 1)[0].removeprefix("- "): line for line in text.splitlines()}
+    for p in ACME.people:
+        if p.status != "active":
+            assert p.display_name not in lines
+            continue
+        line = lines[p.display_name]
+        assert p.title in line
+        if p.manager:
+            assert f"Reports to {ACME.person[p.manager].display_name} ({p.manager})." in line
+    # Groups outside the department tree (a planning group, say) can be sensitive: never named.
+    tree = {"all-staff"} | {g.name for g in ACME.groups if "all-staff" in ACME.groups_of(g.name)}
+    special = [g for g in ACME.groups if g.name not in tree]
+    assert any(g.name == "layoff-planning" for g in special)
+    body = text.replace("## Contractors", "")
+    assert [g.name for g in special if g.display_name in body] == []
 
 
 def test_someone_who_left_sees_nothing() -> None:

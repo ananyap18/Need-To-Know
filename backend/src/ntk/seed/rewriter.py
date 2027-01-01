@@ -14,6 +14,7 @@ from ntk.llm.models import ChatModel, Message
 from ntk.seed.items import Item, Manifest
 from ntk.seed.rewrites import (
     CANARY_LIKE,
+    KEPT_AS_WRITTEN,
     REWRITABLE_KINDS,
     Checks,
     Record,
@@ -146,7 +147,9 @@ def pending(
     """The items to ask the model about, in manifest order."""
     chosen = []
     for item in manifest.items:
-        if item.kind not in kinds or (slugs and item.slug not in slugs):
+        if item.kind not in kinds or item.slug in KEPT_AS_WRITTEN:
+            continue
+        if slugs and item.slug not in slugs:
             continue
         record = store.current(item)
         done = record.status if record and record.prompt_version == PROMPT_VERSION else None

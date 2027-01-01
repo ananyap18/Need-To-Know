@@ -6,6 +6,12 @@ export const dynamic = "force-dynamic";
 
 const REPO = "https://github.com/ananyap18/Need-To-Know";
 
+// Shared demo accounts (D-070): shown only where NTK_DEMO_PASSWORD is set, i.e. the hosted demo.
+const DEMO_LOGINS = [
+  ["bob", "Engineering manager"],
+  ["alice", "HR business partner"],
+] as const;
+
 const STATS = [
   ["0 leaks", "across 4,160 attacks"],
   ["99%", "right doc in the top 5"],
@@ -29,6 +35,7 @@ const HOW = [
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { config, user, setupProblem } = await currentVisitor();
+  const demoPassword = process.env.NTK_DEMO_PASSWORD;
   if (user) return <Chat user={user} personas={config?.viewAs ?? []} />;
 
   const { error } = await searchParams;
@@ -72,6 +79,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                   Read the code
                 </a>
               </div>
+              {demoPassword && (
+                <div aria-label="Demo logins" className="w-fit rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-600">
+                  <p className="font-medium text-stone-900">Try it as two different people</p>
+                  <ul className="mt-1.5 flex flex-col gap-1">
+                    {DEMO_LOGINS.map(([name, role]) => (
+                      <li key={name}>
+                        <code className="rounded bg-stone-100 px-1.5 py-0.5 text-stone-900">{name}</code>{" "}
+                        <span className="text-stone-500">({role})</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1.5">
+                    Password for both:{" "}
+                    <code className="rounded bg-stone-100 px-1.5 py-0.5 text-stone-900">{demoPassword}</code>
+                  </p>
+                </div>
+              )}
               <p className="text-xs text-stone-500">
                 Free hosting: after a quiet spell, the first request can take a few minutes while the servers wake.
               </p>

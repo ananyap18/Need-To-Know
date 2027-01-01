@@ -44,7 +44,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - Migrate the local database: `cd backend && uv run alembic upgrade head`
 - Run a command against the hosted Neon database instead (production; never tests, `--replace` or `plant-leak.sh`): prefix it with `NTK_DB=hosted`, e.g. `cd backend && NTK_DB=hosted uv run alembic upgrade head`
 - Give the hosted Keycloak its own login and database on Neon (once; password from `.env`'s `HOSTED_KEYCLOAK_DB_PASSWORD`): `cd backend && NTK_DB=hosted uv run ntk db keycloak`
-- Load the Acme seed: `cd backend && uv run ntk seed` (also syncs the recorded GitHub org; `--replace` reloads it, deleting what's there; downloads the embedding model once into `.cache/fastembed`)
+- Load the Acme seed: `cd backend && uv run ntk seed` (also syncs the recorded GitHub org; `--replace` reloads it, deleting what's there; `--add-new` adds only items the database lacks, the way to update the hosted one; downloads the embedding model once into `.cache/fastembed`)
 - Regenerate Acme's items and Keycloak realms after changing `org.toml` or `ntk/seed/generate.py`: `cd backend && uv run ntk generate`, then commit `data/acme/`, `infra/keycloak/realms/` and `infra/keycloak/hosted/`
 - Write fuller text for Acme's documents and tickets with the local model (needs Ollama; incremental and resumable; `--limit 5`, `--slug`, `--kind`, `--retry-failed`, `--force`, `--prune`; commit `data/acme/rewrites/`): `cd backend && uv run ntk rewrite`. Run it again after `ntk generate` changed an item's text
 - Run the API locally: `cd backend && uv run uvicorn ntk.api.app:app --reload` (then http://localhost:8000/health)
@@ -56,6 +56,7 @@ NeedToKnow: open-source, permission-aware AI search with a built-in leak tester.
 - All pre-commit checks (from the repo root): `uv run --project backend pre-commit run --all-files`
 - Install the git hooks once per clone: `uv run --project backend pre-commit install --install-hooks`
 - Claude Code hook tests: `uv run --project backend pytest .claude/hooks`
+- Open the hosted demo's shared accounts and lock the realm (bob and alice, published password; `--check` only reports): `python3 infra/scripts/hosted-demo-accounts.py`
 - Let yourself sign in to the web app as an Acme user (asks for a password, never shows it): `infra/scripts/set-user-password.sh bob`
 - Local services: `docker compose up -d db keycloak`, then `infra/scripts/check-services.sh`
 - First time only: `infra/scripts/make-env.sh` creates `.env` with generated local passwords (never printed)

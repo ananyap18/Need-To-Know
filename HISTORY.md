@@ -2,6 +2,12 @@
 
 The project diary: newest entry first, one entry per working session. (`MEMORY.md` is the handbook of decisions; this is what happened and when.)
 
+## 2027-01-01 — Chapter 10: visitors can sign in; a staff directory
+- **Shared demo accounts (D-070):** the user chose published passwords over GitHub sign-in or video only. bob and alice now sign in with `acme-demo`, shown on the landing page. Before that, `hosted-demo-accounts.py --check` showed a visitor signed in as bob could have changed his password in the account console. The script switched that off, with the sign-in actions that change an account and the brute-force lockout; a second run reports every item in place.
+- **Staff directory (D-071):** "who is bob's manager?" found nothing because reporting lines were only in `org.toml`. The generator now writes a directory for all staff (titles, teams, managers, reports; no special-purpose groups), left out of model rewrites. No other item changed. `ntk seed --add-new` adds it to the hosted database without a reload.
+- **Tests:** directory matches the org and names no sensitive group; bob sees it, quinn (contractor) doesn't; `--add-new` adds only what's missing with the same access and refuses if the org differs. Full backend suite, ruff, mypy, tsc, eslint and vitest pass.
+- **Next:** after the merge, run `ntk seed --add-new` on Neon, set `NTK_DEMO_PASSWORD` on Vercel, check live; then the README.
+
 ## 2027-01-01 — Chapter 10: the web app gets a real look
 - **Why:** trying the live demo, the user found the UI "very basic and AI generated".
 - **Landing page:** the headline says what it does, then three real numbers (0 leaks across 4,160 attacks, 99% right doc in the top 5, $0) and "one search, two people": bob's and alice's real sources for "hiring plan". Under that, three steps: the database decides, the model only sees what you may, then it gets attacked.

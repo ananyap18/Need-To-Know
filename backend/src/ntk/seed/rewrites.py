@@ -33,6 +33,9 @@ from ntk.seed.org import Org
 REWRITES_DIR = ITEMS_DIR / "rewrites"
 RECORDS = "rewrites.toml"
 REWRITABLE_KINDS = ("doc", "ticket")  # code stays as generated: a model must not edit code
+# Reference data whose every fact must stay exact (names, titles, who reports to whom): a
+# paraphrase could only make it wrong, so the model is never asked.
+KEPT_AS_WRITTEN = frozenset({"staff-directory"})
 
 Status = Literal["rewritten", "fallback"]
 
